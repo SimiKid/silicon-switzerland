@@ -103,6 +103,19 @@ municipality and citizenship, but only for the censuses 1990 and 2000.
 Not used: the Selects 2023 figures. They are in the Selects dataset on SWISSUbase, which needs a
 login. No published 2023 share was found.
 
+## European Social Survey, round 11 (attitudes for prompt v4)
+
+Licence CC BY-NC-SA 4.0, free for non-commercial use after registration at the ESS Data Portal
+(https://ess.sikt.no). Source: ESS ERIC, ESS11 integrated file, edition 4.2.
+
+| File | How to get it | SHA-256 | Use |
+|---|---|---|---|
+| `ess/ESS11e04_2/ESS11e04_2.csv` (and `ESS11e04_2 codebook.html`) | Log in at https://ess.sikt.no, open "ESS11 - integrated file, edition 4.2", download as CSV, unzip into `data/raw/ess/`. Downloaded 2026-11-22. | `4b0bfa73fa86bcf9f868b0a6145f96504a40d7e3f2deeb3e822555993ab32dc8` | Swiss citizens aged 18+ (cntry CH, ctzcntr 1): party closeness (clsprty, prtclhch), BFS major region (region CH01 to CH07), weight pspwght, and the answers copied into the v4 personas: lrscale, euftf, imwbcnt, trstprl, gincdif, wrclmch, rlgblg, rlgdnach, rlgdgr. |
+
+Not in git: the raw file is 83 MB, and the derived respondent table `data/processed/ess_ch.csv`
+holds survey answers. Each teammate downloads the file and runs `uv run python -m src.ess`. The
+persona files of prompt v4 hold only the ESS respondent id (`ess_idno`), not the answers.
+
 ## SRG poll, second wave
 
 Copyright SRF. Used as quoted figures with source.

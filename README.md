@@ -29,6 +29,8 @@ uv run python -m src.data          # build data/processed/
 uv run python -m src.personas --n 3000 --out data/processed/personas_final_v2.csv    # with party tie (prompt v2)
 uv run python -m src.personas --n 3000 --no-attachment --out data/processed/personas_final.csv   # prompt v1
 uv run python -m src.personas --base data/processed/personas_backtest.csv --out data/processed/personas_backtest_v2.csv
+uv run python -m src.ess          # Swiss ESS respondents, needs the ESS download (docs/data_sources.md)
+uv run python -m src.personas --base data/processed/personas_backtest_v2.csv --add-attitudes --out data/processed/personas_backtest_v4.csv
 uv run python -m src.statmodel     # forward validation of the statistical model
 uv run python -m src.statmodel --predict   # unfrozen predictions for the four proposals
 uv run python -m src.silicon show --anr 690 --row 3   # print one full persona prompt (v2), no API call

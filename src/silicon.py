@@ -6,6 +6,8 @@ Prompt versions
      and the persona sees only its own party's recommendation; no turnout question.
   v3: as v2, but the persona first gives one sentence of reasoning and then the probability
      (0 to 100) that it votes yes; the canton yes share is the mean probability.
+  v4: as v3, plus a paragraph with the real attitudes of a Swiss ESS respondent of the same party
+     (left-right, EU, immigration, trust in parliament, income differences, climate, religion).
   v1: the approved prompt of 22 November (every persona has a party, every party's
      recommendation, turnout question). Kept for the comparison run and the ablations.
 
@@ -112,7 +114,11 @@ ANSWER_V2 = ("\n\n## Your answer\nDecide as this person: would you vote yes or n
 ANSWER_V3 = ("\n\n## Your answer\nThink about how this person sees the proposal. First give one sentence "
              "of reasoning in the person's own words. Then give the probability, from 0 to 100, that this "
              "person votes yes.")
-PROMPTS = ("v1", "v2", "v3")
+PROMPTS = ("v1", "v2", "v3", "v4")
+GINCDIF_TEXT = {1: "agree strongly", 2: "agree", 3: "neither agree nor disagree", 4: "disagree",
+                5: "disagree strongly"}
+WRCLMCH_TEXT = {1: "not at all worried", 2: "not very worried", 3: "somewhat worried", 4: "very worried",
+                5: "extremely worried"}
 # Diagnostic only: the same proposal block as v2, but the voter has no attributes at all.
 NO_PERSONA_TEXT = (
     "## Who you are\nYou are a Swiss citizen who is eligible to vote."
@@ -230,6 +236,72 @@ def persona_block_v2(p: dict, vote: pd.Series, answer: str = ANSWER_V2) -> str:
     return s + answer
 
 
+def _num(x: object) -> int | None:
+    """An ESS answer as an integer, None if missing (empty, NaN)."""
+    if x is None or x == "" or (isinstance(x, float) and pd.isna(x)):
+        return None
+    return int(float(x))
+
+
+def attitude_text(p: dict) -> str:
+    """Prompt v4: the real answers of the ESS respondent matched to this persona, in the scale
+    wording of the questionnaire (ESS round 11). A missing answer leaves its sentence out."""
+    parts = []
+    v = _num(p.get("lrscale"))
+    if v is not None:
+        parts.append(f"On a scale from 0 (left) to 10 (right), you place yourself at {v}.")
+    v = _num(p.get("euftf"))
+    if v is not None:
+        parts.append(f"On European unification, from 0 (it has already gone too far) to 10 (it should go "
+                     f"further), you are at {v}.")
+    v = _num(p.get("imwbcnt"))
+    if v is not None:
+        parts.append(f"Asked whether people coming to live here from other countries make Switzerland a worse "
+                     f"(0) or better (10) place to live, you say {v}.")
+    v = _num(p.get("trstprl"))
+    if v is not None:
+        parts.append(f"Your trust in the Swiss parliament is {v} on a scale from 0 (no trust at all) to 10 "
+                     f"(complete trust).")
+    v = _num(p.get("gincdif"))
+    if v is not None:
+        parts.append(f"You {GINCDIF_TEXT[v]} that the government should take measures to reduce differences "
+                     f"in income levels.")
+    v = _num(p.get("wrclmch"))
+    if v is not None:
+        parts.append(f"You are {WRCLMCH_TEXT[v]} about climate change.")
+    religion = p.get("religion")
+    if isinstance(religion, str) and religion:
+        parts.append("You do not belong to any religion or denomination." if religion == "none"
+                     else f"You are {religion}.")
+    v = _num(p.get("rlgdgr"))
+    if v is not None:
+        parts.append(f"Regardless of religion, you rate how religious you are at {v} out of 10.")
+    return " ".join(parts)
+
+
+def persona_block_v4(p: dict, vote: pd.Series) -> str:
+    """Prompt v4: the v3 persona plus a paragraph with the matched respondent's attitudes."""
+    s = _who_you_are(p) + " " + party_tie_text(p)
+    rec = own_party_rec_text(p, vote)
+    if rec:
+        s += " " + rec
+    views = attitude_text(p)
+    if views:
+        s += "\n\nYour views on some political questions: " + views
+    return s + ANSWER_V3
+
+
+def attach_attitudes(personas: pd.DataFrame) -> pd.DataFrame:
+    """Join the ESS answers to persona files of prompt v4 (they store only ess_idno)."""
+    from src.ess import load_ess_ch
+
+    ess = load_ess_ch().drop(columns=["party", "major_region", "weight"])
+    out = personas.merge(ess, on="ess_idno", how="left", validate="many_to_one")
+    if len(out) != len(personas) or out["religion"].isna().all():
+        raise ValueError("ESS answers could not be joined; rebuild data/processed/ess_ch.csv")
+    return out
+
+
 def pro_first(persona_id: str, anr: str) -> bool:
     """Fixed pseudo-random order of the two argument blocks, to balance order effects."""
     return int(hashlib.sha256(f"{persona_id}|{anr}".encode()).hexdigest(), 16) % 2 == 0
@@ -239,14 +311,16 @@ def build_params(cfg: dict, anr: str, text: dict, vote: pd.Series, persona: dict
                  with_party: bool = True, with_recs: bool = True, prompt: str = "v2") -> dict:
     req = cfg["request"]
     order = pro_first(persona["persona_id"], anr)
-    if prompt in ("v2", "v3"):
+    if prompt in ("v2", "v3", "v4"):
         if not (with_party and with_recs):
             raise ValueError("the ablations --no-party and --no-recs exist for prompt v1 only")
         shared = proposal_block(anr, text, vote, order, with_recs=True, party_recs=False)
         if prompt == "v2":
             persona_text, schema = persona_block_v2(persona, vote), SCHEMA_V2
-        else:
+        elif prompt == "v3":
             persona_text, schema = persona_block_v2(persona, vote, ANSWER_V3), SCHEMA_V3
+        else:
+            persona_text, schema = persona_block_v4(persona, vote), SCHEMA_V3
     elif prompt == "v1":
         shared = proposal_block(anr, text, vote, order, with_recs)
         persona_text, schema = persona_block(persona, with_party), SCHEMA
@@ -501,7 +575,10 @@ def main() -> None:
 
     if a.cmd == "show":
         cfg, texts, votes = load_config(), load_texts(), load_votes()
-        p = pd.read_csv(a.personas, keep_default_na=False).iloc[a.row].to_dict()
+        people = pd.read_csv(a.personas, keep_default_na=False)
+        if a.prompt == "v4":
+            people = attach_attitudes(people)
+        p = people.iloc[a.row].to_dict()
         params = build_params(cfg, a.anr, texts[a.anr], votes.loc[a.anr], p, prompt=a.prompt)
         print("SYSTEM:\n" + params["system"] + "\n\nUSER:")
         full = "\n\n".join(b["text"] for b in params["messages"][0]["content"])
@@ -509,6 +586,8 @@ def main() -> None:
         print(f"\n[{len(params['system']) + len(full)} characters, roughly {(len(params['system']) + len(full)) // 3} tokens]")
     elif a.cmd == "run":
         personas = pd.read_csv(a.personas, keep_default_na=False)
+        if a.prompt == "v4":
+            personas = attach_attitudes(personas)
         if a.limit:
             personas = personas.head(a.limit)
         run(a.run, a.anr, personas, a.mode, a.purpose or a.run, not a.no_party, not a.no_recs, prompt=a.prompt)

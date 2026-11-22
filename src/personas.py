@@ -7,6 +7,9 @@ Joint within a canton: age band, sex, urban type, language region (from municipa
 Independent within a canton: party preference (National Council election 2023) and
 education (distribution of the BFS major region). See docs/limitations.md.
 
+Attitudes (prompt v4): --base <v2 file> --add-attitudes matches every persona to a real Swiss
+respondent of the European Social Survey with the same party (src.ess).
+
 Party attachment (docs/decisions.md): in each canton 47 percent of personas are close to their
 party, 38 percent lean only a little towards it and get a second party they have also agreed
 with, 15 percent have no party (Selects 2019, voters). This draw uses its own random stream, so
@@ -129,6 +132,74 @@ def assign_attachment(personas: pd.DataFrame, strength: pd.DataFrame, agreement:
     return out
 
 
+# Attitudes (prompt v4): each persona gets the answers of one real Swiss ESS respondent with the same
+# party, from the same major region where possible. Parties with fewer than MIN_PARTY respondents use
+# the party they most often agreed with (data/processed/party_agreement.csv); LPS, CSP and SD have no
+# agreement data and are mapped by judgement (docs/decisions.md).
+MIN_PARTY = 20
+MIN_CELL = 10
+POOL_PARTY = {"evp": "sps", "pda": "sps", "edu": "svp", "lega": "svp", "mcg": "svp", "sd": "svp",
+              "lps": "fdp", "ucsp": "mitte"}
+REGION_OF = {kt: r for r, kts in MAJOR_REGION.items() for kt in kts}
+
+
+def respondent_pool(party: str, region: str, ess: pd.DataFrame) -> tuple[pd.DataFrame, str]:
+    """The ESS respondents a persona can be matched to, and how they were chosen.
+
+    Args:
+        party: The persona's party code, or "none".
+        region: The persona's BFS major region.
+        ess: Swiss respondents with columns party, major_region, weight (src.ess).
+
+    Returns:
+        The candidate respondents and a label: "party and region", "party", or the same with
+        "via <party>" when a small party uses another party's respondents, or "any party".
+
+    Raises:
+        ValueError: If a small party has no mapping in POOL_PARTY.
+    """
+    if party == "other":
+        return ess[ess["party"] != "none"], "any party"
+    pool_party, via = party, ""
+    if (ess["party"] == party).sum() < MIN_PARTY:
+        if party not in POOL_PARTY:
+            raise ValueError(f"party {party!r} has fewer than {MIN_PARTY} respondents and no fallback")
+        pool_party, via = POOL_PARTY[party], f" via {POOL_PARTY[party]}"
+    same_party = ess[ess["party"] == pool_party]
+    cell = same_party[same_party["major_region"] == region]
+    if len(cell) >= MIN_CELL:
+        return cell, "party and region" + via
+    return same_party, "party" + via
+
+
+def assign_attitudes(personas: pd.DataFrame, ess: pd.DataFrame, seed: int) -> pd.DataFrame:
+    """Match every persona to one ESS respondent, drawn with the survey weights.
+
+    Only the respondent's id is stored (ess_idno); the answers are joined from
+    data/processed/ess_ch.csv when the prompt is built, so the persona file holds no survey data.
+    The draw uses its own random stream; all other columns stay unchanged.
+
+    Args:
+        personas: One row per persona with columns canton and party.
+        ess: Swiss respondents (src.ess.load_ess_ch).
+        seed: Seed of the random stream for this draw.
+
+    Returns:
+        A copy of personas with ess_idno and ess_match (how the respondent pool was chosen).
+    """
+    rng = np.random.default_rng([seed, 2])
+    out = personas.copy()
+    ids, how = [], []
+    for party, kt in zip(out["party"], out["canton"]):
+        pool, label = respondent_pool(party, REGION_OF[kt], ess)
+        w = pool["weight"].to_numpy()
+        ids.append(int(rng.choice(pool["ess_idno"].to_numpy(), p=w / w.sum())))
+        how.append(label)
+    out["ess_idno"] = ids
+    out["ess_match"] = how
+    return out
+
+
 def load_attachment_inputs(election_year: int = 2023) -> tuple[pd.DataFrame, pd.DataFrame]:
     ps = pd.read_csv(P / "party_strength.csv")
     return ps[ps["year"] == election_year], pd.read_csv(P / "party_agreement.csv")
@@ -172,13 +243,19 @@ def main() -> None:
     ap.add_argument("--n", type=int, help="number of personas to generate (not with --base)")
     ap.add_argument("--base", help="existing persona file: only add the attachment draw to it")
     ap.add_argument("--no-attachment", action="store_true", help="old behaviour: every persona has a party")
+    ap.add_argument("--add-attitudes", action="store_true",
+                    help="with --base: only match each persona to an ESS respondent (prompt v4)")
     ap.add_argument("--floor", type=int, default=50)
     ap.add_argument("--seed", type=int, default=20261129)
     ap.add_argument("--election-year", type=int, default=2023)
     ap.add_argument("--weights-before", default="2026-11-29")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    if a.base:
+    if a.base and a.add_attitudes:
+        from src.ess import load_ess_ch
+
+        df = assign_attitudes(pd.read_csv(a.base, keep_default_na=False), load_ess_ch(), a.seed)
+    elif a.base:
         if a.no_attachment:
             ap.error("--base only adds the attachment draw; with --no-attachment it would be a copy")
         df = assign_attachment(pd.read_csv(a.base), *load_attachment_inputs(a.election_year), a.seed)
@@ -191,6 +268,8 @@ def main() -> None:
     print(df["canton"].value_counts().sort_values().head(3).to_dict(), df["party"].value_counts(normalize=True).round(3).head(6).to_dict())
     if "attachment" in df:
         print(df["attachment"].value_counts(normalize=True).round(3).to_dict())
+    if "ess_match" in df:
+        print(df["ess_match"].value_counts().to_dict())
 
 
 if __name__ == "__main__":

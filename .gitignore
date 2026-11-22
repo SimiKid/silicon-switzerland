@@ -10,3 +10,7 @@ __pycache__/
 .claude/settings.local.json
 # class poll responses are personal data and are deleted after the presentation
 api/data/
+
+# ESS data: download it yourself (docs/data_sources.md); derived respondent table stays local too
+data/raw/ess/
+data/processed/ess_ch.csv

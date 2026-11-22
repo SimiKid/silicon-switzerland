@@ -72,7 +72,8 @@ def party_minority_share(answers: pd.DataFrame, min_size: int = 20) -> pd.Series
     return 100.0 * minority.groupby(level="anr").mean()
 
 
-def party_gap(answers: pd.DataFrame, votes: pd.DataFrame, a: str = "svp", b: str = "sps") -> pd.Series:
+def party_gap(answers: pd.DataFrame, votes: pd.DataFrame, a: str = "svp", b: str = "sps",
+              use_probability: bool = False) -> pd.Series:
     """Per vote, how far apart the personas of two parties vote, on votes where the two
     parties recommend opposite sides.
 
@@ -84,6 +85,8 @@ def party_gap(answers: pd.DataFrame, votes: pd.DataFrame, a: str = "svp", b: str
         votes: Votes indexed by anr with columns rec_<a> and rec_<b>.
         a: Code of the first party.
         b: Code of the second party.
+        use_probability: Average the stated probabilities (column p_yes, prompts v3 and v4)
+            instead of counting yes answers. For yes or no answers both give the same gap.
 
     Returns:
         Percentage points per vote, indexed by anr: yes share of the party that recommends
@@ -96,8 +99,12 @@ def party_gap(answers: pd.DataFrame, votes: pd.DataFrame, a: str = "svp", b: str
         rec_a, rec_b = votes.at[anr, f"rec_{a}"], votes.at[anr, f"rec_{b}"]
         if {rec_a, rec_b} != {"yes", "no"}:
             continue
-        yes_a = (g.loc[g["party"] == a, "choice"] == "yes").mean()
-        yes_b = (g.loc[g["party"] == b, "choice"] == "yes").mean()
+        if use_probability:
+            yes_a = g.loc[g["party"] == a, "p_yes"].mean()
+            yes_b = g.loc[g["party"] == b, "p_yes"].mean()
+        else:
+            yes_a = (g.loc[g["party"] == a, "choice"] == "yes").mean()
+            yes_b = (g.loc[g["party"] == b, "choice"] == "yes").mean()
         gaps[anr] = 100.0 * (yes_a - yes_b if rec_a == "yes" else yes_b - yes_a)
     return pd.Series(gaps, dtype=float)
 
@@ -118,6 +125,7 @@ def main() -> None:
     ans["follows_party"] = follows_party(ans, votes)
     minority = party_minority_share(ans)
     gap = party_gap(ans, votes)
+    gap_prob = party_gap(ans, votes, use_probability=True)
 
     rows = []
     canton_pairs = []
@@ -140,6 +148,7 @@ def main() -> None:
             "party_following": 100.0 * g["follows_party"].mean(),
             "party_minority": minority.get(anr),
             "svp_sp_gap": gap.get(anr),
+            "svp_sp_gap_prob": gap_prob.get(anr),
             "canton_r": kt_pred.corr(kt_true),
         })
     r = pd.DataFrame(rows).sort_values("date")
@@ -168,9 +177,11 @@ def main() -> None:
     print(f"  personas against their own party's majority (mean over vote and party): {minority.mean():.1f}%")
     print(f"  SVP minus SP personas, in the direction of their recommendations (mean over {len(gap)} votes "
           f"with opposite recommendations): {gap.mean():.1f} points")
+    print(f"  same gap in average stated probability (equal to the above for yes or no answers): "
+          f"{gap_prob.mean():.1f} points")
     print(f"  canton pattern, correlation within a vote (mean over {len(r)} votes): {r['canton_r'].mean():.2f}")
     print(f"  canton pattern, correlation over all {len(pairs)} canton results: {pairs['pred'].corr(pairs['true']):.2f}")
-    print(r[["anr", "group", "party_following", "party_minority", "svp_sp_gap", "canton_r"]].round(2).to_string(index=False))
+    print(r[["anr", "group", "party_following", "party_minority", "svp_sp_gap", "svp_sp_gap_prob", "canton_r"]].round(2).to_string(index=False))
 
 
 if __name__ == "__main__":

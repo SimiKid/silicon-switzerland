@@ -5,7 +5,7 @@ import pytest
 
 from src.aggregate import (bootstrap_national, canton_weights, canton_yes_shares,
                            national_from_cantons, poll_yes_share, silicon_national)
-from src.personas import allocate, assign_attachment, fixed_counts
+from src.personas import allocate, assign_attachment, assign_attitudes, fixed_counts, respondent_pool
 
 
 def _vote_canton():
@@ -189,3 +189,34 @@ def test_probability_answers_average_and_match_yes_no_answers():
                 '{"reason": "r", "yes_probability": true}']:
         with pytest.raises(ValueError):
             parse_answer(bad)
+
+
+def test_respondent_pool_prefers_party_and_region_then_falls_back():
+    ess = pd.DataFrame({"ess_idno": range(60), "weight": 1.0,
+                        "party": ["svp"] * 30 + ["none"] * 25 + ["edu"] * 5,
+                        "major_region": ["Zurich"] * 12 + ["Tessin"] * 18 + ["Zurich"] * 25 + ["Zurich"] * 5})
+    pool, how = respondent_pool("svp", "Zurich", ess)
+    assert how == "party and region" and len(pool) == 12
+    pool, how = respondent_pool("svp", "Suisse centrale", ess)  # no SVP respondent there
+    assert how == "party" and len(pool) == 30
+    pool, how = respondent_pool("edu", "Zurich", ess)  # 5 EDU respondents: too few, use SVP
+    assert how == "party and region via svp" and set(pool["party"]) == {"svp"}
+    pool, how = respondent_pool("other", "Zurich", ess)
+    assert how == "any party" and "none" not in set(pool["party"])
+    personas = pd.DataFrame({"persona_id": ["a", "b"], "canton": ["zh", "ti"], "party": ["none", "svp"]})
+    out = assign_attitudes(personas, ess, seed=1)
+    assert out.loc[0, "ess_idno"] in set(range(30, 55))  # a no-party respondent from Zurich
+    assert out.loc[1, "ess_idno"] in set(range(12, 30))  # an SVP respondent from Ticino
+    assert out.equals(assign_attitudes(personas, ess, seed=1))
+
+
+def test_attitude_text_uses_questionnaire_scales_and_skips_missing():
+    from src.silicon import attitude_text
+
+    text = attitude_text({"lrscale": 7.0, "euftf": float("nan"), "gincdif": 2.0, "religion": "none",
+                          "rlgdgr": 0.0})
+    assert "you place yourself at 7." in text
+    assert "European unification" not in text
+    assert "You agree that the government" in text
+    assert "You do not belong to any religion" in text and "at 0 out of 10" in text
+    assert attitude_text({}) == ""
