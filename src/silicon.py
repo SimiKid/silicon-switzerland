@@ -115,6 +115,10 @@ ANSWER_V3 = ("\n\n## Your answer\nThink about how this person sees the proposal.
              "of reasoning in the person's own words. Then give the probability, from 0 to 100, that this "
              "person votes yes.")
 PROMPTS = ("v1", "v2", "v3", "v4")
+# How each persona model turns thinking off. Haiku 5.5 accepts "disabled" at effort high or below;
+# Sonnet 5.5 rejects "disabled" (HTTP 400) and turns off up-front thinking with "between_tools" at
+# effort high or below (platform.claude.com docs, checked 2026-11-22). Our requests use effort low.
+THINKING_OFF = {"claude-haiku-5-5": {"type": "disabled"}, "claude-sonnet-5-5": {"type": "between_tools"}}
 GINCDIF_TEXT = {1: "agree strongly", 2: "agree", 3: "neither agree nor disagree", 4: "disagree",
                 5: "disagree strongly"}
 WRCLMCH_TEXT = {1: "not at all worried", 2: "not very worried", 3: "somewhat worried", 4: "very worried",
@@ -308,8 +312,13 @@ def pro_first(persona_id: str, anr: str) -> bool:
 
 
 def build_params(cfg: dict, anr: str, text: dict, vote: pd.Series, persona: dict,
-                 with_party: bool = True, with_recs: bool = True, prompt: str = "v2") -> dict:
+                 with_party: bool = True, with_recs: bool = True, prompt: str = "v2",
+                 model: str | None = None) -> dict:
+    """One Messages API request. model defaults to the persona model in config/model.yaml."""
     req = cfg["request"]
+    model = model or cfg["persona_model"]["id"]
+    if model not in THINKING_OFF:
+        raise ValueError(f"no thinking setting for model {model!r}; add it to THINKING_OFF")
     order = pro_first(persona["persona_id"], anr)
     if prompt in ("v2", "v3", "v4"):
         if not (with_party and with_recs):
@@ -330,9 +339,9 @@ def build_params(cfg: dict, anr: str, text: dict, vote: pd.Series, persona: dict
     else:
         raise ValueError(f"unknown prompt version {prompt!r}")
     return {
-        "model": cfg["persona_model"]["id"],
+        "model": model,
         "max_tokens": req["max_tokens"],
-        "thinking": {"type": "disabled"},
+        "thinking": THINKING_OFF[model],
         "output_config": {"effort": req["effort"], "format": {"type": "json_schema", "schema": schema}},
         "system": SYSTEM,
         "messages": [{"role": "user", "content": [
@@ -342,8 +351,8 @@ def build_params(cfg: dict, anr: str, text: dict, vote: pd.Series, persona: dict
     }
 
 
-def cost_usd(cfg: dict, usage: dict, batch: bool) -> float:
-    pr = cfg["prices_usd_per_mtok"][cfg["persona_model"]["id"]]
+def cost_usd(cfg: dict, usage: dict, batch: bool, model: str | None = None) -> float:
+    pr = cfg["prices_usd_per_mtok"][model or cfg["persona_model"]["id"]]
     f = 0.5 if batch else 1.0
     return f * (usage["input_tokens"] * pr["input"] + usage["cache_read_input_tokens"] * pr["cache_read"]
                 + usage["cache_creation_input_tokens"] * pr["cache_write_5m"]
@@ -366,7 +375,7 @@ def _record(custom_id: str, meta: dict, msg) -> dict:
 def log_cost(run: str, purpose: str, model: str, batch: bool, records: list[dict], cfg: dict) -> float:
     tot = {k: sum(r["usage"][k] for r in records) for k in
            ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")}
-    cost = cost_usd(cfg, tot, batch)
+    cost = cost_usd(cfg, tot, batch, model)
     prev = 0.0
     if COST_LOG.exists():
         rows = list(csv.DictReader(COST_LOG.open()))
@@ -382,10 +391,12 @@ def log_cost(run: str, purpose: str, model: str, batch: bool, records: list[dict
 
 
 def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpose: str,
-        with_party: bool = True, with_recs: bool = True, workers: int = 8, prompt: str = "v2") -> Path:
+        with_party: bool = True, with_recs: bool = True, workers: int = 8, prompt: str = "v2",
+        model: str | None = None) -> Path:
     import anthropic
 
     cfg, texts, votes = load_config(), load_texts(), load_votes()
+    model = model or cfg["persona_model"]["id"]
     client = anthropic.Anthropic()
     RESP.mkdir(parents=True, exist_ok=True)
     out = RESP / f"{run_name}.jsonl"
@@ -400,9 +411,9 @@ def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpo
             cid = f"{anr.replace('.', '-')}_{p['persona_id']}"
             if cid not in done:
                 meta = {"anr": anr, "persona_id": p["persona_id"], "with_party": with_party, "with_recs": with_recs,
-                        "prompt": prompt}
+                        "prompt": prompt, "persona_model": model}
                 todo.append((cid, meta, build_params(cfg, anr, texts[anr], votes.loc[anr], p, with_party, with_recs,
-                                                     prompt)))
+                                                     prompt, model)))
     print(f"run {run_name}: {len(todo)} calls to make, {len(done)} already cached")
     if not todo:
         return out
@@ -440,7 +451,7 @@ def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpo
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 records.append(rec)
         print(f"batch ended, {failed} requests failed (rerun the same command to retry them)")
-    log_cost(run_name, purpose, cfg["persona_model"]["id"], mode == "batch", records, cfg)
+    log_cost(run_name, purpose, model, mode == "batch", records, cfg)
     return out
 
 
@@ -564,6 +575,7 @@ def main() -> None:
     r.add_argument("--no-recs", action="store_true")
     r.add_argument("--limit", type=int)
     r.add_argument("--prompt", choices=PROMPTS, default="v2")
+    r.add_argument("--model", choices=sorted(THINKING_OFF), help="persona model, default from config/model.yaml")
     pb = sub.add_parser("probe")
     pb.add_argument("--anr", nargs="+", required=True)
     bl = sub.add_parser("baseline")
@@ -590,7 +602,8 @@ def main() -> None:
             personas = attach_attitudes(personas)
         if a.limit:
             personas = personas.head(a.limit)
-        run(a.run, a.anr, personas, a.mode, a.purpose or a.run, not a.no_party, not a.no_recs, prompt=a.prompt)
+        run(a.run, a.anr, personas, a.mode, a.purpose or a.run, not a.no_party, not a.no_recs, prompt=a.prompt,
+            model=a.model)
     elif a.cmd == "baseline":
         baseline(a.anr, a.repeats, a.mode, not a.no_recs)
     else:

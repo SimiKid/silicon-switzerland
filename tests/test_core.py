@@ -220,3 +220,23 @@ def test_attitude_text_uses_questionnaire_scales_and_skips_missing():
     assert "You agree that the government" in text
     assert "You do not belong to any religion" in text and "at 0 out of 10" in text
     assert attitude_text({}) == ""
+
+
+def test_model_option_sets_model_and_thinking_and_price():
+    """Sonnet 5.5 rejects thinking "disabled", so it must get "between_tools"; cost uses its own price."""
+    from src import silicon
+
+    cfg, texts, votes = silicon.load_config(), silicon.load_texts(), silicon.load_votes()
+    persona = {"persona_id": "p1"}
+    haiku = silicon.build_params(cfg, "689", texts["689"], votes.loc["689"], persona, prompt="no_persona")
+    sonnet = silicon.build_params(cfg, "689", texts["689"], votes.loc["689"], persona, prompt="no_persona",
+                                  model="claude-sonnet-5-5")
+    assert haiku["model"] == "claude-haiku-5-5" and haiku["thinking"] == {"type": "disabled"}
+    assert sonnet["model"] == "claude-sonnet-5-5" and sonnet["thinking"] == {"type": "between_tools"}
+    assert sonnet["messages"] == haiku["messages"]
+    with pytest.raises(ValueError):
+        silicon.build_params(cfg, "689", texts["689"], votes.loc["689"], persona, model="claude-unknown")
+    usage = {"input_tokens": 1_000_000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0,
+             "output_tokens": 0}
+    assert silicon.cost_usd(cfg, usage, batch=False, model="claude-sonnet-5-5") == pytest.approx(2.0)
+    assert silicon.cost_usd(cfg, usage, batch=False) == pytest.approx(0.10)
