@@ -113,6 +113,64 @@ Asked without persona for the nine results, the model gave a number only for vot
 against 30.2) and said "not known" for the other eight. This does not prove the other eight
 left no trace. Keep the labels contaminated, possibly contaminated and clean as they are.
 
+## Options for more data
+
+Checked on 22 November 2026. "Verified" means checked against the files in `data/raw/`.
+"Not verified" means the source is known but was not downloaded or inspected.
+
+### Already downloaded, not used yet (verified)
+
+| Data | Where | Coverage | Filled for 29 November? | Effort | Assessment |
+|---|---|---|---|---|---|
+| Recommendations of associations: economiesuisse, trade unions (SGB, Travail.Suisse), farmers (SBV), small-business association (SGV), employers (SAV) | Swissvotes columns `p-eco`, `p-sgb`, `p-travs`, `p-sbv`, `p-sgv`, `p-sav` | 66 to 84 percent of votes since 1990 (SAV 51 percent) | Mostly. Some are empty or "no recommendation". | About one hour | Best option. New information from the same source as the party recommendations. |
+| Vote counts in the Council of States | Swissvotes `srja`, `srnein`. Already in `data/processed/votes.csv` as `sr_yes`, `sr_no`. | Recent decades | Yes | Minutes | Trivial to add as a feature next to the National Council share. |
+| Signature counts and collection speed | Swissvotes `unter_g`, `unter_u`, `sammeltempo`, `sammelfrist` | 78 to 92 percent since 1990 | Signatures for 3 of 4. Collection speed for 1 of 4. | About one hour | Proxy for mobilisation. The gaps for our proposals weaken it. Does not exist for mandatory referendums. |
+| Share of parties with a free vote or unknown recommendation | Swissvotes `freigabe-summe`, `unbekannt-summe` | 100 percent | Yes | Minutes | Small signal. |
+| Municipality results | BFS result files, `kantone[].gemeinden[]`. 137 vote days since 1981, about 2,100 municipalities per proposal. Only 11 of the files are downloaded. | Since 1981 | It is the target, not a feature | About half a day (download about 126 more files, rebuild the tables) | Many more rows. Lets the model learn urban, rural and language patterns directly. Unlikely to move the national error much. |
+
+### Already downloaded, not usable for prediction (verified)
+
+| Data | Why not |
+|---|---|
+| Newspaper ad counts and media tone (Swissvotes `inserate-*`, `mediaton-*`, `mediares-*`) | 29 to 37 percent coverage since 1990 and empty for the four proposals. They are compiled after the vote. |
+| Campaign budgets (Swissvotes `finanz-*`) | Filled for 23 past votes only. The totals for the four proposals are empty. The links to the federal register are there (`finanz-link-de`), so declared budgets could be read by hand as a descriptive extra, not as a trained feature. |
+
+### Not downloaded (not verified)
+
+| Data | Source | Effort | Assessment |
+|---|---|---|---|
+| How each party voted in Parliament (final votes per member) | Open data service of the Federal Assembly. The business numbers are in Swissvotes (`gesch_nr`, `curiavista-de`). | About one day | Probably the most valuable new source. Shows how united each party was. A split party follows its recommendation less. |
+| Canton data over time | Population by age and citizenship for 2010 to 2025 is in STAT-TAB `px-x-0102010000_101`, the table we already use for 2025. Unemployment (SECO), income and religion (BFS) by canton. | Half a day to a day | The model uses 2025 values for all past votes. Fixing this is cleaner but probably a small gain. |
+| VOX post-vote surveys | SWISSUbase. Access was requested and is pending. | Unknown | Would give real party loyalty rates. Useful to judge the silicon sample's 96 percent party-following. Not on the critical path. |
+| Other polls (Tamedia, 20 Minuten) | n/a | n/a | Ruled out by the brief, as features and as extra benchmarks. |
+
+### Recommendation
+
+1. Add the association recommendations and the Council of States share. Low effort, available for
+   all four proposals, and new information is what the model lacks.
+2. If a full day is available: party cohesion in Parliament.
+3. Skip before the freeze: municipality results and canton time series.
+
+## Options for the model itself
+
+The brief asks for a regularised linear model first and allows one upgrade (gradient boosting)
+as gated stretch work. Simone can relax this. Until she does, ask her for a go.
+
+| Option | What it is | Assessment |
+|---|---|---|
+| Gradient boosting | Same features, same forward split | The upgrade named in the brief. With 335 votes it may gain little. |
+| Multilevel model with canton effects | Each canton gets its own leaning, possibly per policy area | Fits the data structure (26 correlated rows per vote). More work to explain. |
+| Similar past votes | Find the most similar earlier proposals by policy area and coalition and predict from their results | Easy to explain and gives a story per proposal. |
+| Text similarity of the booklets | Compare the booklet text of a proposal with past booklets | Brings a language model into approach B, which blurs the comparison of the two approaches. |
+| Better interval | Quantile regression or an ensemble | The current interval is about 41 points wide. |
+
+Expectation: a new algorithm on the same features will probably gain little. New information is
+more likely to help.
+
+Rule for every option, data or model: judge it on the selection period 2005 to 2017 and report
+2018 to 2026 once at the end. The more variants are tried on the same test years, the more
+optimistic the reported error becomes.
+
 ## What must not change
 
 - No poll numbers and no media forecasts in any prompt or feature.
