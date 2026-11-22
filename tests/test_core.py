@@ -251,3 +251,12 @@ def test_turnout_weights_change_the_share_and_equal_weights_do_not():
     a.loc[0, "w"] = 3.0
     assert canton_yes_shares(a, weight_col="w")["a"] == pytest.approx(80.0)
     assert silicon_national(a, w, weight_col="w") == pytest.approx(40.0)
+
+
+def test_error_interval_is_196_times_rmse():
+    from src.predict_silicon import error_half_width
+
+    assert error_half_width(pd.Series([3.0, -4.0])) == pytest.approx(1.96 * np.sqrt(12.5))
+    assert error_half_width(pd.Series([2.0, float("nan"), -2.0])) == pytest.approx(1.96 * 2.0)
+    with pytest.raises(ValueError):
+        error_half_width(pd.Series([], dtype=float))
