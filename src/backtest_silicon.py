@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from src.aggregate import bootstrap_national, canton_weights, canton_yes_shares, silicon_national
@@ -27,6 +28,49 @@ def group(date: pd.Timestamp) -> str:
     return "clean"
 
 
+def follows_party(answers: pd.DataFrame, votes: pd.DataFrame) -> pd.Series:
+    """Whether each answer matches the national recommendation of the persona's party.
+
+    The party is read from the persona file, so this also works for a run in which the
+    party was hidden from the model (--no-party).
+
+    Args:
+        answers: One row per answer with columns anr, party and choice.
+        votes: Votes indexed by anr with one column rec_<party> per party.
+
+    Returns:
+        One value per answer: 1.0 if it follows the recommendation, 0.0 if not, NaN if the
+        party gave no yes or no recommendation (free vote, unknown, or no column).
+    """
+    rec = pd.Series(
+        [votes.at[anr, f"rec_{party}"] if f"rec_{party}" in votes.columns else None
+         for anr, party in zip(answers["anr"], answers["party"])],
+        index=answers.index,
+    )
+    follows = (answers["choice"] == rec).astype(float)
+    return follows.where(rec.isin(["yes", "no"]))
+
+
+def party_minority_share(answers: pd.DataFrame, min_size: int = 20) -> pd.Series:
+    """Per vote, the share of personas who vote against the majority of their own party.
+
+    Each party with at least `min_size` personas counts once, whatever its size. It does
+    not need a recommendation, so it also covers parties that left the vote free.
+
+    Args:
+        answers: One row per answer with columns anr, party and choice.
+        min_size: Smallest number of personas a party needs in a vote to be counted.
+
+    Returns:
+        Percent per vote, indexed by anr. 0 means every party votes as one block.
+    """
+    by_party = answers.groupby(["anr", "party"])["choice"]
+    yes = by_party.apply(lambda s: (s == "yes").mean())
+    size = by_party.size()
+    minority = np.minimum(yes, 1 - yes)[size >= min_size]
+    return 100.0 * minority.groupby(level="anr").mean()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
@@ -40,14 +84,18 @@ def main() -> None:
     vc = pd.read_csv(P / "vote_canton.csv", dtype={"anr": str}, parse_dates=["date"])
     truth = actual_national(vc)
     stat = pd.read_csv("outputs/statmodel_forward.csv", dtype={"anr": str}).set_index("anr")
+    ans["follows_party"] = follows_party(ans, votes)
+    minority = party_minority_share(ans)
 
     rows = []
+    canton_pairs = []
     for anr, g in ans.groupby("anr"):
         v = votes.loc[anr]
         w = canton_weights(vc, before=v["date"])
         lo, hi = bootstrap_national(g, w)
         kt_pred = canton_yes_shares(g)
-        kt_true = vc[vc["anr"] == anr].set_index("canton")["yes_share"]
+        kt_true = vc[vc["anr"] == anr].set_index("canton")["yes_share"].reindex(kt_pred.index)
+        canton_pairs.append(pd.DataFrame({"pred": kt_pred, "true": kt_true}))
         rows.append({
             "anr": anr, "date": v["date"].date(), "title": v["title_en"], "group": group(v["date"]),
             "n_answers": len(g), "share_voting": g["votes"].mean(),
@@ -57,6 +105,9 @@ def main() -> None:
             "statmodel": stat["pred"].get(anr), "baseline_legal_form": stat["baseline_legal_form"].get(anr),
             "silicon_canton_mae": float((kt_pred - kt_true).abs().mean()),
             "statmodel_canton_mae": stat["canton_mae"].get(anr),
+            "party_following": 100.0 * g["follows_party"].mean(),
+            "party_minority": minority.get(anr),
+            "canton_r": kt_pred.corr(kt_true),
         })
     r = pd.DataFrame(rows).sort_values("date")
     r["silicon_err"] = r["silicon"] - r["actual"]
@@ -76,6 +127,15 @@ def main() -> None:
     )
     print(summary.round(2).to_string())
     print("Small samples. Contaminated votes are not evidence of predictive skill.")
+
+    followed = ans["follows_party"].dropna()
+    pairs = pd.concat(canton_pairs)
+    print("\nDiagnostics, all votes pooled (these use thousands of answers, unlike the error above)")
+    print(f"  answers that follow their party's recommendation: {100 * followed.mean():.1f}% of {len(followed)}")
+    print(f"  personas against their own party's majority (mean over vote and party): {minority.mean():.1f}%")
+    print(f"  canton pattern, correlation within a vote (mean over {len(r)} votes): {r['canton_r'].mean():.2f}")
+    print(f"  canton pattern, correlation over all {len(pairs)} canton results: {pairs['pred'].corr(pairs['true']):.2f}")
+    print(r[["anr", "group", "party_following", "party_minority", "canton_r"]].round(2).to_string(index=False))
 
 
 if __name__ == "__main__":

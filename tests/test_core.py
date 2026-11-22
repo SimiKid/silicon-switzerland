@@ -96,3 +96,18 @@ def test_forward_validation_never_trains_on_the_test_date(monkeypatch):
     assert len(seen) == len(test_days) > 0
     for train_max, day in zip(seen, test_days):
         assert train_max < day
+
+
+def test_party_following_and_minority_share():
+    """The 96 percent finding drives the method decision, so its counting rule is fixed here."""
+    from src.backtest_silicon import follows_party, party_minority_share
+
+    votes = pd.DataFrame({"rec_svp": ["no"], "rec_sps": ["free"]}, index=pd.Index(["1"], name="anr"))
+    ans = pd.DataFrame({"anr": ["1"] * 5, "party": ["svp", "svp", "sps", "other", "svp"],
+                        "choice": ["no", "yes", "yes", "no", "no"]})
+    f = follows_party(ans, votes)
+    assert f.tolist()[:2] == [1.0, 0.0]
+    assert f.iloc[2:4].isna().all()  # free vote, and a party without a column, are not counted
+    assert f.mean() == pytest.approx(2 / 3)
+    m = party_minority_share(ans, min_size=3)
+    assert m["1"] == pytest.approx(100 / 3)  # only svp has 3 personas: 1 of 3 against the majority
