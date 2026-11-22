@@ -10,3 +10,5 @@ timestamp,run_id,purpose,model,batch,calls,input_tokens,cache_read_tokens,output
 2026-11-22T20:37:56,backtest_v2,"prompt v2, 1000 personas x 9 votes",claude-haiku-5-5,1,9000,1566598,8935094,738795,0.3079,1.2997
 2026-11-22T20:49:28,baseline_nopersona,"no-persona baseline, 20 per vote",claude-haiku-5-5,0,180,64301,126999,13398,0.0157,1.3154
 2026-11-22T20:50:01,baseline_nopersona_norecs,"no-persona baseline, 20 per vote",claude-haiku-5-5,0,180,61034,120306,13403,0.0152,1.3306
+2026-11-22T20:56:44,smoke_v3,smoke 20 personas prompt v3,claude-haiku-5-5,0,20,12005,11976,2343,0.0027,1.3333
+2026-11-22T21:06:24,backtest_v3,"prompt v3, 1000 personas x 9 votes",claude-haiku-5-5,1,9000,1764544,8908148,905734,0.3594,1.6927
