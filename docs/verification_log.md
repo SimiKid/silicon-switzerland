@@ -41,3 +41,8 @@ What was checked, against what, with what result.
 | 2026-11-22 | Forward validation uses only earlier votes | Test `test_forward_validation_never_trains_on_the_test_date` | Passes. 7 tests pass. |
 | 2026-11-22 | Prompt texts contain no poll information | Keyword scan and reading | Only hits are "pollution" and "pollutants". |
 | 2026-11-22 | Dashboard pending state | Browser at 375 px light, 375 px dark and 800 px dark | Renders without horizontal scroll, dates come from `web/data/proposals.json`. Not checked at projector width (1280 px screenshot failed). |
+| 2026-11-22 | Live API settings | Smoke test, 20 calls | Thinking off, effort low, no temperature and JSON schema all accepted. 20 of 20 valid answers. Measured about 1,315 input tokens (678 from cache) and 90 output tokens per call. |
+| 2026-11-22 | Silicon backtest completeness | 9,000 requests | 9,000 succeeded, 0 failed, 0 unparseable. Batch finished in 12 minutes. |
+| 2026-11-22 | Cost estimate vs actual | Design proposal estimated USD 1.05 for a 12,000-call backtest | 9,000 calls cost USD 0.34. Cumulative spend USD 0.34. |
+| 2026-11-22 | Do personas just follow party cues? | Share of answers equal to the party recommendation | 96.1 percent of 8,409 answers. Yes. |
+| 2026-11-22 | Bootstrap interval coverage | 9 backtest votes | Covers the actual result once. Too narrow. |

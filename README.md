@@ -38,12 +38,13 @@ Paid runs (need the API key, cost is logged in `outputs/cost_log.csv`):
 ```bash
 uv run python -m src.silicon run --run smoke --anr 689 --personas data/processed/personas_final.csv --limit 20 --mode sync
 uv run python -m src.silicon probe --anr 677 678 679 680 681 686 687 688 689
+uv run python -m src.silicon run --run backtest --anr 677 678 679 680 681 686 687 688 689 --personas data/processed/personas_backtest.csv --mode batch
+uv run python -m src.backtest_silicon --run backtest --personas data/processed/personas_backtest.csv   # free, scores the cached answers
 ```
 
 ## Status
 
-M1 and the statistical half of M2 are done. The silicon sample has not been run yet. See
-`outputs/backtest_report.md`.
+M1 and M2 are done: both approaches are backtested. See `outputs/backtest_report.md`.
 
 ## Where things are
 

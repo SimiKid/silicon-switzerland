@@ -62,3 +62,12 @@ Known weaknesses. Add to this file whenever one is found.
 - Swissvotes and BFS disagree on the national result of vote 677 (30.16 against 30.25 percent).
 - Recommendations of Lega and MCG are missing for the four proposals and appear in the prompt
   for past votes only.
+
+## Added after the silicon backtest (22 November)
+- The personas vote with their party's recommendation in 96 percent of cases. The silicon
+  prediction is close to party-strength arithmetic and adds little beyond the recommendations.
+- The bootstrap interval covered the actual result in 1 of 9 backtest votes. It must not be
+  presented as a prediction interval.
+- The model almost never lets a persona abstain (40 of 9,000). Turnout is not modelled.
+- The model's "not known" answers in the knowledge probe do not prove that it has no knowledge of
+  those votes.
