@@ -126,3 +126,11 @@ Known weaknesses. Add to this file whenever one is found.
 - The model was chosen among five prompt and model variants tested on the same nine votes; each
   had a rule written before its run, but the reported backtest error of the chosen variant is
   still optimistic.
+
+## Turnout weighting (22 November)
+- The chance of voting comes from the ESS question on the last national election, which people
+  over-report (69 percent say they voted). Only the differences between age and education groups
+  are used. It is the same for every proposal: mobilisation that differs between proposals is not
+  modelled.
+- Its effect on the backtest is small (0.1 points on the national error, at most 0.7 points on one
+  vote), because age and education change the persona answers much less than party and attitudes do.
