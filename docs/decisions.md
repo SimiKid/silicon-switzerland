@@ -22,7 +22,7 @@ Every methodological decision with date and a one-line reason.
 | 2026-11-22 | National result of a past vote = valid-vote weighted mean of the canton results | One definition for all votes. Differs from the Swissvotes figure by at most 0.02 points, except vote 677 (0.09). | proposed |
 | 2026-11-22 | Statistical model: ridge regression, training window from 1990, penalty 3000 | Lowest forward validation error on the selection period 2005 to 2017 among windows 1971, 1981, 1990, 2000 and five penalties | proposed |
 | 2026-11-22 | Statistical model interval: 2.5 and 97.5 percent quantiles of the forward validation errors 2005 to 2026 | Empirical, no distribution assumed | proposed |
-| 2026-11-22 | Prompt texts: English translation of the booklet's two "In Kürze" pages, same recipe for every vote. Three points per side. | Least editorial freedom for the translator, balanced by construction of the booklet | proposed, texts await review |
+| 2026-11-22 | Prompt texts: English translation of the booklet's two "In Kürze" pages, same recipe for every vote. Three points per side. | Least editorial freedom for the translator, balanced by construction of the booklet | Simone (texts approved 2026-11-22) |
 | 2026-11-22 | The order of the two argument blocks alternates by a hash of persona and vote | Balances order effects, reproducible | proposed |
 | 2026-11-22 | The persona always states a choice, also when it abstains | Gives the "every persona votes" sensitivity check without extra calls | proposed |
 | 2026-11-22 | Silicon backtest set: votes 677 to 681 and 686 to 689 (9 proposals). The five proposals of 8 March 2026 are left out. | Time. The March set includes a counter-proposal with tie-break question. | proposed |
