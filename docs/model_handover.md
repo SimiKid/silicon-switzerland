@@ -4,7 +4,51 @@ For whoever continues the modelling work. It explains what the backtest found, w
 and which decisions are open. Numbers come from `outputs/backtest_report.md` and
 `outputs/silicon_backtest.csv`. Nothing here is decided yet unless it says so.
 
-## Where things stand
+## Update, evening of 22 November: the silicon sample was improved (branch `feat/silicon-realism`)
+
+Findings 1 and 3 below led to a series of changes. Each version was judged on the same nine
+backtest votes by a rule written into `docs/decisions.md` before its run. The research behind
+the changes is in `docs/silicon_research.md`.
+
+| Version | What changed | National error | Bias | Canton error | Canton corr. | Party-following | Clean votes (2) |
+|---|---|---|---|---|---|---|---|
+| v1 Haiku (approved) | every persona has a party, every party's recommendation | 6.45 | +1.9 | 11.1 | 0.55 | 96.1% | 5.87 |
+| ablation A | v1 without party | 13.1 | +2.2 | 16.1 | 0.56 | 58.9% | 13.7 |
+| ablation B | v1 without recommendations | 13.5 | +2.0 | 14.8 | 0.47 | 79.2% | 13.65 |
+| v2 Haiku | party tie from Selects (47% close, 38% a little closer with a second party, 15% none), only the own party's recommendation, no turnout question | 10.6 | -6.9 | 13.6 | 0.62 | 90.2% | 12.25 |
+| v3 Haiku | v2, reason first, then a probability 0 to 100; canton share = mean probability | 6.15 | +4.0 | 7.7 | 0.65 | 98.8% (70.8% of probability) | 5.65 |
+| v4 Haiku | v3 plus real attitudes of a matched Swiss ESS 2023/24 respondent | 7.61 | +5.3 | 9.1 | 0.58 | 98.7% | 6.53 |
+| **v4 Sonnet 5.5** | same prompt as v4, larger model | 6.08 | +0.3 | 7.65 | 0.70 | 93.9% | 7.73 |
+| **v4 Sonnet, turnout-weighted (official)** | each persona weighted by its ESS chance of voting (age x education) | **5.97** | +0.2 | 7.57 | 0.71 | | 7.77 |
+| statistical model | for comparison | 5.64 | | 8.0 | | | 3.10 |
+
+What we learned:
+
+- The approved prompt made personas copy their party (96 percent). Without the party list they
+  still follow it 79 percent of the time: the model knows the party lines. Without a party, Haiku
+  falls back on its own reading, which leans to No (without any persona: -16.8 points, the same
+  answer in almost every call).
+- Asking for a probability instead of a yes or no removed that collapse and gave the best canton
+  fit with Haiku. Real attitudes only helped once the larger model used them: with Sonnet the
+  answers spread out (58 percent between 20 and 80 instead of 91), the bias almost vanished and the
+  canton fit is the best of all versions.
+- Not solved: on the two clean votes Sonnet-v4 (7.7) is worse than v3 (5.7) and the statistical
+  model (3.1). Its errors still correlate 0.75 with the statistical model's: both miss the same
+  votes (E-ID 679 too high, population initiative 686 too low, Neutrality 688 too high), where
+  voters went against the consensus of the authorities and associations. A prompt with association
+  recommendations (v5) was not tried for that reason.
+- Five variants were compared on the same nine votes. Each had a rule written before its run, but
+  the reported backtest error of the chosen one is still somewhat optimistic.
+
+Official silicon configuration, locked on 22 November: prompt v4, Claude Sonnet 5.5, 3,000
+personas (`personas_final_v4.csv`), turnout weighting. Comparison runs on the four proposals:
+Haiku-v1 and Haiku-v3, done; nobody looks at their predictions before the official run. Spend
+after the comparison runs: USD 10.99 (the official run adds about USD 10.5). Still open: the
+interval for the silicon prediction (proposal: the prediction plus the range of the official
+configuration's backtest errors, -14.4 to +13.8 points) and the script that writes the frozen
+prediction file.
+
+## Where things stand (afternoon of 22 November)
 
 - Both approaches are backtested on the same nine past proposals (2025 and 2026).
 - Mean absolute error of the national yes share: silicon sample 6.5 points, statistical model
