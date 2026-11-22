@@ -46,3 +46,5 @@ What was checked, against what, with what result.
 | 2026-11-22 | Cost estimate vs actual | Design proposal estimated USD 1.05 for a 12,000-call backtest | 9,000 calls cost USD 0.34. Cumulative spend USD 0.34. |
 | 2026-11-22 | Do personas just follow party cues? | Share of answers equal to the party recommendation | 96.1 percent of 8,409 answers. Yes. |
 | 2026-11-22 | Bootstrap interval coverage | 9 backtest votes | Covers the actual result once. Too narrow. |
+| 2026-11-22 | Official names of the four proposals per language | admin.ch overview pages in de, fr, it, en (read in a browser) against the BFS result file | Short names taken from admin.ch. The full titles in the BFS file are consistent with them. English differs slightly between the two official sources: admin.ch writes "by increasing the VAT rate", BFS "by increasing the Rate of VAT". The page uses the BFS wording. |
+| 2026-11-22 | Language switch | Browser at 375 px, all four languages | Every text filled, no horizontal scroll, dates and times localised, choice kept in the URL. French and Italian interface text not yet read by a native speaker. |

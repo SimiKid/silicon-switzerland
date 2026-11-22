@@ -12,59 +12,54 @@
 <body>
   <main>
     <header class="intro">
-      <p class="project">Silicon Switzerland</p>
-      <h1>Can simulated voters predict a Swiss vote?</h1>
-      <p class="lede">
-        Switzerland votes on four federal proposals on <span id="vote-date">29 November 2026</span>.
-        We predict the yes share of each one twice: with simulated voters answered by a language
-        model, and with a statistical model trained on past votes. Both predictions are fixed
-        before the vote and then compared with the result and with the last SRG poll.
-      </p>
+      <div class="topbar">
+        <p class="project">Silicon Switzerland</p>
+        <nav class="languages" id="languages" aria-label="Language">
+          <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
+          <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
+          <button type="button" data-lang="it" lang="it" aria-label="Italiano">IT</button>
+          <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+        </nav>
+      </div>
+      <h1 data-i18n="headline"></h1>
+      <p class="lede" id="lede"></p>
     </header>
 
     <section class="status" aria-live="polite">
       <span class="dot" aria-hidden="true"></span>
       <div>
-        <p class="status-title" id="status-title">Loading</p>
+        <p class="status-title" id="status-title"></p>
         <p class="status-detail" id="status-detail"></p>
       </div>
     </section>
 
     <section aria-labelledby="proposals-heading">
-      <h2 id="proposals-heading">The four proposals</h2>
-      <p class="hint">
-        Each bar runs from 0 to 100 percent yes. A proposal needs more than 50 percent.
-        The predictions appear on the bars once they are frozen.
-      </p>
+      <h2 id="proposals-heading" data-i18n="proposals_heading"></h2>
+      <p class="hint" data-i18n="proposals_hint"></p>
       <ol class="proposals" id="proposals"></ol>
-      <ul class="legend" aria-label="What will appear on the bars">
-        <li><span class="mark mark-silicon" aria-hidden="true"></span>Simulated voters</li>
-        <li><span class="mark mark-model" aria-hidden="true"></span>Statistical model</li>
-        <li><span class="mark mark-poll" aria-hidden="true"></span>SRG poll</li>
-        <li><span class="mark mark-result" aria-hidden="true"></span>Official result</li>
+      <ul class="legend" id="legend">
+        <li><span class="mark mark-silicon" aria-hidden="true"></span><span data-i18n="legend_silicon"></span></li>
+        <li><span class="mark mark-model" aria-hidden="true"></span><span data-i18n="legend_model"></span></li>
+        <li><span class="mark mark-poll" aria-hidden="true"></span><span data-i18n="legend_poll"></span></li>
+        <li><span class="mark mark-result" aria-hidden="true"></span><span data-i18n="legend_result"></span></li>
       </ul>
     </section>
 
     <section aria-labelledby="proof-heading">
-      <h2 id="proof-heading">How you can check us</h2>
-      <p class="hint">
-        The predictions are written to one file and committed before the vote. Its fingerprint is
-        published here, so nobody can change a number afterwards without it showing.
-      </p>
+      <h2 id="proof-heading" data-i18n="proof_heading"></h2>
+      <p class="hint" data-i18n="proof_hint"></p>
       <dl class="proof">
-        <div><dt>Frozen file</dt><dd id="proof-file">Not created yet</dd></div>
-        <div><dt>Git tag</dt><dd id="proof-tag">Not created yet</dd></div>
-        <div><dt>SHA-256</dt><dd id="proof-hash" class="hash">Not created yet</dd></div>
+        <div><dt data-i18n="proof_file"></dt><dd id="proof-file" data-i18n="not_created"></dd></div>
+        <div><dt data-i18n="proof_tag"></dt><dd id="proof-tag" data-i18n="not_created"></dd></div>
+        <div><dt data-i18n="proof_hash"></dt><dd id="proof-hash" class="hash" data-i18n="not_created"></dd></div>
       </dl>
     </section>
 
     <footer>
-      <p>
-        A course project by Ben, David and Simone. The simulated voters are not real people.
-        Four proposals are a very small sample: this is a comparison, not proof.
-      </p>
+      <p data-i18n="footer"></p>
     </footer>
   </main>
+  <noscript><p style="padding:20px">This page needs JavaScript to show its content.</p></noscript>
   <script src="app.js" defer></script>
 </body>
 </html>
