@@ -83,7 +83,7 @@ Structure: `schweiz.vorlagen[]` with `vorlagenId`, `vorlagenArtId`, `doppeltesMe
 | `bfs/px-x-0102010000_101_swiss_18plus_2025.csv` | STAT-TAB `px-x-0102010000_101`: permanent resident population by year, canton / district / municipality, citizenship category, sex, single year of age. API: https://www.pxweb.bfs.admin.ch/api/v1/de/px-x-0102010000_101/px-x-0102010000_101.px | 2025 (table holds 2010 to 2025). Swiss citizens, permanent residents, ages 18 to 100+, by municipality and sex | `71b27278f2c060ac76e7a946d13b1053dd2e2ec1aa7434442594e58368eb2c34` | Swiss citizens aged 18+ by canton, age and sex (joint). With the municipality file below also urban or rural and language region. |
 | `bfs/gemeinde_levels_2025-12-31.csv` | Spatial typologies per municipality, BFS municipality application. https://www.agvchapp.bfs.admin.ch/api/communes/levels?date=31-12-2025 | Municipalities as of 31 Dec 2025 (matches the population table; the 1 Jan 2026 state lacks 7 merged municipalities). `STALAN2020`: 1 urban, 2 intermediate, 3 rural. `SPRGEB2020`: 1 German, 2 French, 3 Italian, 4 Romansh | `a2fc9e70a3458d824c4341ad1d9d26b0d6e0a53e60c464ecc3f0f31edb0ae290` | Urban or rural type and language region of each municipality (2,115 rows) |
 | `bfs/px-x-1702020000_104_parteistaerke_1971-2023.csv` | STAT-TAB `px-x-1702020000_104`: National Council elections, party strength in percent, Switzerland and cantons | 14 elections, 1971 to 2023 | `bb512a29eac9ed20b712c53845ea40ddb2483bfddcd8374301f3b8044b2f8714` | Party strength per canton at the last election before each vote. Encoding Latin-1. |
-| not yet downloaded | STAT-TAB `px-x-1702020000_101`: National Council elections, eligible voters, voters, turnout | 1971 to 2023 | n/a | Turnout 2023 per canton (optional, for a "no party" persona share) |
+| `bfs/px-x-1702020000_101_wahlbeteiligung_1971-2023.csv` | STAT-TAB `px-x-1702020000_101`: National Council elections, eligible voters, voters and turnout in percent, Switzerland and cantons. API: https://www.pxweb.bfs.admin.ch/api/v1/de/px-x-1702020000_101/px-x-1702020000_101.px. Downloaded 2026-11-22. | 14 elections, 1971 to 2023. "..." marks elections without a ballot (silent elections) and Jura before 1979. Encoding Latin-1. | `454396bb4da6ca622828c3bebdfce913e89168183bd3cafe60b3e9cfa90827e7` | Share of personas without a party: 100 minus the 2023 turnout of the canton (national turnout 2023: 46.66 percent). Eligible voters include registered Swiss abroad. |
 | `bfs/grossregionen_bildungsstand_nationalitaet_36890552.xlsx` | T 03.02.00.04.01.01: education level of the permanent resident population by major region and nationality (SAKE). https://dam-api.bfs.admin.ch/hub/api/dam/assets/36890552/master | 2010 to 2025, sheet `Suisses-Annuel`, Swiss aged 15+ | `e9af73be0b7ff8c52d0c0a919cabb7e2a8ecc24075d6d90f4c261ecaf0772908` | Education of Swiss citizens. **Only by 7 major regions, not by canton.** See open point in the design proposal. |
 | `bfs/je-f-01.08.01.02_langues_principales_canton.xlsx` | T 01.08.01.02: main languages by major region and canton (structural survey), French edition. https://dam-api.bfs.admin.ch/hub/api/dam/assets/36399483/master | 2010 to 2024 | `f8784579efeda26960285de2c0e7527c64d5d17f5a7f1a34f51ee1fe90aa41c5` | Main language by canton. Population: all permanent residents aged 15+, not only Swiss citizens. Kept as a fallback. The language region from the municipality file is preferred. |
 
@@ -93,6 +93,28 @@ the Excel tables. STAT-TAB: BFS terms, source must be named.
 Not found: a current table of the highest completed education by canton restricted to Swiss
 citizens. The STAT-TAB tables `px-x-4002000000_161` and `px-x-4003000000_161` have education by
 municipality and citizenship, but only for the censuses 1990 and 2000.
+
+## FORS, Swiss Election Study (Selects)
+
+| File | URL | SHA-256 | Use |
+|---|---|---|---|
+| `fors/forsguide_12_measuring-party-affiliation.pdf` | https://forscenter.ch/wp-content/uploads/2020/12/forsguides_measuring-party-affiliation_final.pdf (Lutz and Lauener, FORS Guide No. 12, 2020) | `0fb6fa5e3296034676bafcedcb1e7b87f42cb4f11ac2280bf791537c9df9650e` | Party attachment of voters, Selects 2019 post-election survey, pages 14 and 15: 47 percent feel close to a party, 38 percent feel a little closer to one party than the others, 15 percent indicate no party (non-voters 18, 41, 41; all respondents 38, 39, 23). Questions in the CSES format, page 9. Sets the persona shares close, a little closer and none. |
+
+Not used: the Selects 2023 figures. They are in the Selects dataset on SWISSUbase, which needs a
+login. No published 2023 share was found.
+
+## European Social Survey, round 11 (attitudes for prompt v4)
+
+Licence CC BY-NC-SA 4.0, free for non-commercial use after registration at the ESS Data Portal
+(https://ess.sikt.no). Source: ESS ERIC, ESS11 integrated file, edition 4.2.
+
+| File | How to get it | SHA-256 | Use |
+|---|---|---|---|
+| `ess/ESS11e04_2/ESS11e04_2.csv` (and `ESS11e04_2 codebook.html`) | Log in at https://ess.sikt.no, open "ESS11 - integrated file, edition 4.2", download as CSV, unzip into `data/raw/ess/`. Downloaded 2026-11-22. | `4b0bfa73fa86bcf9f868b0a6145f96504a40d7e3f2deeb3e822555993ab32dc8` | Swiss citizens aged 18+ (cntry CH, ctzcntr 1): party closeness (clsprty, prtclhch), BFS major region (region CH01 to CH07), weight pspwght, and the answers copied into the v4 personas: lrscale, euftf, imwbcnt, trstprl, gincdif, wrclmch, rlgblg, rlgdnach, rlgdgr. |
+
+Not in git: the raw file is 83 MB, and the derived respondent table `data/processed/ess_ch.csv`
+holds survey answers. Each teammate downloads the file and runs `uv run python -m src.ess`. The
+persona files of prompt v4 hold only the ESS respondent id (`ess_idno`), not the answers.
 
 ## SRG poll, second wave
 

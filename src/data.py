@@ -6,6 +6,8 @@ Outputs in data/processed/:
   votes.csv            one row per federal vote: date, legal form, policy area, recommendations
   vote_canton.csv      one row per vote and canton: yes share, valid votes, camp strengths
   party_strength.csv   canton party strength per National Council election (Swissvotes party codes)
+  turnout.csv          canton turnout per National Council election, in percent
+  party_agreement.csv  how often two parties made the same recommendation (2011 to 2024)
   persona_cells.csv    Swiss citizens 18+ (2025) per canton x age band x sex x urban type x language region
   canton_features.csv  canton shares derived from persona_cells
   education_region.csv education of Swiss citizens 15+ (2025) per BFS major region
@@ -98,6 +100,26 @@ def build_party_strength() -> pd.DataFrame:
     return ps
 
 
+def build_turnout() -> pd.DataFrame:
+    """Turnout in percent per canton and National Council election, 1971 to 2023."""
+    t = pd.read_csv(RAW / "bfs/px-x-1702020000_101_wahlbeteiligung_1971-2023.csv", encoding="latin1")
+    t.columns = ["canton_name", "year", "eligible", "voters", "turnout"]
+    t = t[t["canton_name"] != "Schweiz"].copy()
+    t["canton"] = t["canton_name"].map(BFS_CANTON)
+    if t["canton"].isna().any():
+        raise ValueError(f"unmapped canton names: {t.loc[t.canton.isna(), 'canton_name'].unique()}")
+    # "..." marks elections without a ballot (silent election) or before Jura existed -> NaN
+    for c in ["eligible", "voters", "turnout"]:
+        t[c] = pd.to_numeric(t[c], errors="coerce")
+    t[["eligible", "voters"]] = t[["eligible", "voters"]].astype("Int64")
+    latest = t[t["year"] == t["year"].max()]
+    if len(latest) != 26 or latest["turnout"].isna().any():
+        raise ValueError("turnout of the latest election is missing for some cantons")
+    if not t["turnout"].dropna().between(0, 100).all():
+        raise ValueError("turnout outside 0 to 100 percent")
+    return t[["year", "canton", "eligible", "voters", "turnout"]].sort_values(["year", "canton"])
+
+
 def build_votes(sv: pd.DataFrame) -> pd.DataFrame:
     v = pd.DataFrame({
         "anr": sv["anr"],
@@ -121,6 +143,40 @@ def build_votes(sv: pd.DataFrame) -> pd.DataFrame:
         v[f"rec_{p}"] = sv[f"p-{p}"].map(REC)
     v["election_year"] = [last_election_year(d) for d in v["date"]]
     return v
+
+
+AGREEMENT_PARTIES = ["svp", "sps", "fdp", "mitte", "gps", "glp", "evp", "edu", "pda", "lega", "mcg"]
+
+
+def build_party_agreement(votes: pd.DataFrame, since: str = "2011-01-01", until: str = "2025-01-01",
+                          min_votes: int = 10) -> pd.DataFrame:
+    """Share of federal votes in which two parties made the same yes or no recommendation.
+
+    Used to pick a persona's second party. The window ends before the backtest votes. Before
+    the Centre existed (2021), the recommendation of the CVP stands in for it.
+
+    Args:
+        votes: One row per vote with columns date and rec_<party>.
+        since: First vote date included.
+        until: First vote date no longer included.
+        min_votes: Pairs with fewer votes in which both parties said yes or no are left out.
+
+    Returns:
+        One row per ordered pair: party, other, n_votes, agreement (percent).
+    """
+    v = votes[(pd.to_datetime(votes["date"]) >= since) & (pd.to_datetime(votes["date"]) < until)].copy()
+    v["rec_mitte"] = v["rec_mitte"].fillna(v["rec_cvp"])
+    rows = []
+    for a in AGREEMENT_PARTIES:
+        for b in AGREEMENT_PARTIES:
+            if a == b:
+                continue
+            both = v[f"rec_{a}"].isin(["yes", "no"]) & v[f"rec_{b}"].isin(["yes", "no"])
+            if both.sum() < min_votes:
+                continue
+            same = (v.loc[both, f"rec_{a}"] == v.loc[both, f"rec_{b}"]).mean()
+            rows.append({"party": a, "other": b, "n_votes": int(both.sum()), "agreement": round(100.0 * same, 1)})
+    return pd.DataFrame(rows)
 
 
 def build_vote_canton(sv: pd.DataFrame, votes: pd.DataFrame, ps: pd.DataFrame) -> pd.DataFrame:
@@ -285,12 +341,15 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     sv = load_swissvotes()
     ps = build_party_strength()
+    turnout = build_turnout()
     votes = build_votes(sv)
     vc = fill_from_bfs(build_vote_canton(sv, votes, ps), votes)
     cells = build_persona_cells()
     feats = build_canton_features(cells)
     edu = build_education()
     ps.to_csv(OUT / "party_strength.csv", index=False)
+    turnout.to_csv(OUT / "turnout.csv", index=False)
+    build_party_agreement(votes).to_csv(OUT / "party_agreement.csv", index=False)
     votes.to_csv(OUT / "votes.csv", index=False)
     vc.to_csv(OUT / "vote_canton.csv", index=False)
     cells.to_csv(OUT / "persona_cells.csv", index=False)

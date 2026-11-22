@@ -54,6 +54,25 @@ def party_strength() -> Path:
     return out
 
 
+def election_turnout() -> Path:
+    """National Council elections 1971-2023: eligible voters, voters and turnout in percent,
+    Switzerland and the 26 cantons."""
+    out = RAW / "px-x-1702020000_101_wahlbeteiligung_1971-2023.csv"
+    if not out.exists():
+        table = "px-x-1702020000_101"
+        geo_code = "Kanton (-) / Bezirk (>>) / Gemeinde (......)"
+        geo = {v["code"]: v for v in _meta(table)["variables"]}[geo_code]
+        # Switzerland and cantons only: districts start with ">>", municipalities with "......".
+        top = [c for c, t in zip(geo["values"], geo["valueTexts"]) if not t.startswith((">>", "......"))]
+        q = [
+            _item(geo_code, top),
+            _item("Jahr", [str(y) for y in range(1971, 2024, 4)]),
+            _item("Ergebnisse", ["1", "2", "3"]),  # eligible voters, voters, turnout in %
+        ]
+        out.write_bytes(_post_csv(table, q))
+    return out
+
+
 def statpop_swiss_adults(year: str = "2025") -> Path:
     """Permanent resident Swiss citizens aged 18+ by municipality, sex and single year of age."""
     out = RAW / f"px-x-0102010000_101_swiss_18plus_{year}.csv"
@@ -106,7 +125,7 @@ def bfs_results(since: str = "2024-06-01", until: str = "2026-11-01") -> list[Pa
 
 def main() -> None:
     RAW.mkdir(parents=True, exist_ok=True)
-    for f in (party_strength(), statpop_swiss_adults(), *bfs_results()):
+    for f in (party_strength(), election_turnout(), statpop_swiss_adults(), *bfs_results()):
         print(f"{f}  {f.stat().st_size} bytes  sha256 {sha256(f)}")
 
 

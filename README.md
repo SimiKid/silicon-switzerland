@@ -26,20 +26,31 @@ export ANTHROPIC_API_KEY=...
 ```bash
 uv run python -m src.download      # BFS tables into data/raw/bfs/ (skips existing files)
 uv run python -m src.data          # build data/processed/
-uv run python -m src.personas --n 3000 --out data/processed/personas_final.csv
+uv run python -m src.personas --n 3000 --out data/processed/personas_final_v2.csv    # with party tie (prompt v2)
+uv run python -m src.personas --n 3000 --no-attachment --out data/processed/personas_final.csv   # prompt v1
+uv run python -m src.personas --base data/processed/personas_backtest.csv --out data/processed/personas_backtest_v2.csv
+uv run python -m src.ess          # Swiss ESS respondents, needs the ESS download (docs/data_sources.md)
+uv run python -m src.personas --base data/processed/personas_backtest_v2.csv --add-attitudes --out data/processed/personas_backtest_v4.csv
 uv run python -m src.statmodel     # forward validation of the statistical model
 uv run python -m src.statmodel --predict   # unfrozen predictions for the four proposals
-uv run python -m src.silicon show --anr 690   # print one full persona prompt, no API call
+uv run python -m src.silicon show --anr 690 --row 3   # print one full persona prompt (v2), no API call
 uv run pytest
 ```
 
 Paid runs (need the API key, cost is logged in `outputs/cost_log.csv`):
 
 ```bash
-uv run python -m src.silicon run --run smoke --anr 689 --personas data/processed/personas_final.csv --limit 20 --mode sync
+# official configuration: prompt v4, Sonnet 5.5, turnout weighting (needs src.ess first)
+uv run python -m src.silicon run --run final_v4_sonnet --prompt v4 --model claude-sonnet-5-5 --anr 690 691 692 693 --personas data/processed/personas_final_v4.csv --mode batch
+uv run python -m src.backtest_silicon --run backtest_v4_sonnet --personas data/processed/personas_backtest_v4.csv --turnout-weights --out outputs/silicon_backtest_v4_sonnet_turnout.csv
+# comparisons on the four proposals: --run final_v1_haiku --prompt v1 (personas_final.csv), --run final_v3_haiku --prompt v3 (personas_final_v2.csv)
+uv run python -m src.predict_silicon --run final_v4_sonnet --personas data/processed/personas_final_v4.csv --turnout-weights --errors outputs/silicon_backtest_v4_sonnet_turnout.csv   # free, prediction + 95% interval
+uv run python -m src.silicon run --run smoke_v2 --anr 689 --personas data/processed/personas_backtest_v2.csv --limit 20 --mode sync
 uv run python -m src.silicon probe --anr 677 678 679 680 681 686 687 688 689
-uv run python -m src.silicon run --run backtest --anr 677 678 679 680 681 686 687 688 689 --personas data/processed/personas_backtest.csv --mode batch
-uv run python -m src.backtest_silicon --run backtest --personas data/processed/personas_backtest.csv   # free, scores the cached answers
+uv run python -m src.silicon run --run backtest_v2 --anr 677 678 679 680 681 686 687 688 689 --personas data/processed/personas_backtest_v2.csv --mode batch
+uv run python -m src.backtest_silicon --run backtest_v2 --personas data/processed/personas_backtest_v2.csv --out outputs/silicon_backtest_v2.csv   # free, scores the cached answers
+# prompt v1 (approved prompt of 22 November): add --prompt v1 and use the persona files without _v2
+uv run python -m src.backtest_silicon --run backtest --personas data/processed/personas_backtest.csv
 ```
 
 ## Status

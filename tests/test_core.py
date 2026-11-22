@@ -5,7 +5,7 @@ import pytest
 
 from src.aggregate import (bootstrap_national, canton_weights, canton_yes_shares,
                            national_from_cantons, poll_yes_share, silicon_national)
-from src.personas import allocate
+from src.personas import allocate, assign_attachment, assign_attitudes, fixed_counts, respondent_pool
 
 
 def _vote_canton():
@@ -96,3 +96,167 @@ def test_forward_validation_never_trains_on_the_test_date(monkeypatch):
     assert len(seen) == len(test_days) > 0
     for train_max, day in zip(seen, test_days):
         assert train_max < day
+
+
+def test_party_following_and_minority_share():
+    """The 96 percent finding drives the method decision, so its counting rule is fixed here."""
+    from src.backtest_silicon import follows_party, party_minority_share
+
+    votes = pd.DataFrame({"rec_svp": ["no"], "rec_sps": ["free"]}, index=pd.Index(["1"], name="anr"))
+    ans = pd.DataFrame({"anr": ["1"] * 5, "party": ["svp", "svp", "sps", "other", "svp"],
+                        "choice": ["no", "yes", "yes", "no", "no"]})
+    f = follows_party(ans, votes)
+    assert f.tolist()[:2] == [1.0, 0.0]
+    assert f.iloc[2:4].isna().all()  # free vote, and a party without a column, are not counted
+    assert f.mean() == pytest.approx(2 / 3)
+    m = party_minority_share(ans, min_size=3)
+    assert m["1"] == pytest.approx(100 / 3)  # only svp has 3 personas: 1 of 3 against the majority
+
+
+def test_party_gap_is_signed_by_the_recommendations():
+    from src.backtest_silicon import party_gap
+
+    votes = pd.DataFrame({"rec_svp": ["no", "yes"], "rec_sps": ["yes", "yes"]},
+                         index=pd.Index(["1", "2"], name="anr"))
+    ans = pd.DataFrame({"anr": ["1"] * 4 + ["2"] * 2, "party": ["svp", "svp", "sps", "sps", "svp", "sps"],
+                        "choice": ["no", "yes", "yes", "yes", "yes", "yes"]})
+    gap = party_gap(ans, votes)
+    assert gap["1"] == pytest.approx(100 - 50)  # SP (recommends yes) 100 percent yes, SVP 50 percent yes
+    assert "2" not in gap.index  # same recommendation: left out
+
+
+def test_attachment_counts_and_second_party():
+    """Fixed shares per canton; the second party is never the own party and needs agreement data."""
+    assert fixed_counts(21, {"close": 0.47, "lean": 0.38, "none": 0.15}) == {"close": 10, "lean": 8, "none": 3}
+    n = 1000
+    personas = pd.DataFrame({"persona_id": range(n), "canton": ["a", "b"] * (n // 2), "age_band": "30-44",
+                             "party": ["svp", "sps", "other", "glp"] * (n // 4)})
+    strength = pd.DataFrame({"canton": ["a"] * 4 + ["b"] * 4, "party": ["svp", "sps", "fdp", "other"] * 2,
+                             "strength": [30.0, 20.0, 10.0, 5.0] * 2})
+    agreement = pd.DataFrame({"party": ["svp", "svp", "sps", "sps"], "other": ["fdp", "sps", "svp", "fdp"],
+                              "agreement": [70.0, 0.0, 0.0, 40.0]})
+    out = assign_attachment(personas, strength, agreement, seed=1)
+    counts = out.groupby("canton")["attachment"].value_counts().unstack()
+    assert (counts["none"] == 75).all() and (counts["lean"] == 190).all() and (counts["close"] == 235).all()
+    assert (out.loc[out["attachment"] == "none", "party"] == "none").all()
+    kept = out["attachment"] != "none"
+    assert (out.loc[kept, "party"] == personas.loc[kept, "party"]).all()
+    pd.testing.assert_frame_equal(out[["persona_id", "canton", "age_band"]], personas[["persona_id", "canton", "age_band"]])
+    lean = out[out["attachment"] == "lean"]
+    assert (lean.loc[lean["party"] == "svp", "second_party"] == "fdp").all()  # SP has agreement 0
+    assert (lean.loc[lean["party"] == "sps", "second_party"] == "fdp").all()
+    assert (lean.loc[lean["party"].isin(["other", "glp"]), "second_party"] == "").all()  # no agreement data
+    assert (out.loc[out["attachment"] != "lean", "second_party"] == "").all()
+    assert out.equals(assign_attachment(personas, strength, agreement, seed=1))  # reproducible
+
+
+def test_prompt_v2_party_tie_and_own_recommendation():
+    """The persona sees only its own party's recommendation; no party means no party line."""
+    from src.silicon import own_party_rec_text, party_tie_text
+
+    vote = pd.Series({"rec_svp": "no", "rec_gps": "free"})
+    base = {"persona_id": "p1"}
+    assert party_tie_text({**base, "party": "none", "attachment": "none"}) == \
+        "You do not feel close to any political party."
+    assert "on some issues you have also agreed with FDP" in party_tie_text(
+        {**base, "party": "svp", "attachment": "lean", "second_party": "fdp"})
+    assert "agreed" not in party_tie_text({**base, "party": "other", "attachment": "lean", "second_party": ""})
+    assert own_party_rec_text({"party": "svp"}, vote) == "Your party (SVP) recommends No."
+    assert own_party_rec_text({"party": "gps"}, vote) == "Your party (Greens) leaves the vote free."
+    assert own_party_rec_text({"party": "none"}, vote) == ""
+    assert own_party_rec_text({"party": "other"}, vote) == ""
+
+
+def test_probability_answers_average_and_match_yes_no_answers():
+    """Prompt v3: the canton share is the mean probability; 0/1 probabilities equal yes/no counting."""
+    from src.silicon import parse_answer
+
+    yes_no = _answers()
+    as_prob = yes_no.assign(p_yes=(yes_no["choice"] == "yes").astype(float))
+    pd.testing.assert_series_equal(canton_yes_shares(yes_no), canton_yes_shares(as_prob))
+    w = pd.Series({"a": 0.5, "b": 0.5})
+    assert bootstrap_national(yes_no, w, n_boot=200) == bootstrap_national(as_prob, w, n_boot=200)
+
+    soft = pd.DataFrame({"canton": ["a", "a", "b"], "votes": True, "choice": ["no", "yes", "no"],
+                         "p_yes": [0.3, 0.6, 0.1]})
+    assert canton_yes_shares(soft)["a"] == pytest.approx(45.0)
+
+    a = parse_answer('{"reason": "r", "yes_probability": 35}')
+    assert a["p_yes"] == pytest.approx(0.35) and a["choice"] == "no" and a["votes"]
+    assert parse_answer('{"reason": "r", "yes_probability": 50}')["choice"] == "yes"
+    assert parse_answer('{"choice": "yes", "reason": "r"}')["p_yes"] == 1.0
+    for bad in ['{"reason": "r", "yes_probability": 140}', '{"reason": "r"}', 'not json',
+                '{"reason": "r", "yes_probability": true}']:
+        with pytest.raises(ValueError):
+            parse_answer(bad)
+
+
+def test_respondent_pool_prefers_party_and_region_then_falls_back():
+    ess = pd.DataFrame({"ess_idno": range(60), "weight": 1.0,
+                        "party": ["svp"] * 30 + ["none"] * 25 + ["edu"] * 5,
+                        "major_region": ["Zurich"] * 12 + ["Tessin"] * 18 + ["Zurich"] * 25 + ["Zurich"] * 5})
+    pool, how = respondent_pool("svp", "Zurich", ess)
+    assert how == "party and region" and len(pool) == 12
+    pool, how = respondent_pool("svp", "Suisse centrale", ess)  # no SVP respondent there
+    assert how == "party" and len(pool) == 30
+    pool, how = respondent_pool("edu", "Zurich", ess)  # 5 EDU respondents: too few, use SVP
+    assert how == "party and region via svp" and set(pool["party"]) == {"svp"}
+    pool, how = respondent_pool("other", "Zurich", ess)
+    assert how == "any party" and "none" not in set(pool["party"])
+    personas = pd.DataFrame({"persona_id": ["a", "b"], "canton": ["zh", "ti"], "party": ["none", "svp"]})
+    out = assign_attitudes(personas, ess, seed=1)
+    assert out.loc[0, "ess_idno"] in set(range(30, 55))  # a no-party respondent from Zurich
+    assert out.loc[1, "ess_idno"] in set(range(12, 30))  # an SVP respondent from Ticino
+    assert out.equals(assign_attitudes(personas, ess, seed=1))
+
+
+def test_attitude_text_uses_questionnaire_scales_and_skips_missing():
+    from src.silicon import attitude_text
+
+    text = attitude_text({"lrscale": 7.0, "euftf": float("nan"), "gincdif": 2.0, "religion": "none",
+                          "rlgdgr": 0.0})
+    assert "you place yourself at 7." in text
+    assert "European unification" not in text
+    assert "You agree that the government" in text
+    assert "You do not belong to any religion" in text and "at 0 out of 10" in text
+    assert attitude_text({}) == ""
+
+
+def test_model_option_sets_model_and_thinking_and_price():
+    """Sonnet 5.5 rejects thinking "disabled", so it must get "between_tools"; cost uses its own price."""
+    from src import silicon
+
+    cfg, texts, votes = silicon.load_config(), silicon.load_texts(), silicon.load_votes()
+    persona = {"persona_id": "p1"}
+    haiku = silicon.build_params(cfg, "689", texts["689"], votes.loc["689"], persona, prompt="no_persona")
+    sonnet = silicon.build_params(cfg, "689", texts["689"], votes.loc["689"], persona, prompt="no_persona",
+                                  model="claude-sonnet-5-5")
+    assert haiku["model"] == "claude-haiku-5-5" and haiku["thinking"] == {"type": "disabled"}
+    assert sonnet["model"] == "claude-sonnet-5-5" and sonnet["thinking"] == {"type": "between_tools"}
+    assert sonnet["messages"] == haiku["messages"]
+    with pytest.raises(ValueError):
+        silicon.build_params(cfg, "689", texts["689"], votes.loc["689"], persona, model="claude-unknown")
+    usage = {"input_tokens": 1_000_000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0,
+             "output_tokens": 0}
+    assert silicon.cost_usd(cfg, usage, batch=False, model="claude-sonnet-5-5") == pytest.approx(2.0)
+    assert silicon.cost_usd(cfg, usage, batch=False) == pytest.approx(0.10)
+
+
+def test_turnout_weights_change_the_share_and_equal_weights_do_not():
+    a = _answers().assign(w=1.0)
+    pd.testing.assert_series_equal(canton_yes_shares(a), canton_yes_shares(a, weight_col="w"))
+    w = pd.Series({"a": 0.5, "b": 0.5})
+    assert bootstrap_national(a, w, n_boot=200, weight_col="w") == bootstrap_national(a, w, n_boot=200)
+    # canton a voters: yes (w 3), no (w 1), yes (w 1) -> 4 of 5 weighted
+    a.loc[0, "w"] = 3.0
+    assert canton_yes_shares(a, weight_col="w")["a"] == pytest.approx(80.0)
+    assert silicon_national(a, w, weight_col="w") == pytest.approx(40.0)
+
+
+def test_error_interval_is_196_times_rmse():
+    from src.predict_silicon import error_half_width
+
+    assert error_half_width(pd.Series([3.0, -4.0])) == pytest.approx(1.96 * np.sqrt(12.5))
+    assert error_half_width(pd.Series([2.0, float("nan"), -2.0])) == pytest.approx(1.96 * 2.0)
+    with pytest.raises(ValueError):
+        error_half_width(pd.Series([], dtype=float))

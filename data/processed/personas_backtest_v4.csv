@@ -1,0 +1,1001 @@
+persona_id,canton,age_band,sex,urban,language_region,education,party,attachment,second_party,ess_idno,ess_match
+p00000,zh,18-29,male,urban,German,compulsory,fdp,close,,54687,party and region
+p00001,zh,45-64,female,intermediate,German,tertiary,fdp,close,,52907,party and region
+p00002,zh,18-29,female,urban,German,tertiary,glp,close,,86238,party and region
+p00003,zh,65+,male,intermediate,German,upper_secondary,sps,lean,evp,84330,party and region
+p00004,zh,18-29,female,urban,German,upper_secondary,glp,lean,sps,62807,party and region
+p00005,zh,65+,male,intermediate,German,compulsory,svp,close,,56703,party and region
+p00006,zh,65+,female,intermediate,German,tertiary,svp,lean,mitte,62835,party and region
+p00007,zh,45-64,female,urban,German,tertiary,svp,lean,glp,63751,party and region
+p00008,zh,65+,male,intermediate,German,upper_secondary,sps,lean,gps,67181,party and region
+p00009,zh,30-44,female,urban,German,tertiary,gps,close,,72399,party and region
+p00010,zh,65+,male,urban,German,tertiary,none,none,,60589,party and region
+p00011,zh,65+,male,urban,German,upper_secondary,glp,close,,86238,party and region
+p00012,zh,65+,female,intermediate,German,upper_secondary,svp,lean,fdp,77806,party and region
+p00013,zh,45-64,male,urban,German,compulsory,svp,lean,glp,77806,party and region
+p00014,zh,18-29,male,urban,German,tertiary,sps,lean,svp,80070,party and region
+p00015,zh,45-64,male,rural,German,compulsory,fdp,lean,sps,54687,party and region
+p00016,zh,65+,female,urban,German,tertiary,glp,close,,83421,party and region
+p00017,zh,65+,male,urban,German,tertiary,sps,close,,56027,party and region
+p00018,zh,65+,female,urban,German,tertiary,svp,lean,edu,61953,party and region
+p00019,zh,30-44,female,urban,German,compulsory,glp,lean,mitte,67418,party and region
+p00020,zh,65+,male,urban,German,upper_secondary,glp,lean,svp,62807,party and region
+p00021,zh,30-44,female,urban,German,tertiary,sps,close,,59726,party and region
+p00022,zh,45-64,male,intermediate,German,tertiary,sps,lean,mitte,59726,party and region
+p00023,zh,30-44,female,urban,German,upper_secondary,none,none,,85275,party and region
+p00024,zh,65+,female,urban,German,tertiary,glp,close,,74254,party and region
+p00025,zh,30-44,male,urban,German,upper_secondary,fdp,close,,54687,party and region
+p00026,zh,18-29,male,intermediate,German,compulsory,gps,close,,71696,party and region
+p00027,zh,18-29,female,intermediate,German,upper_secondary,glp,lean,svp,67418,party and region
+p00028,zh,45-64,female,intermediate,German,tertiary,gps,lean,sps,52833,party and region
+p00029,zh,30-44,male,urban,German,tertiary,svp,close,,63529,party and region
+p00030,zh,30-44,female,urban,German,upper_secondary,none,none,,69268,party and region
+p00031,zh,45-64,male,rural,German,upper_secondary,none,none,,60788,party and region
+p00032,zh,45-64,female,urban,German,tertiary,mitte,close,,56774,party
+p00033,zh,30-44,male,intermediate,German,upper_secondary,mitte,close,,83599,party
+p00034,zh,45-64,female,urban,German,tertiary,none,none,,83949,party and region
+p00035,zh,30-44,female,urban,German,upper_secondary,none,none,,72241,party and region
+p00036,zh,45-64,male,urban,German,upper_secondary,svp,lean,sps,75517,party and region
+p00037,zh,65+,male,urban,German,upper_secondary,mitte,close,,73944,party
+p00038,zh,45-64,female,urban,German,tertiary,none,none,,63306,party and region
+p00039,zh,65+,female,urban,German,upper_secondary,evp,close,,53411,party and region via sps
+p00040,zh,45-64,female,urban,German,upper_secondary,sps,lean,mitte,73937,party and region
+p00041,zh,30-44,male,urban,German,tertiary,svp,lean,mitte,75517,party and region
+p00042,zh,18-29,male,urban,German,upper_secondary,none,none,,63306,party and region
+p00043,zh,30-44,female,urban,German,upper_secondary,none,none,,61947,party and region
+p00044,zh,45-64,male,urban,German,tertiary,svp,lean,gps,82911,party and region
+p00045,zh,45-64,male,intermediate,German,tertiary,pda,close,,53411,party and region via sps
+p00046,zh,18-29,male,urban,German,tertiary,glp,lean,svp,62807,party and region
+p00047,zh,18-29,female,rural,German,tertiary,svp,close,,77806,party and region
+p00048,zh,30-44,male,urban,German,compulsory,other,lean,,83683,any party
+p00049,zh,30-44,male,intermediate,German,upper_secondary,sps,lean,glp,73160,party and region
+p00050,zh,45-64,female,urban,German,upper_secondary,sps,close,,61820,party and region
+p00051,zh,30-44,female,urban,German,upper_secondary,sps,lean,glp,65232,party and region
+p00052,zh,65+,male,urban,German,upper_secondary,svp,close,,61953,party and region
+p00053,zh,30-44,female,urban,German,compulsory,sps,lean,fdp,81471,party and region
+p00054,zh,45-64,female,intermediate,German,tertiary,other,close,,81134,any party
+p00055,zh,65+,female,urban,German,upper_secondary,svp,close,,63529,party and region
+p00056,zh,65+,female,intermediate,German,tertiary,svp,close,,58523,party and region
+p00057,zh,65+,female,rural,German,tertiary,fdp,close,,52907,party and region
+p00058,zh,45-64,male,urban,German,tertiary,svp,close,,53278,party and region
+p00059,zh,30-44,male,urban,German,compulsory,gps,lean,glp,64164,party and region
+p00060,zh,30-44,female,intermediate,German,tertiary,other,lean,,73127,any party
+p00061,zh,45-64,male,urban,German,tertiary,svp,close,,53278,party and region
+p00062,zh,30-44,male,urban,German,tertiary,pda,lean,glp,70025,party and region via sps
+p00063,zh,18-29,female,urban,German,tertiary,svp,close,,77806,party and region
+p00064,zh,65+,male,urban,German,upper_secondary,svp,lean,fdp,82911,party and region
+p00065,zh,18-29,male,urban,German,tertiary,svp,close,,56703,party and region
+p00066,zh,45-64,female,urban,German,tertiary,sps,close,,52006,party and region
+p00067,zh,18-29,female,urban,German,tertiary,svp,close,,53278,party and region
+p00068,zh,30-44,male,intermediate,German,compulsory,sps,close,,85631,party and region
+p00069,zh,45-64,female,intermediate,German,upper_secondary,sps,lean,glp,76151,party and region
+p00070,zh,65+,male,rural,German,upper_secondary,none,none,,64936,party and region
+p00071,zh,65+,male,urban,German,compulsory,svp,close,,56703,party and region
+p00072,zh,30-44,female,urban,German,upper_secondary,none,none,,50103,party and region
+p00073,zh,45-64,male,urban,German,tertiary,sps,lean,evp,56651,party and region
+p00074,zh,65+,male,urban,German,upper_secondary,svp,lean,fdp,75517,party and region
+p00075,zh,65+,male,intermediate,German,tertiary,svp,lean,mitte,56703,party and region
+p00076,zh,45-64,female,rural,German,tertiary,svp,lean,fdp,77806,party and region
+p00077,zh,65+,female,intermediate,German,compulsory,none,none,,83949,party and region
+p00078,zh,45-64,male,urban,German,upper_secondary,sps,close,,65232,party and region
+p00079,zh,30-44,female,urban,German,tertiary,evp,close,,66336,party and region via sps
+p00080,zh,45-64,female,intermediate,German,tertiary,sps,lean,glp,81471,party and region
+p00081,zh,45-64,male,urban,German,upper_secondary,gps,lean,sps,71696,party and region
+p00082,zh,45-64,male,rural,German,upper_secondary,sps,close,,65966,party and region
+p00083,zh,45-64,male,urban,German,tertiary,glp,lean,gps,74254,party and region
+p00084,zh,45-64,female,intermediate,German,tertiary,svp,lean,fdp,65706,party and region
+p00085,zh,65+,female,urban,German,tertiary,other,lean,,58013,any party
+p00086,zh,18-29,male,urban,German,tertiary,gps,close,,71696,party and region
+p00087,zh,65+,male,urban,German,tertiary,gps,close,,52833,party and region
+p00088,zh,45-64,female,urban,German,tertiary,none,none,,79803,party and region
+p00089,zh,30-44,male,urban,German,tertiary,mitte,lean,fdp,56774,party
+p00090,zh,18-29,female,urban,German,tertiary,sps,close,,67181,party and region
+p00091,zh,18-29,female,intermediate,German,tertiary,none,none,,83353,party and region
+p00092,zh,65+,female,urban,German,upper_secondary,mitte,close,,56293,party
+p00093,zh,65+,female,urban,German,upper_secondary,mitte,close,,81213,party
+p00094,zh,65+,female,rural,German,tertiary,fdp,close,,54687,party and region
+p00095,zh,65+,female,urban,German,tertiary,svp,lean,edu,53278,party and region
+p00096,zh,30-44,male,intermediate,German,tertiary,svp,close,,61953,party and region
+p00097,zh,30-44,female,intermediate,German,tertiary,none,none,,64586,party and region
+p00098,zh,30-44,male,urban,German,upper_secondary,gps,close,,52833,party and region
+p00099,zh,30-44,female,urban,German,tertiary,fdp,close,,84345,party and region
+p00100,zh,30-44,male,urban,German,tertiary,fdp,close,,55732,party and region
+p00101,zh,65+,male,urban,German,compulsory,fdp,close,,58422,party and region
+p00102,zh,30-44,female,urban,German,tertiary,none,none,,57702,party and region
+p00103,zh,65+,female,urban,German,compulsory,svp,close,,75517,party and region
+p00104,zh,45-64,male,urban,German,compulsory,mitte,close,,52510,party
+p00105,zh,65+,male,urban,German,tertiary,svp,close,,75517,party and region
+p00106,zh,45-64,female,urban,German,tertiary,mitte,lean,glp,64264,party
+p00107,zh,18-29,female,urban,German,tertiary,svp,close,,53278,party and region
+p00108,be,65+,female,urban,German,compulsory,mitte,lean,svp,77009,party and region
+p00109,be,65+,male,intermediate,German,upper_secondary,gps,close,,70955,party and region
+p00110,be,65+,male,urban,German,upper_secondary,none,none,,82432,party and region
+p00111,be,65+,male,intermediate,German,tertiary,none,none,,55716,party and region
+p00112,be,30-44,female,intermediate,German,tertiary,mitte,close,,63461,party and region
+p00113,be,65+,female,urban,German,upper_secondary,svp,lean,mitte,76535,party and region
+p00114,be,65+,male,urban,German,tertiary,other,close,,80174,any party
+p00115,be,65+,female,rural,German,tertiary,gps,lean,edu,69068,party and region
+p00116,be,65+,male,urban,German,upper_secondary,sd,close,,62776,party and region via svp
+p00117,be,65+,female,intermediate,German,upper_secondary,svp,lean,mitte,82107,party and region
+p00118,be,65+,female,urban,German,upper_secondary,none,none,,63911,party and region
+p00119,be,45-64,male,urban,German,upper_secondary,none,none,,56190,party and region
+p00120,be,65+,female,rural,German,upper_secondary,sps,close,,60845,party and region
+p00121,be,65+,female,urban,German,compulsory,glp,close,,61745,party and region
+p00122,be,65+,female,intermediate,German,upper_secondary,sps,lean,gps,57334,party and region
+p00123,be,65+,male,urban,German,upper_secondary,gps,close,,53183,party and region
+p00124,be,65+,male,rural,German,upper_secondary,gps,close,,53183,party and region
+p00125,be,45-64,male,rural,German,upper_secondary,sps,close,,85112,party and region
+p00126,be,18-29,female,urban,German,tertiary,mitte,lean,sps,69252,party and region
+p00127,be,30-44,female,urban,German,upper_secondary,glp,close,,56123,party and region
+p00128,be,18-29,male,rural,German,upper_secondary,none,none,,79754,party and region
+p00129,be,65+,female,intermediate,German,upper_secondary,gps,close,,85079,party and region
+p00130,be,45-64,female,urban,German,tertiary,none,none,,86112,party and region
+p00131,be,30-44,female,urban,German,tertiary,svp,close,,66001,party and region
+p00132,be,65+,male,urban,German,upper_secondary,sps,close,,52893,party and region
+p00133,be,30-44,male,urban,German,upper_secondary,other,close,,69190,any party
+p00134,be,45-64,male,rural,German,upper_secondary,gps,close,,77404,party and region
+p00135,be,18-29,female,rural,German,tertiary,svp,lean,sps,82852,party and region
+p00136,be,18-29,male,rural,German,upper_secondary,glp,close,,79793,party and region
+p00137,be,65+,female,urban,German,upper_secondary,fdp,lean,glp,83050,party and region
+p00138,be,18-29,male,intermediate,German,tertiary,svp,close,,62776,party and region
+p00139,be,65+,male,urban,German,upper_secondary,edu,close,,80706,party and region via svp
+p00140,be,65+,male,intermediate,German,upper_secondary,svp,lean,evp,76101,party and region
+p00141,be,30-44,female,intermediate,French,upper_secondary,none,none,,64547,party and region
+p00142,be,30-44,female,rural,German,upper_secondary,svp,lean,glp,64498,party and region
+p00143,be,65+,female,rural,German,upper_secondary,edu,lean,sps,53391,party and region via svp
+p00144,be,45-64,male,urban,German,upper_secondary,mitte,close,,72043,party and region
+p00145,be,65+,male,urban,German,tertiary,mitte,close,,79734,party and region
+p00146,be,18-29,male,urban,German,upper_secondary,sps,close,,54250,party and region
+p00147,be,65+,male,intermediate,German,tertiary,svp,lean,edu,64498,party and region
+p00148,be,18-29,male,rural,German,upper_secondary,none,none,,81039,party and region
+p00149,be,18-29,female,rural,German,upper_secondary,sps,close,,81822,party and region
+p00150,be,30-44,female,intermediate,German,tertiary,svp,close,,57942,party and region
+p00151,be,30-44,male,rural,German,upper_secondary,none,none,,82682,party and region
+p00152,be,45-64,female,urban,German,tertiary,gps,close,,62252,party and region
+p00153,be,45-64,female,intermediate,German,compulsory,none,none,,82527,party and region
+p00154,be,45-64,female,rural,German,compulsory,svp,close,,52757,party and region
+p00155,be,30-44,male,urban,German,tertiary,gps,lean,glp,79970,party and region
+p00156,be,65+,male,rural,German,upper_secondary,sps,close,,63258,party and region
+p00157,be,45-64,male,intermediate,German,tertiary,svp,close,,58978,party and region
+p00158,be,30-44,male,urban,German,compulsory,evp,close,,84603,party and region via sps
+p00159,be,18-29,male,rural,German,tertiary,sps,lean,edu,63521,party and region
+p00160,be,65+,male,urban,German,tertiary,evp,lean,sps,51345,party and region via sps
+p00161,be,30-44,male,urban,German,upper_secondary,gps,lean,sps,69068,party and region
+p00162,be,65+,male,intermediate,French,tertiary,sps,lean,gps,63258,party and region
+p00163,be,45-64,female,intermediate,German,upper_secondary,other,lean,,52351,any party
+p00164,be,18-29,male,intermediate,German,upper_secondary,none,none,,55729,party and region
+p00165,be,45-64,female,intermediate,German,upper_secondary,svp,lean,gps,84886,party and region
+p00166,be,45-64,male,urban,German,upper_secondary,gps,lean,sps,77404,party and region
+p00167,be,45-64,male,intermediate,German,upper_secondary,sps,close,,74743,party and region
+p00168,be,45-64,female,rural,German,compulsory,gps,lean,fdp,69068,party and region
+p00169,be,45-64,female,urban,German,upper_secondary,other,lean,,81240,any party
+p00170,be,18-29,female,intermediate,German,upper_secondary,glp,lean,sps,50211,party and region
+p00171,be,65+,male,urban,German,compulsory,svp,lean,mitte,58151,party and region
+p00172,be,30-44,male,urban,German,tertiary,none,none,,64761,party and region
+p00173,be,65+,male,intermediate,German,compulsory,svp,close,,51731,party and region
+p00174,be,45-64,female,rural,German,upper_secondary,none,none,,55676,party and region
+p00175,be,65+,female,urban,German,upper_secondary,svp,lean,edu,75516,party and region
+p00176,be,65+,female,rural,German,upper_secondary,glp,lean,svp,79609,party and region
+p00177,be,45-64,male,urban,German,upper_secondary,glp,lean,svp,80290,party and region
+p00178,be,45-64,male,intermediate,German,upper_secondary,fdp,close,,69494,party and region
+p00179,be,65+,female,urban,German,tertiary,evp,close,,79692,party and region via sps
+p00180,be,30-44,male,urban,German,upper_secondary,svp,close,,53391,party and region
+p00181,be,30-44,female,urban,German,tertiary,glp,close,,64147,party and region
+p00182,be,65+,male,urban,German,compulsory,fdp,lean,mitte,56681,party and region
+p00183,be,65+,female,rural,German,upper_secondary,fdp,close,,56746,party and region
+p00184,be,30-44,female,intermediate,French,upper_secondary,sps,close,,57334,party and region
+p00185,be,45-64,female,intermediate,German,tertiary,gps,lean,sps,51146,party and region
+p00186,be,45-64,female,rural,German,upper_secondary,gps,lean,sps,55322,party and region
+p00187,be,45-64,female,intermediate,German,upper_secondary,svp,close,,64864,party and region
+p00188,be,18-29,male,urban,German,tertiary,evp,lean,svp,63521,party and region via sps
+p00189,be,65+,female,intermediate,German,compulsory,fdp,lean,svp,69201,party and region
+p00190,be,30-44,male,rural,German,tertiary,svp,close,,69612,party and region
+p00191,be,30-44,male,urban,German,compulsory,mitte,close,,72043,party and region
+p00192,lu,45-64,female,intermediate,German,tertiary,mitte,close,,60200,party and region
+p00193,lu,30-44,female,urban,German,upper_secondary,svp,lean,mitte,55047,party and region
+p00194,lu,18-29,male,rural,German,upper_secondary,mitte,lean,sps,61291,party and region
+p00195,lu,30-44,male,rural,German,compulsory,mitte,close,,66128,party and region
+p00196,lu,30-44,female,urban,German,tertiary,mitte,close,,80960,party and region
+p00197,lu,18-29,male,rural,German,tertiary,gps,lean,sps,51146,party
+p00198,lu,30-44,male,urban,German,upper_secondary,mitte,close,,58013,party and region
+p00199,lu,30-44,male,urban,German,upper_secondary,glp,close,,61260,party
+p00200,lu,45-64,male,intermediate,German,upper_secondary,mitte,lean,svp,71242,party and region
+p00201,lu,30-44,female,urban,German,upper_secondary,mitte,lean,fdp,77377,party and region
+p00202,lu,30-44,male,rural,German,compulsory,gps,close,,52833,party
+p00203,lu,45-64,female,rural,German,upper_secondary,mitte,close,,83234,party and region
+p00204,lu,45-64,male,rural,German,tertiary,fdp,close,,72288,party and region
+p00205,lu,45-64,female,intermediate,German,upper_secondary,svp,lean,mitte,55047,party and region
+p00206,lu,30-44,male,urban,German,compulsory,svp,lean,fdp,83932,party and region
+p00207,lu,65+,female,urban,German,upper_secondary,sps,lean,glp,54735,party and region
+p00208,lu,30-44,female,rural,German,upper_secondary,mitte,close,,83234,party and region
+p00209,lu,18-29,male,urban,German,compulsory,svp,lean,mitte,66820,party and region
+p00210,lu,45-64,male,urban,German,upper_secondary,gps,close,,59313,party
+p00211,lu,65+,female,urban,German,upper_secondary,fdp,lean,mitte,73752,party and region
+p00212,lu,30-44,male,urban,German,tertiary,gps,close,,62252,party
+p00213,lu,45-64,female,urban,German,tertiary,none,none,,74429,party and region
+p00214,lu,30-44,female,urban,German,upper_secondary,none,none,,68633,party and region
+p00215,lu,45-64,female,rural,German,upper_secondary,mitte,close,,73944,party and region
+p00216,lu,18-29,female,urban,German,tertiary,svp,close,,55047,party and region
+p00217,lu,45-64,male,intermediate,German,upper_secondary,mitte,lean,svp,77058,party and region
+p00218,lu,45-64,male,urban,German,tertiary,svp,close,,79956,party and region
+p00219,lu,65+,female,urban,German,tertiary,none,none,,50637,party and region
+p00220,lu,65+,female,intermediate,German,upper_secondary,mitte,close,,77377,party and region
+p00221,lu,65+,male,rural,German,tertiary,mitte,close,,60200,party and region
+p00222,lu,45-64,male,intermediate,German,upper_secondary,svp,lean,mitte,62629,party and region
+p00223,lu,45-64,male,urban,German,compulsory,none,none,,81093,party and region
+p00224,lu,45-64,female,urban,German,upper_secondary,fdp,close,,66394,party and region
+p00225,lu,30-44,female,intermediate,German,tertiary,svp,close,,77214,party and region
+p00226,lu,18-29,male,urban,German,upper_secondary,glp,lean,mitte,77868,party
+p00227,lu,18-29,male,intermediate,German,compulsory,fdp,close,,55078,party and region
+p00228,lu,18-29,female,rural,German,compulsory,none,none,,58942,party and region
+p00229,lu,30-44,female,rural,German,tertiary,none,none,,74966,party and region
+p00230,lu,30-44,female,urban,German,tertiary,mitte,close,,61291,party and region
+p00231,lu,45-64,male,rural,German,upper_secondary,mitte,close,,85445,party and region
+p00232,lu,30-44,male,urban,German,tertiary,fdp,lean,glp,84045,party and region
+p00233,lu,45-64,female,rural,German,compulsory,svp,lean,mitte,55047,party and region
+p00234,lu,18-29,female,rural,German,upper_secondary,sps,lean,mitte,60670,party and region
+p00235,lu,30-44,female,urban,German,upper_secondary,mitte,lean,svp,56293,party and region
+p00236,lu,65+,female,urban,German,tertiary,mitte,close,,60200,party and region
+p00237,lu,45-64,female,urban,German,compulsory,none,none,,69496,party and region
+p00238,ur,45-64,male,rural,German,upper_secondary,mitte,lean,svp,56293,party and region
+p00239,ur,45-64,female,urban,German,upper_secondary,mitte,close,,77058,party and region
+p00240,ur,65+,female,urban,German,tertiary,mitte,close,,60030,party and region
+p00241,ur,65+,male,urban,German,tertiary,mitte,lean,svp,85445,party and region
+p00242,ur,30-44,female,intermediate,German,upper_secondary,mitte,close,,71242,party and region
+p00243,ur,18-29,female,rural,German,upper_secondary,svp,lean,mitte,59067,party and region
+p00244,ur,45-64,male,urban,German,upper_secondary,mitte,close,,60200,party and region
+p00245,ur,65+,male,urban,German,upper_secondary,none,none,,57285,party and region
+p00246,ur,30-44,male,urban,German,tertiary,svp,close,,62629,party and region
+p00247,ur,65+,female,urban,German,upper_secondary,svp,lean,mitte,55068,party and region
+p00248,ur,45-64,male,urban,German,upper_secondary,svp,lean,mitte,55068,party and region
+p00249,ur,45-64,female,urban,German,upper_secondary,none,none,,74966,party and region
+p00250,ur,65+,female,urban,German,upper_secondary,svp,lean,mitte,62629,party and region
+p00251,ur,45-64,female,urban,German,compulsory,mitte,lean,svp,52438,party and region
+p00252,ur,65+,female,intermediate,German,upper_secondary,svp,lean,mitte,62629,party and region
+p00253,ur,65+,male,urban,German,tertiary,mitte,close,,60200,party and region
+p00254,ur,65+,female,urban,German,tertiary,mitte,close,,65409,party and region
+p00255,ur,45-64,female,rural,German,upper_secondary,mitte,close,,60200,party and region
+p00256,ur,45-64,male,urban,German,tertiary,svp,close,,59067,party and region
+p00257,ur,65+,male,urban,German,tertiary,mitte,lean,svp,77377,party and region
+p00258,ur,18-29,female,urban,German,upper_secondary,svp,close,,77214,party and region
+p00259,ur,30-44,female,intermediate,German,compulsory,none,none,,80299,party and region
+p00260,sz,65+,male,urban,German,tertiary,sps,close,,70335,party and region
+p00261,sz,65+,male,urban,German,tertiary,svp,close,,62629,party and region
+p00262,sz,45-64,female,rural,German,upper_secondary,svp,close,,80914,party and region
+p00263,sz,45-64,male,rural,German,compulsory,none,none,,59032,party and region
+p00264,sz,45-64,female,intermediate,German,upper_secondary,sps,lean,glp,84336,party and region
+p00265,sz,45-64,female,urban,German,tertiary,svp,close,,55068,party and region
+p00266,sz,45-64,male,urban,German,compulsory,fdp,lean,svp,66394,party and region
+p00267,sz,30-44,male,urban,German,tertiary,svp,close,,55068,party and region
+p00268,sz,45-64,male,urban,German,compulsory,svp,lean,glp,69638,party and region
+p00269,sz,65+,male,intermediate,German,upper_secondary,mitte,close,,56918,party and region
+p00270,sz,18-29,male,urban,German,upper_secondary,svp,lean,mitte,59067,party and region
+p00271,sz,45-64,female,intermediate,German,upper_secondary,mitte,lean,fdp,60030,party and region
+p00272,sz,30-44,male,rural,German,upper_secondary,fdp,lean,mitte,80187,party and region
+p00273,sz,45-64,male,urban,German,tertiary,gps,lean,sps,81896,party
+p00274,sz,18-29,male,urban,German,tertiary,svp,close,,59067,party and region
+p00275,sz,30-44,male,urban,German,compulsory,svp,close,,55068,party and region
+p00276,sz,30-44,male,urban,German,upper_secondary,sps,close,,60670,party and region
+p00277,sz,65+,male,intermediate,German,tertiary,none,none,,61416,party and region
+p00278,sz,18-29,male,rural,German,upper_secondary,other,lean,,70025,any party
+p00279,sz,45-64,male,urban,German,tertiary,svp,lean,fdp,83932,party and region
+p00280,sz,45-64,male,urban,German,tertiary,none,none,,77113,party and region
+p00281,sz,30-44,male,intermediate,German,upper_secondary,fdp,close,,70169,party and region
+p00282,sz,45-64,female,urban,German,tertiary,svp,close,,55068,party and region
+p00283,sz,65+,male,urban,German,upper_secondary,glp,lean,mitte,68959,party
+p00284,sz,45-64,male,urban,German,tertiary,mitte,close,,66128,party and region
+p00285,sz,18-29,female,intermediate,German,upper_secondary,none,none,,54172,party and region
+p00286,sz,18-29,male,urban,German,tertiary,fdp,close,,55455,party and region
+p00287,sz,45-64,female,urban,German,upper_secondary,svp,lean,mitte,79956,party and region
+p00288,sz,18-29,female,urban,German,tertiary,other,close,,69156,any party
+p00289,sz,45-64,male,urban,German,upper_secondary,none,none,,74966,party and region
+p00290,ow,45-64,female,urban,German,tertiary,fdp,lean,svp,55078,party and region
+p00291,ow,45-64,male,rural,German,upper_secondary,svp,close,,77214,party and region
+p00292,ow,18-29,female,rural,German,upper_secondary,svp,lean,fdp,59353,party and region
+p00293,ow,45-64,female,urban,German,tertiary,fdp,close,,78835,party and region
+p00294,ow,30-44,female,rural,German,upper_secondary,none,none,,50637,party and region
+p00295,ow,65+,male,intermediate,German,tertiary,fdp,lean,svp,70169,party and region
+p00296,ow,65+,female,urban,German,tertiary,fdp,lean,svp,72362,party and region
+p00297,ow,65+,male,rural,German,upper_secondary,none,none,,50637,party and region
+p00298,ow,65+,male,urban,German,tertiary,svp,close,,80914,party and region
+p00299,ow,65+,female,rural,German,upper_secondary,fdp,close,,66394,party and region
+p00300,ow,45-64,female,rural,German,tertiary,fdp,close,,73752,party and region
+p00301,ow,45-64,male,rural,German,upper_secondary,fdp,close,,72288,party and region
+p00302,ow,45-64,female,rural,German,upper_secondary,fdp,close,,55078,party and region
+p00303,ow,30-44,male,rural,German,upper_secondary,svp,lean,fdp,77214,party and region
+p00304,ow,65+,male,rural,German,compulsory,fdp,close,,72362,party and region
+p00305,ow,45-64,male,intermediate,German,compulsory,fdp,lean,svp,55078,party and region
+p00306,ow,65+,male,rural,German,tertiary,fdp,lean,svp,55078,party and region
+p00307,ow,45-64,male,urban,German,compulsory,fdp,lean,svp,78835,party and region
+p00308,ow,45-64,male,intermediate,German,upper_secondary,svp,close,,80914,party and region
+p00309,ow,65+,male,intermediate,German,upper_secondary,svp,close,,59067,party and region
+p00310,ow,45-64,female,intermediate,German,tertiary,fdp,lean,svp,66394,party and region
+p00311,ow,65+,female,urban,German,upper_secondary,none,none,,76951,party and region
+p00312,ow,45-64,female,rural,German,upper_secondary,svp,close,,59067,party and region
+p00313,nw,45-64,female,rural,German,tertiary,mitte,lean,svp,55270,party and region
+p00314,nw,65+,female,urban,German,upper_secondary,svp,close,,80914,party and region
+p00315,nw,45-64,female,rural,German,tertiary,mitte,close,,66128,party and region
+p00316,nw,30-44,female,urban,German,tertiary,none,none,,50637,party and region
+p00317,nw,45-64,female,urban,German,tertiary,svp,close,,55068,party and region
+p00318,nw,30-44,female,urban,German,tertiary,none,none,,52062,party and region
+p00319,nw,30-44,male,rural,German,tertiary,mitte,close,,56918,party and region
+p00320,nw,65+,female,urban,German,upper_secondary,fdp,close,,78835,party and region
+p00321,nw,30-44,male,rural,German,upper_secondary,none,none,,81394,party and region
+p00322,nw,18-29,female,rural,German,upper_secondary,svp,close,,66820,party and region
+p00323,nw,65+,female,urban,German,upper_secondary,mitte,lean,svp,60200,party and region
+p00324,nw,30-44,female,intermediate,German,upper_secondary,fdp,close,,84045,party and region
+p00325,nw,65+,female,rural,German,upper_secondary,svp,close,,55047,party and region
+p00326,nw,65+,male,urban,German,tertiary,svp,lean,fdp,62629,party and region
+p00327,nw,65+,female,rural,German,upper_secondary,svp,lean,fdp,59067,party and region
+p00328,nw,65+,female,rural,German,compulsory,mitte,lean,svp,66128,party and region
+p00329,nw,30-44,male,urban,German,tertiary,svp,lean,fdp,69638,party and region
+p00330,nw,65+,male,intermediate,German,upper_secondary,mitte,lean,fdp,73944,party and region
+p00331,nw,65+,female,rural,German,compulsory,mitte,close,,77058,party and region
+p00332,nw,30-44,female,urban,German,upper_secondary,mitte,close,,58013,party and region
+p00333,nw,65+,female,rural,German,upper_secondary,mitte,lean,svp,85445,party and region
+p00334,nw,30-44,female,rural,German,upper_secondary,fdp,lean,svp,78835,party and region
+p00335,nw,65+,female,rural,German,tertiary,mitte,close,,83234,party and region
+p00336,gl,45-64,female,urban,German,upper_secondary,svp,lean,sps,79821,party and region
+p00337,gl,65+,male,urban,German,tertiary,svp,close,,65263,party and region
+p00338,gl,30-44,female,rural,German,compulsory,svp,close,,64867,party and region
+p00339,gl,45-64,male,urban,German,tertiary,svp,lean,mitte,57073,party and region
+p00340,gl,45-64,male,urban,German,upper_secondary,sps,lean,mitte,73875,party and region
+p00341,gl,30-44,male,rural,German,upper_secondary,none,none,,80017,party and region
+p00342,gl,18-29,male,urban,German,upper_secondary,sps,close,,51802,party and region
+p00343,gl,45-64,male,urban,German,upper_secondary,none,none,,75180,party and region
+p00344,gl,45-64,female,urban,German,tertiary,mitte,close,,59362,party
+p00345,gl,30-44,male,urban,German,upper_secondary,sps,close,,51802,party and region
+p00346,gl,65+,male,urban,German,tertiary,svp,lean,mitte,67523,party and region
+p00347,gl,45-64,female,urban,German,compulsory,svp,close,,64110,party and region
+p00348,gl,30-44,male,rural,German,upper_secondary,sps,close,,58757,party and region
+p00349,gl,30-44,male,urban,German,compulsory,svp,lean,sps,64110,party and region
+p00350,gl,65+,female,urban,German,tertiary,svp,close,,79821,party and region
+p00351,gl,45-64,female,urban,German,upper_secondary,svp,lean,mitte,58730,party and region
+p00352,gl,30-44,female,urban,German,tertiary,svp,close,,64110,party and region
+p00353,gl,65+,female,urban,German,tertiary,svp,lean,sps,65708,party and region
+p00354,gl,30-44,female,urban,German,compulsory,sps,close,,58499,party and region
+p00355,gl,45-64,female,urban,German,upper_secondary,mitte,lean,svp,66091,party
+p00356,gl,45-64,male,urban,German,upper_secondary,sps,lean,mitte,58757,party and region
+p00357,gl,45-64,male,urban,German,upper_secondary,none,none,,61503,party and region
+p00358,zg,45-64,female,urban,German,tertiary,svp,lean,mitte,62629,party and region
+p00359,zg,18-29,female,urban,German,compulsory,other,lean,,58690,any party
+p00360,zg,30-44,male,urban,German,tertiary,mitte,close,,56918,party and region
+p00361,zg,65+,male,urban,German,tertiary,gps,lean,svp,82784,party
+p00362,zg,30-44,female,urban,German,upper_secondary,mitte,close,,58013,party and region
+p00363,zg,65+,male,urban,German,compulsory,mitte,close,,60030,party and region
+p00364,zg,65+,male,urban,German,upper_secondary,sps,lean,svp,81134,party and region
+p00365,zg,18-29,male,urban,German,upper_secondary,none,none,,57497,party and region
+p00366,zg,45-64,male,urban,German,tertiary,gps,close,,74052,party
+p00367,zg,18-29,female,urban,German,compulsory,svp,close,,55068,party and region
+p00368,zg,30-44,female,urban,German,compulsory,gps,lean,mitte,64164,party
+p00369,zg,30-44,male,urban,German,upper_secondary,svp,close,,66820,party and region
+p00370,zg,45-64,female,urban,German,compulsory,mitte,close,,68703,party and region
+p00371,zg,65+,female,urban,German,upper_secondary,none,none,,79120,party and region
+p00372,zg,45-64,male,urban,German,compulsory,svp,lean,fdp,59353,party and region
+p00373,zg,45-64,female,urban,German,upper_secondary,none,none,,71187,party and region
+p00374,zg,65+,male,urban,German,tertiary,svp,lean,evp,69638,party and region
+p00375,zg,45-64,female,urban,German,upper_secondary,svp,close,,83932,party and region
+p00376,zg,45-64,female,urban,German,compulsory,glp,lean,gps,68700,party
+p00377,zg,45-64,female,intermediate,German,tertiary,mitte,close,,77377,party and region
+p00378,zg,65+,male,urban,German,tertiary,svp,close,,66820,party and region
+p00379,zg,30-44,female,urban,German,upper_secondary,svp,lean,glp,77214,party and region
+p00380,zg,30-44,male,urban,German,upper_secondary,svp,lean,gps,79956,party and region
+p00381,zg,30-44,female,urban,German,tertiary,svp,close,,80914,party and region
+p00382,zg,65+,female,urban,German,upper_secondary,mitte,close,,60030,party and region
+p00383,zg,45-64,male,urban,German,tertiary,none,none,,80044,party and region
+p00384,zg,45-64,female,urban,German,upper_secondary,other,lean,,58978,any party
+p00385,zg,30-44,female,urban,German,upper_secondary,mitte,close,,58013,party and region
+p00386,fr,30-44,male,intermediate,French,upper_secondary,none,none,,78320,party and region
+p00387,fr,45-64,female,rural,French,upper_secondary,svp,lean,glp,71698,party and region
+p00388,fr,45-64,female,urban,French,tertiary,mitte,close,,77009,party and region
+p00389,fr,45-64,male,rural,French,tertiary,sps,lean,mitte,69156,party and region
+p00390,fr,65+,female,rural,French,upper_secondary,mitte,lean,svp,52510,party and region
+p00391,fr,45-64,female,urban,French,upper_secondary,mitte,close,,66091,party and region
+p00392,fr,65+,female,urban,French,tertiary,mitte,close,,60208,party and region
+p00393,fr,45-64,male,urban,German,tertiary,sps,lean,gps,56608,party and region
+p00394,fr,30-44,female,intermediate,German,tertiary,none,none,,73376,party and region
+p00395,fr,30-44,female,urban,French,tertiary,mitte,close,,61747,party and region
+p00396,fr,45-64,female,rural,German,compulsory,sps,close,,64517,party and region
+p00397,fr,18-29,female,rural,French,upper_secondary,sps,close,,60156,party and region
+p00398,fr,45-64,female,intermediate,German,tertiary,none,none,,82745,party and region
+p00399,fr,65+,female,rural,French,upper_secondary,sps,lean,mitte,64517,party and region
+p00400,fr,18-29,female,intermediate,French,tertiary,none,none,,68891,party and region
+p00401,fr,65+,male,urban,German,upper_secondary,gps,close,,74944,party and region
+p00402,fr,65+,female,rural,French,upper_secondary,glp,close,,79793,party and region
+p00403,fr,30-44,male,intermediate,German,upper_secondary,sps,close,,74743,party and region
+p00404,fr,65+,male,rural,French,upper_secondary,mitte,close,,61747,party and region
+p00405,fr,65+,male,rural,French,tertiary,sps,close,,73834,party and region
+p00406,fr,45-64,male,intermediate,French,upper_secondary,sps,close,,74949,party and region
+p00407,fr,65+,male,urban,German,upper_secondary,svp,lean,glp,79034,party and region
+p00408,fr,65+,female,intermediate,German,upper_secondary,svp,close,,71698,party and region
+p00409,fr,65+,male,intermediate,French,upper_secondary,gps,lean,mitte,66940,party and region
+p00410,fr,18-29,female,rural,German,tertiary,fdp,lean,svp,53887,party and region
+p00411,fr,45-64,male,intermediate,French,tertiary,gps,close,,77404,party and region
+p00412,fr,30-44,male,urban,German,tertiary,none,none,,68142,party and region
+p00413,fr,65+,female,intermediate,French,upper_secondary,mitte,lean,svp,71571,party and region
+p00414,fr,45-64,female,rural,French,tertiary,gps,close,,53183,party and region
+p00415,fr,30-44,male,intermediate,French,upper_secondary,svp,lean,fdp,71058,party and region
+p00416,fr,18-29,female,urban,French,compulsory,sps,close,,69156,party and region
+p00417,fr,45-64,female,rural,German,tertiary,none,none,,78445,party and region
+p00418,fr,65+,male,rural,French,tertiary,ucsp,lean,,61483,party and region via mitte
+p00419,fr,30-44,male,urban,French,upper_secondary,mitte,close,,60208,party and region
+p00420,fr,65+,male,rural,French,compulsory,mitte,close,,66091,party and region
+p00421,fr,65+,male,urban,French,upper_secondary,mitte,lean,fdp,72043,party and region
+p00422,fr,65+,female,urban,French,compulsory,mitte,lean,svp,79734,party and region
+p00423,fr,30-44,male,rural,French,tertiary,svp,lean,mitte,60916,party and region
+p00424,so,65+,male,rural,German,upper_secondary,fdp,close,,58397,party and region
+p00425,so,65+,female,urban,German,tertiary,mitte,close,,69252,party and region
+p00426,so,65+,female,rural,German,compulsory,none,none,,65962,party and region
+p00427,so,18-29,male,urban,German,compulsory,svp,close,,76535,party and region
+p00428,so,18-29,male,urban,German,tertiary,sps,lean,fdp,66650,party and region
+p00429,so,65+,female,urban,German,tertiary,svp,lean,mitte,51731,party and region
+p00430,so,18-29,male,urban,German,upper_secondary,svp,close,,60916,party and region
+p00431,so,45-64,female,urban,German,tertiary,mitte,lean,glp,66091,party and region
+p00432,so,65+,female,urban,German,compulsory,mitte,lean,svp,61747,party and region
+p00433,so,45-64,male,urban,German,upper_secondary,mitte,lean,sps,72043,party and region
+p00434,so,45-64,male,intermediate,German,upper_secondary,svp,lean,mitte,82111,party and region
+p00435,so,30-44,male,urban,German,tertiary,none,none,,54108,party and region
+p00436,so,45-64,male,urban,German,tertiary,gps,close,,77404,party and region
+p00437,so,45-64,female,urban,German,upper_secondary,sps,lean,fdp,59506,party and region
+p00438,so,45-64,male,urban,German,tertiary,mitte,close,,79734,party and region
+p00439,so,45-64,male,urban,German,tertiary,none,none,,60868,party and region
+p00440,so,65+,male,urban,German,upper_secondary,fdp,close,,77869,party and region
+p00441,so,65+,male,urban,German,upper_secondary,glp,lean,svp,76596,party and region
+p00442,so,45-64,female,intermediate,German,compulsory,mitte,close,,61747,party and region
+p00443,so,30-44,male,intermediate,German,tertiary,svp,lean,sps,82107,party and region
+p00444,so,30-44,female,rural,German,upper_secondary,mitte,close,,69252,party and region
+p00445,so,45-64,female,urban,German,upper_secondary,mitte,lean,sps,63461,party and region
+p00446,so,18-29,male,urban,German,compulsory,mitte,close,,61747,party and region
+p00447,so,65+,female,urban,German,upper_secondary,fdp,close,,57450,party and region
+p00448,so,65+,female,urban,German,upper_secondary,glp,lean,gps,52592,party and region
+p00449,so,45-64,male,urban,German,tertiary,none,none,,55718,party and region
+p00450,so,30-44,male,rural,German,upper_secondary,other,close,,77581,any party
+p00451,so,45-64,male,rural,German,upper_secondary,fdp,close,,73144,party and region
+p00452,so,65+,female,urban,German,upper_secondary,glp,close,,50211,party and region
+p00453,so,45-64,male,intermediate,German,upper_secondary,evp,close,,74743,party and region via sps
+p00454,so,45-64,female,urban,German,tertiary,none,none,,58305,party and region
+p00455,so,65+,male,intermediate,German,tertiary,svp,close,,79762,party and region
+p00456,so,30-44,male,urban,German,upper_secondary,fdp,close,,80334,party and region
+p00457,so,45-64,female,rural,German,compulsory,fdp,lean,svp,81712,party and region
+p00458,so,30-44,male,urban,German,upper_secondary,fdp,lean,svp,52040,party and region
+p00459,bs,18-29,male,urban,German,upper_secondary,none,none,,61682,party and region
+p00460,bs,30-44,male,urban,German,tertiary,gps,close,,67521,party and region
+p00461,bs,18-29,male,urban,German,upper_secondary,lps,close,,66016,party and region via fdp
+p00462,bs,45-64,male,urban,German,upper_secondary,svp,lean,sps,57338,party and region
+p00463,bs,65+,male,urban,German,tertiary,gps,close,,76144,party and region
+p00464,bs,65+,female,urban,German,upper_secondary,lps,close,,73926,party and region via fdp
+p00465,bs,45-64,male,urban,German,upper_secondary,sps,lean,mitte,78284,party and region
+p00466,bs,65+,male,urban,German,upper_secondary,sps,lean,gps,53824,party and region
+p00467,bs,45-64,male,urban,German,upper_secondary,svp,close,,50724,party and region
+p00468,bs,65+,female,urban,German,upper_secondary,gps,lean,sps,81896,party and region
+p00469,bs,18-29,male,urban,German,upper_secondary,none,none,,58857,party and region
+p00470,bs,30-44,female,urban,German,tertiary,sps,close,,78284,party and region
+p00471,bs,18-29,female,urban,German,tertiary,svp,close,,67535,party and region
+p00472,bs,65+,male,urban,German,upper_secondary,fdp,lean,sps,66016,party and region
+p00473,bs,65+,male,urban,German,compulsory,mitte,close,,60030,party
+p00474,bs,45-64,male,urban,German,upper_secondary,gps,close,,79939,party and region
+p00475,bs,30-44,male,urban,German,upper_secondary,none,none,,67891,party and region
+p00476,bs,65+,female,urban,German,upper_secondary,sps,close,,54089,party and region
+p00477,bs,65+,male,urban,German,tertiary,lps,lean,,69671,party and region via fdp
+p00478,bs,45-64,male,urban,German,upper_secondary,lps,lean,,52452,party and region via fdp
+p00479,bs,65+,female,urban,German,tertiary,svp,close,,71859,party and region
+p00480,bs,45-64,female,urban,German,tertiary,gps,close,,81896,party and region
+p00481,bs,45-64,female,urban,German,tertiary,gps,lean,sps,81896,party and region
+p00482,bs,45-64,male,urban,German,upper_secondary,gps,lean,mitte,57841,party and region
+p00483,bs,18-29,male,urban,German,tertiary,none,none,,57589,party and region
+p00484,bs,65+,female,urban,German,tertiary,other,close,,57522,any party
+p00485,bs,45-64,male,urban,German,compulsory,evp,lean,gps,70123,party and region via sps
+p00486,bs,45-64,female,urban,German,compulsory,none,none,,65504,party and region
+p00487,bs,45-64,male,urban,German,compulsory,svp,lean,glp,67535,party and region
+p00488,bs,45-64,female,urban,German,upper_secondary,gps,close,,67521,party and region
+p00489,bl,45-64,male,urban,German,tertiary,sps,close,,65592,party and region
+p00490,bl,45-64,male,urban,German,compulsory,svp,close,,64901,party and region
+p00491,bl,65+,male,urban,German,upper_secondary,sps,close,,58690,party and region
+p00492,bl,45-64,male,urban,German,upper_secondary,svp,lean,mitte,67535,party and region
+p00493,bl,65+,male,urban,German,upper_secondary,sps,close,,71850,party and region
+p00494,bl,30-44,female,intermediate,German,upper_secondary,fdp,close,,54621,party and region
+p00495,bl,18-29,male,urban,German,upper_secondary,svp,close,,86053,party and region
+p00496,bl,45-64,female,rural,German,tertiary,none,none,,57589,party and region
+p00497,bl,18-29,female,urban,German,tertiary,other,lean,,66267,any party
+p00498,bl,45-64,female,urban,German,upper_secondary,svp,close,,78230,party and region
+p00499,bl,45-64,male,urban,German,tertiary,svp,lean,mitte,81717,party and region
+p00500,bl,18-29,female,urban,German,tertiary,gps,close,,74696,party and region
+p00501,bl,65+,male,urban,German,upper_secondary,none,none,,66040,party and region
+p00502,bl,65+,female,rural,German,tertiary,mitte,lean,glp,54912,party
+p00503,bl,65+,male,urban,German,upper_secondary,svp,lean,mitte,64901,party and region
+p00504,bl,45-64,female,intermediate,German,tertiary,gps,lean,sps,76144,party and region
+p00505,bl,18-29,male,urban,German,tertiary,fdp,lean,glp,77322,party and region
+p00506,bl,65+,male,urban,German,tertiary,none,none,,78182,party and region
+p00507,bl,65+,female,urban,German,tertiary,svp,lean,mitte,63440,party and region
+p00508,bl,65+,female,urban,German,upper_secondary,mitte,close,,71242,party
+p00509,bl,65+,female,rural,German,upper_secondary,gps,close,,57841,party and region
+p00510,bl,45-64,male,urban,German,tertiary,sps,lean,glp,75323,party and region
+p00511,bl,30-44,female,urban,German,compulsory,svp,lean,mitte,67535,party and region
+p00512,bl,65+,male,rural,German,tertiary,svp,lean,glp,86053,party and region
+p00513,bl,45-64,female,urban,German,compulsory,evp,lean,gps,54089,party and region via sps
+p00514,bl,65+,male,intermediate,German,tertiary,gps,close,,71977,party and region
+p00515,bl,18-29,male,urban,German,tertiary,svp,lean,fdp,86053,party and region
+p00516,bl,65+,female,urban,German,tertiary,none,none,,57215,party and region
+p00517,bl,45-64,female,urban,German,upper_secondary,edu,close,,80174,party and region via svp
+p00518,bl,45-64,male,urban,German,upper_secondary,svp,close,,68615,party and region
+p00519,bl,30-44,male,urban,German,upper_secondary,svp,close,,79302,party and region
+p00520,bl,45-64,male,rural,German,compulsory,svp,lean,glp,65549,party and region
+p00521,bl,45-64,female,intermediate,German,upper_secondary,mitte,close,,58013,party
+p00522,bl,65+,male,urban,German,tertiary,none,none,,52530,party and region
+p00523,bl,45-64,male,urban,German,tertiary,sps,close,,70123,party and region
+p00524,bl,65+,male,rural,German,tertiary,fdp,close,,75289,party and region
+p00525,sh,65+,male,urban,German,tertiary,svp,close,,58363,party and region
+p00526,sh,18-29,male,urban,German,compulsory,fdp,lean,svp,63645,party and region
+p00527,sh,45-64,female,urban,German,upper_secondary,sps,lean,svp,51802,party and region
+p00528,sh,30-44,male,intermediate,German,tertiary,svp,lean,sps,65263,party and region
+p00529,sh,45-64,female,urban,German,upper_secondary,glp,lean,fdp,68959,party
+p00530,sh,18-29,female,urban,German,tertiary,fdp,lean,svp,77581,party and region
+p00531,sh,45-64,male,intermediate,German,compulsory,svp,lean,gps,64867,party and region
+p00532,sh,65+,male,rural,German,upper_secondary,none,none,,86344,party and region
+p00533,sh,65+,female,intermediate,German,upper_secondary,svp,lean,glp,58363,party and region
+p00534,sh,30-44,male,urban,German,upper_secondary,sps,close,,73875,party and region
+p00535,sh,45-64,male,rural,German,upper_secondary,svp,lean,fdp,56615,party and region
+p00536,sh,45-64,female,urban,German,upper_secondary,fdp,close,,59919,party and region
+p00537,sh,18-29,male,urban,German,upper_secondary,none,none,,51750,party and region
+p00538,sh,45-64,male,urban,German,upper_secondary,svp,close,,76996,party and region
+p00539,sh,30-44,male,urban,German,compulsory,svp,close,,75972,party and region
+p00540,sh,45-64,female,urban,German,tertiary,sps,close,,56633,party and region
+p00541,sh,30-44,male,urban,German,upper_secondary,none,none,,77142,party and region
+p00542,sh,65+,female,urban,German,upper_secondary,sps,close,,73875,party and region
+p00543,sh,65+,female,urban,German,tertiary,svp,lean,mitte,75972,party and region
+p00544,sh,45-64,female,urban,German,upper_secondary,fdp,close,,59919,party and region
+p00545,sh,45-64,female,urban,German,tertiary,glp,close,,67864,party
+p00546,sh,65+,male,intermediate,German,upper_secondary,sps,close,,53535,party and region
+p00547,sh,30-44,female,urban,German,upper_secondary,fdp,lean,sps,65376,party and region
+p00548,sh,30-44,female,urban,German,upper_secondary,evp,close,,51802,party and region via sps
+p00549,sh,65+,male,rural,German,upper_secondary,none,none,,80803,party and region
+p00550,sh,45-64,male,urban,German,upper_secondary,glp,close,,68926,party
+p00551,ar,65+,female,intermediate,German,tertiary,none,none,,72652,party and region
+p00552,ar,18-29,male,intermediate,German,upper_secondary,svp,lean,fdp,52052,party and region
+p00553,ar,65+,female,urban,German,upper_secondary,fdp,lean,svp,63468,party and region
+p00554,ar,45-64,male,urban,German,tertiary,mitte,close,,76590,party
+p00555,ar,65+,female,intermediate,German,upper_secondary,svp,close,,57073,party and region
+p00556,ar,65+,male,urban,German,tertiary,svp,close,,73127,party and region
+p00557,ar,18-29,female,intermediate,German,upper_secondary,svp,close,,76996,party and region
+p00558,ar,45-64,female,rural,German,upper_secondary,fdp,lean,svp,63645,party and region
+p00559,ar,45-64,male,intermediate,German,tertiary,none,none,,85130,party and region
+p00560,ar,45-64,male,intermediate,German,upper_secondary,none,none,,52477,party and region
+p00561,ar,65+,female,intermediate,German,upper_secondary,fdp,lean,svp,65376,party and region
+p00562,ar,30-44,male,urban,German,tertiary,fdp,lean,svp,63645,party and region
+p00563,ar,45-64,male,rural,German,tertiary,none,none,,61644,party and region
+p00564,ar,45-64,male,urban,German,upper_secondary,svp,close,,65708,party and region
+p00565,ar,30-44,female,intermediate,German,tertiary,fdp,close,,50367,party and region
+p00566,ar,45-64,male,intermediate,German,tertiary,mitte,lean,svp,80960,party
+p00567,ar,30-44,male,urban,German,tertiary,svp,close,,52032,party and region
+p00568,ar,65+,male,intermediate,German,upper_secondary,mitte,lean,svp,77009,party
+p00569,ar,45-64,female,urban,German,upper_secondary,svp,lean,mitte,76689,party and region
+p00570,ar,65+,female,intermediate,German,upper_secondary,mitte,lean,fdp,66128,party
+p00571,ar,65+,female,urban,German,upper_secondary,svp,close,,76996,party and region
+p00572,ar,45-64,male,rural,German,upper_secondary,mitte,close,,67189,party
+p00573,ar,18-29,female,intermediate,German,upper_secondary,fdp,close,,50367,party and region
+p00574,ar,65+,male,urban,German,upper_secondary,fdp,close,,70562,party and region
+p00575,ai,65+,female,urban,German,upper_secondary,svp,lean,mitte,65708,party and region
+p00576,ai,45-64,male,rural,German,tertiary,mitte,close,,81213,party
+p00577,ai,45-64,female,rural,German,tertiary,mitte,close,,76590,party
+p00578,ai,45-64,male,urban,German,tertiary,mitte,close,,71242,party
+p00579,ai,30-44,male,rural,German,upper_secondary,mitte,close,,68703,party
+p00580,ai,65+,male,urban,German,upper_secondary,none,none,,84966,party and region
+p00581,ai,30-44,female,urban,German,upper_secondary,mitte,close,,65603,party
+p00582,ai,65+,male,rural,German,tertiary,mitte,close,,63048,party
+p00583,ai,18-29,male,urban,German,tertiary,mitte,close,,65603,party
+p00584,ai,30-44,male,urban,German,tertiary,other,close,,68816,any party
+p00585,ai,30-44,female,urban,German,compulsory,other,lean,,78741,any party
+p00586,ai,45-64,male,urban,German,compulsory,none,none,,53428,party and region
+p00587,ai,45-64,female,urban,German,tertiary,other,lean,,52578,any party
+p00588,ai,30-44,male,urban,German,upper_secondary,none,none,,58127,party and region
+p00589,ai,65+,female,urban,German,upper_secondary,mitte,lean,svp,68703,party
+p00590,ai,45-64,female,urban,German,upper_secondary,mitte,lean,svp,81383,party
+p00591,ai,18-29,female,urban,German,tertiary,mitte,close,,63048,party
+p00592,ai,45-64,male,rural,German,compulsory,other,lean,,56561,any party
+p00593,ai,18-29,female,urban,German,upper_secondary,other,lean,,60670,any party
+p00594,ai,65+,female,urban,German,upper_secondary,other,close,,52861,any party
+p00595,ai,65+,male,rural,German,upper_secondary,svp,lean,mitte,56615,party and region
+p00596,sg,30-44,female,urban,German,tertiary,svp,close,,84231,party and region
+p00597,sg,45-64,female,urban,German,upper_secondary,mitte,lean,fdp,59362,party
+p00598,sg,18-29,female,intermediate,German,upper_secondary,fdp,close,,59919,party and region
+p00599,sg,30-44,male,intermediate,German,upper_secondary,fdp,close,,59919,party and region
+p00600,sg,18-29,male,urban,German,upper_secondary,svp,close,,74549,party and region
+p00601,sg,65+,female,urban,German,upper_secondary,glp,close,,62807,party
+p00602,sg,45-64,female,intermediate,German,upper_secondary,other,lean,,64164,any party
+p00603,sg,65+,female,urban,German,tertiary,svp,close,,75972,party and region
+p00604,sg,30-44,female,intermediate,German,upper_secondary,svp,close,,65263,party and region
+p00605,sg,65+,female,urban,German,upper_secondary,sps,close,,78058,party and region
+p00606,sg,30-44,female,urban,German,upper_secondary,mitte,close,,56774,party
+p00607,sg,45-64,female,urban,German,tertiary,mitte,lean,svp,53735,party
+p00608,sg,18-29,female,urban,German,upper_secondary,gps,close,,82784,party
+p00609,sg,18-29,male,urban,German,upper_secondary,sps,lean,mitte,54575,party and region
+p00610,sg,45-64,female,urban,German,upper_secondary,gps,close,,57162,party
+p00611,sg,45-64,male,rural,German,upper_secondary,fdp,lean,glp,63468,party and region
+p00612,sg,30-44,female,urban,German,tertiary,sps,lean,mitte,56633,party and region
+p00613,sg,65+,female,urban,German,upper_secondary,svp,lean,mitte,56615,party and region
+p00614,sg,65+,male,urban,German,upper_secondary,none,none,,81538,party and region
+p00615,sg,45-64,male,urban,German,upper_secondary,mitte,close,,68816,party
+p00616,sg,45-64,female,rural,German,upper_secondary,svp,close,,58363,party and region
+p00617,sg,65+,male,intermediate,German,tertiary,svp,close,,52032,party and region
+p00618,sg,45-64,male,rural,German,upper_secondary,edu,close,,58363,party and region via svp
+p00619,sg,30-44,female,urban,German,upper_secondary,svp,lean,mitte,76689,party and region
+p00620,sg,18-29,female,urban,German,compulsory,svp,close,,73127,party and region
+p00621,sg,30-44,female,intermediate,German,upper_secondary,sps,close,,51802,party and region
+p00622,sg,65+,male,urban,German,tertiary,none,none,,76246,party and region
+p00623,sg,18-29,female,urban,German,upper_secondary,svp,lean,sps,56615,party and region
+p00624,sg,45-64,male,urban,German,compulsory,mitte,lean,fdp,75177,party
+p00625,sg,30-44,male,urban,German,compulsory,sps,lean,svp,71139,party and region
+p00626,sg,65+,female,intermediate,German,tertiary,mitte,lean,svp,59301,party
+p00627,sg,45-64,male,urban,German,tertiary,none,none,,81376,party and region
+p00628,sg,30-44,female,urban,German,upper_secondary,svp,close,,67523,party and region
+p00629,sg,30-44,male,urban,German,tertiary,svp,close,,65708,party and region
+p00630,sg,45-64,female,rural,German,upper_secondary,sps,lean,evp,67337,party and region
+p00631,sg,18-29,male,urban,German,compulsory,gps,close,,69068,party
+p00632,sg,65+,female,intermediate,German,tertiary,none,none,,61644,party and region
+p00633,sg,45-64,male,urban,German,tertiary,fdp,close,,51285,party and region
+p00634,sg,30-44,male,urban,German,upper_secondary,sps,lean,gps,56633,party and region
+p00635,sg,65+,male,intermediate,German,upper_secondary,fdp,close,,59919,party and region
+p00636,sg,45-64,female,urban,German,tertiary,evp,close,,66484,party and region via sps
+p00637,sg,65+,female,urban,German,upper_secondary,mitte,lean,sps,53891,party
+p00638,sg,65+,female,intermediate,German,compulsory,svp,lean,mitte,58363,party and region
+p00639,sg,45-64,female,intermediate,German,upper_secondary,none,none,,50324,party and region
+p00640,sg,18-29,female,urban,German,upper_secondary,fdp,lean,svp,63645,party and region
+p00641,sg,18-29,male,intermediate,German,upper_secondary,none,none,,61503,party and region
+p00642,sg,45-64,female,urban,German,upper_secondary,gps,lean,fdp,74641,party
+p00643,sg,18-29,female,urban,German,compulsory,none,none,,52600,party and region
+p00644,gr,30-44,male,urban,German,upper_secondary,svp,lean,mitte,84231,party and region
+p00645,gr,45-64,male,rural,Italian,upper_secondary,mitte,lean,svp,64264,party
+p00646,gr,30-44,male,intermediate,German,upper_secondary,none,none,,55795,party and region
+p00647,gr,30-44,female,urban,German,upper_secondary,svp,lean,sps,84231,party and region
+p00648,gr,65+,male,rural,German,upper_secondary,sps,close,,62559,party and region
+p00649,gr,45-64,male,urban,German,compulsory,glp,lean,mitte,54490,party
+p00650,gr,65+,female,intermediate,German,upper_secondary,none,none,,76246,party and region
+p00651,gr,65+,female,rural,Romansh,upper_secondary,fdp,lean,svp,70562,party and region
+p00652,gr,65+,male,intermediate,German,upper_secondary,mitte,close,,80361,party
+p00653,gr,18-29,female,urban,German,upper_secondary,svp,close,,52032,party and region
+p00654,gr,65+,male,urban,German,compulsory,fdp,lean,mitte,63645,party and region
+p00655,gr,65+,female,urban,German,upper_secondary,sps,close,,53535,party and region
+p00656,gr,65+,female,rural,German,upper_secondary,svp,close,,58363,party and region
+p00657,gr,18-29,male,intermediate,German,upper_secondary,none,none,,61784,party and region
+p00658,gr,65+,female,intermediate,German,upper_secondary,mitte,lean,sps,69714,party
+p00659,gr,30-44,male,urban,German,tertiary,gps,close,,53930,party
+p00660,gr,45-64,female,rural,German,tertiary,mitte,lean,sps,53891,party
+p00661,gr,45-64,female,urban,German,upper_secondary,svp,close,,58363,party and region
+p00662,gr,65+,male,intermediate,German,upper_secondary,none,none,,84966,party and region
+p00663,gr,65+,male,rural,Romansh,tertiary,mitte,close,,60030,party
+p00664,gr,65+,male,intermediate,German,compulsory,sps,close,,54191,party and region
+p00665,gr,45-64,female,urban,German,tertiary,svp,close,,84231,party and region
+p00666,gr,30-44,male,intermediate,German,upper_secondary,svp,close,,67523,party and region
+p00667,gr,45-64,male,rural,German,tertiary,fdp,lean,gps,64850,party and region
+p00668,gr,30-44,male,urban,German,tertiary,none,none,,76246,party and region
+p00669,gr,30-44,female,intermediate,German,tertiary,fdp,close,,59919,party and region
+p00670,gr,45-64,male,rural,Romansh,upper_secondary,sps,close,,66484,party and region
+p00671,gr,45-64,female,urban,German,compulsory,svp,lean,fdp,57367,party and region
+p00672,gr,65+,male,intermediate,German,tertiary,fdp,lean,sps,51028,party and region
+p00673,gr,45-64,female,intermediate,German,tertiary,fdp,close,,70562,party and region
+p00674,gr,30-44,female,urban,German,upper_secondary,fdp,close,,63645,party and region
+p00675,gr,45-64,female,intermediate,German,tertiary,svp,lean,mitte,75972,party and region
+p00676,ag,65+,female,rural,German,tertiary,none,none,,57215,party and region
+p00677,ag,30-44,female,intermediate,German,upper_secondary,svp,close,,68615,party and region
+p00678,ag,18-29,female,urban,German,upper_secondary,sps,lean,fdp,70123,party and region
+p00679,ag,65+,male,urban,German,compulsory,svp,close,,71859,party and region
+p00680,ag,65+,female,intermediate,German,tertiary,mitte,close,,81213,party
+p00681,ag,30-44,male,urban,German,tertiary,svp,close,,57338,party and region
+p00682,ag,65+,female,urban,German,upper_secondary,mitte,close,,52510,party
+p00683,ag,65+,female,intermediate,German,upper_secondary,glp,lean,sps,86238,party
+p00684,ag,18-29,female,urban,German,upper_secondary,svp,close,,69006,party and region
+p00685,ag,30-44,female,urban,German,upper_secondary,none,none,,50213,party and region
+p00686,ag,45-64,female,rural,German,upper_secondary,sps,lean,glp,58690,party and region
+p00687,ag,45-64,female,urban,German,upper_secondary,fdp,lean,glp,55831,party and region
+p00688,ag,45-64,male,intermediate,German,upper_secondary,mitte,lean,gps,61483,party
+p00689,ag,65+,male,urban,German,tertiary,gps,close,,57841,party and region
+p00690,ag,30-44,male,urban,German,upper_secondary,none,none,,82057,party and region
+p00691,ag,65+,female,urban,German,upper_secondary,fdp,close,,73926,party and region
+p00692,ag,30-44,male,intermediate,German,upper_secondary,fdp,lean,sps,54621,party and region
+p00693,ag,30-44,female,intermediate,German,upper_secondary,evp,close,,58690,party and region via sps
+p00694,ag,30-44,female,urban,German,tertiary,sps,close,,65905,party and region
+p00695,ag,45-64,female,urban,German,tertiary,glp,lean,fdp,83796,party
+p00696,ag,45-64,male,urban,German,tertiary,glp,lean,fdp,60364,party
+p00697,ag,65+,female,rural,German,tertiary,evp,close,,52861,party and region via sps
+p00698,ag,30-44,male,urban,German,upper_secondary,mitte,lean,sps,69252,party
+p00699,ag,65+,male,rural,German,compulsory,svp,lean,mitte,65549,party and region
+p00700,ag,45-64,male,rural,German,tertiary,svp,lean,mitte,79302,party and region
+p00701,ag,65+,female,urban,German,tertiary,none,none,,61682,party and region
+p00702,ag,65+,female,intermediate,German,upper_secondary,sps,lean,mitte,75728,party and region
+p00703,ag,45-64,male,urban,German,upper_secondary,sps,lean,mitte,75728,party and region
+p00704,ag,65+,male,intermediate,German,upper_secondary,svp,close,,63440,party and region
+p00705,ag,30-44,female,urban,German,tertiary,glp,close,,68603,party
+p00706,ag,45-64,male,urban,German,tertiary,svp,lean,mitte,86053,party and region
+p00707,ag,30-44,female,intermediate,German,upper_secondary,gps,close,,76144,party and region
+p00708,ag,18-29,female,intermediate,German,upper_secondary,mitte,close,,63461,party
+p00709,ag,45-64,female,urban,German,compulsory,svp,close,,50724,party and region
+p00710,ag,18-29,female,rural,German,upper_secondary,glp,lean,svp,65352,party
+p00711,ag,45-64,male,urban,German,tertiary,svp,close,,79302,party and region
+p00712,ag,18-29,female,urban,German,upper_secondary,sps,close,,66866,party and region
+p00713,ag,45-64,male,urban,German,upper_secondary,sps,close,,52861,party and region
+p00714,ag,45-64,male,urban,German,upper_secondary,evp,lean,mitte,58690,party and region via sps
+p00715,ag,18-29,male,urban,German,compulsory,fdp,lean,sps,75289,party and region
+p00716,ag,45-64,female,urban,German,upper_secondary,glp,close,,85027,party
+p00717,ag,65+,female,intermediate,German,upper_secondary,svp,lean,fdp,64901,party and region
+p00718,ag,65+,male,urban,German,tertiary,svp,close,,63556,party and region
+p00719,ag,30-44,female,intermediate,German,upper_secondary,svp,close,,67535,party and region
+p00720,ag,45-64,female,urban,German,upper_secondary,svp,lean,fdp,80174,party and region
+p00721,ag,45-64,female,rural,German,upper_secondary,svp,lean,mitte,80174,party and region
+p00722,ag,30-44,female,rural,German,upper_secondary,none,none,,78139,party and region
+p00723,ag,30-44,male,urban,German,upper_secondary,none,none,,74911,party and region
+p00724,ag,65+,male,rural,German,compulsory,none,none,,76499,party and region
+p00725,ag,65+,male,urban,German,compulsory,mitte,close,,69849,party
+p00726,ag,45-64,male,urban,German,tertiary,evp,close,,58690,party and region via sps
+p00727,ag,18-29,male,intermediate,German,compulsory,gps,lean,evp,78599,party and region
+p00728,ag,18-29,female,urban,German,tertiary,fdp,close,,54621,party and region
+p00729,ag,45-64,female,urban,German,upper_secondary,none,none,,64367,party and region
+p00730,ag,18-29,female,urban,German,upper_secondary,none,none,,73971,party and region
+p00731,ag,45-64,male,urban,German,tertiary,gps,close,,81896,party and region
+p00732,ag,18-29,female,rural,German,tertiary,svp,lean,mitte,64901,party and region
+p00733,ag,18-29,male,urban,German,tertiary,svp,close,,67535,party and region
+p00734,tg,45-64,female,urban,German,tertiary,svp,close,,74549,party and region
+p00735,tg,45-64,female,rural,German,tertiary,svp,close,,64110,party and region
+p00736,tg,65+,male,urban,German,tertiary,mitte,close,,64264,party
+p00737,tg,45-64,female,rural,German,upper_secondary,edu,lean,svp,57367,party and region via svp
+p00738,tg,65+,female,urban,German,upper_secondary,mitte,lean,svp,65409,party
+p00739,tg,30-44,female,rural,German,upper_secondary,mitte,close,,60030,party
+p00740,tg,30-44,female,rural,German,upper_secondary,none,none,,51750,party and region
+p00741,tg,18-29,female,rural,German,upper_secondary,svp,lean,mitte,74549,party and region
+p00742,tg,65+,male,intermediate,German,tertiary,mitte,lean,svp,53735,party
+p00743,tg,18-29,male,rural,German,tertiary,evp,close,,58757,party and region via sps
+p00744,tg,45-64,male,urban,German,compulsory,svp,close,,58363,party and region
+p00745,tg,45-64,male,urban,German,tertiary,glp,lean,mitte,60364,party
+p00746,tg,65+,male,rural,German,compulsory,svp,close,,52032,party and region
+p00747,tg,65+,male,urban,German,upper_secondary,other,close,,52578,any party
+p00748,tg,18-29,female,urban,German,tertiary,fdp,lean,mitte,63645,party and region
+p00749,tg,30-44,female,urban,German,upper_secondary,mitte,close,,85445,party
+p00750,tg,45-64,male,rural,German,upper_secondary,sps,lean,mitte,76253,party and region
+p00751,tg,45-64,male,rural,German,upper_secondary,evp,close,,66484,party and region via sps
+p00752,tg,65+,female,rural,German,upper_secondary,svp,lean,fdp,64110,party and region
+p00753,tg,45-64,male,intermediate,German,upper_secondary,sps,close,,56633,party and region
+p00754,tg,30-44,male,urban,German,upper_secondary,mitte,lean,svp,77048,party
+p00755,tg,18-29,female,intermediate,German,upper_secondary,gps,lean,mitte,62252,party
+p00756,tg,45-64,female,rural,German,upper_secondary,sps,lean,mitte,54575,party and region
+p00757,tg,18-29,male,urban,German,upper_secondary,none,none,,58187,party and region
+p00758,tg,45-64,female,rural,German,tertiary,svp,close,,52032,party and region
+p00759,tg,65+,male,urban,German,upper_secondary,mitte,close,,60200,party
+p00760,tg,65+,female,intermediate,German,tertiary,none,none,,79982,party and region
+p00761,tg,45-64,male,intermediate,German,compulsory,edu,lean,svp,65708,party and region via svp
+p00762,tg,65+,female,intermediate,German,upper_secondary,none,none,,56209,party and region
+p00763,tg,18-29,female,urban,German,upper_secondary,mitte,close,,59301,party
+p00764,tg,30-44,female,intermediate,German,upper_secondary,none,none,,53647,party and region
+p00765,tg,30-44,male,rural,German,compulsory,gps,close,,59313,party
+p00766,tg,65+,female,urban,German,upper_secondary,svp,close,,74549,party and region
+p00767,tg,30-44,male,urban,German,compulsory,mitte,lean,svp,56918,party
+p00768,tg,45-64,male,urban,German,upper_secondary,svp,close,,75972,party and region
+p00769,ti,65+,female,urban,Italian,compulsory,fdp,lean,svp,77869,party
+p00770,ti,45-64,male,intermediate,Italian,upper_secondary,lega,close,,57847,party via svp
+p00771,ti,45-64,male,urban,Italian,upper_secondary,mitte,lean,lega,54912,party
+p00772,ti,45-64,male,urban,Italian,upper_secondary,mitte,close,,66091,party
+p00773,ti,65+,male,urban,Italian,compulsory,fdp,close,,50367,party
+p00774,ti,30-44,female,intermediate,Italian,upper_secondary,fdp,close,,58091,party
+p00775,ti,30-44,male,urban,Italian,compulsory,mitte,close,,59140,party
+p00776,ti,65+,female,urban,Italian,tertiary,none,none,,86244,party and region
+p00777,ti,45-64,female,intermediate,Italian,tertiary,lega,lean,mitte,81523,party via svp
+p00778,ti,65+,female,urban,Italian,upper_secondary,fdp,lean,mitte,77322,party
+p00779,ti,45-64,male,rural,Italian,upper_secondary,mitte,close,,54912,party
+p00780,ti,45-64,male,urban,Italian,tertiary,other,close,,83321,any party
+p00781,ti,65+,female,urban,Italian,tertiary,other,lean,,79793,any party
+p00782,ti,65+,female,intermediate,Italian,upper_secondary,mitte,lean,fdp,53735,party
+p00783,ti,30-44,female,intermediate,Italian,tertiary,fdp,lean,lega,57851,party
+p00784,ti,65+,male,urban,Italian,upper_secondary,mitte,lean,fdp,60030,party
+p00785,ti,45-64,female,rural,Italian,upper_secondary,none,none,,50749,party and region
+p00786,ti,65+,male,urban,Italian,upper_secondary,lega,lean,svp,85019,party via svp
+p00787,ti,45-64,male,intermediate,Italian,compulsory,fdp,close,,85584,party
+p00788,ti,30-44,male,intermediate,Italian,upper_secondary,svp,close,,63440,party
+p00789,ti,45-64,male,rural,Italian,tertiary,gps,lean,mitte,79836,party
+p00790,ti,30-44,female,urban,Italian,tertiary,fdp,close,,66778,party
+p00791,ti,30-44,female,urban,Italian,tertiary,svp,close,,76902,party
+p00792,ti,30-44,female,rural,Italian,compulsory,svp,lean,gps,83293,party
+p00793,ti,30-44,male,urban,Italian,tertiary,none,none,,82710,party and region
+p00794,ti,45-64,male,urban,Italian,compulsory,mitte,close,,83234,party
+p00795,ti,45-64,male,urban,Italian,tertiary,none,none,,82048,party and region
+p00796,ti,45-64,male,rural,Italian,upper_secondary,fdp,close,,80264,party
+p00797,ti,18-29,female,intermediate,Italian,compulsory,mitte,lean,svp,59301,party
+p00798,ti,30-44,male,rural,Italian,tertiary,none,none,,71611,party and region
+p00799,ti,45-64,male,urban,Italian,tertiary,glp,lean,mitte,74254,party
+p00800,ti,45-64,female,urban,Italian,upper_secondary,mitte,close,,60030,party
+p00801,ti,45-64,male,rural,Italian,upper_secondary,lega,lean,mitte,79821,party via svp
+p00802,ti,45-64,male,urban,Italian,upper_secondary,other,lean,,70700,any party
+p00803,ti,45-64,female,urban,Italian,tertiary,lega,close,,75972,party via svp
+p00804,ti,65+,female,urban,Italian,tertiary,svp,close,,63440,party
+p00805,ti,30-44,female,urban,Italian,upper_secondary,none,none,,86244,party and region
+p00806,ti,45-64,female,intermediate,Italian,upper_secondary,sps,close,,66484,party
+p00807,ti,18-29,male,intermediate,Italian,upper_secondary,lega,close,,63650,party via svp
+p00808,vd,30-44,female,intermediate,French,compulsory,none,none,,85207,party and region
+p00809,vd,65+,female,urban,French,upper_secondary,fdp,lean,mitte,78375,party and region
+p00810,vd,30-44,male,rural,French,upper_secondary,sps,close,,80860,party and region
+p00811,vd,65+,female,intermediate,French,tertiary,pda,lean,sps,83676,party and region via sps
+p00812,vd,30-44,female,urban,French,upper_secondary,fdp,lean,glp,57705,party and region
+p00813,vd,45-64,female,intermediate,French,upper_secondary,sps,lean,gps,83726,party and region
+p00814,vd,30-44,female,urban,French,tertiary,svp,close,,79237,party and region
+p00815,vd,45-64,female,rural,French,tertiary,fdp,lean,gps,62921,party and region
+p00816,vd,18-29,female,urban,French,tertiary,svp,close,,85721,party and region
+p00817,vd,45-64,male,urban,French,tertiary,fdp,lean,svp,85534,party and region
+p00818,vd,45-64,female,intermediate,French,upper_secondary,svp,lean,glp,69763,party and region
+p00819,vd,45-64,female,rural,French,tertiary,none,none,,55566,party and region
+p00820,vd,45-64,female,intermediate,French,compulsory,svp,close,,78339,party and region
+p00821,vd,45-64,female,urban,French,upper_secondary,svp,close,,83988,party and region
+p00822,vd,65+,female,urban,French,tertiary,fdp,lean,sps,57705,party and region
+p00823,vd,65+,male,urban,French,compulsory,svp,close,,83988,party and region
+p00824,vd,30-44,female,rural,French,upper_secondary,other,lean,,80706,any party
+p00825,vd,18-29,male,intermediate,French,upper_secondary,none,none,,82502,party and region
+p00826,vd,18-29,female,urban,French,tertiary,svp,lean,fdp,69763,party and region
+p00827,vd,18-29,male,rural,French,upper_secondary,fdp,close,,73305,party and region
+p00828,vd,30-44,male,rural,French,compulsory,fdp,close,,54246,party and region
+p00829,vd,30-44,female,urban,French,tertiary,svp,lean,fdp,58021,party and region
+p00830,vd,65+,male,intermediate,French,upper_secondary,svp,close,,78339,party and region
+p00831,vd,65+,male,rural,French,compulsory,fdp,lean,gps,78255,party and region
+p00832,vd,45-64,male,urban,French,compulsory,svp,close,,74542,party and region
+p00833,vd,45-64,female,urban,French,tertiary,svp,close,,78339,party and region
+p00834,vd,65+,female,rural,French,tertiary,gps,close,,80625,party and region
+p00835,vd,30-44,male,rural,French,tertiary,glp,close,,74254,party
+p00836,vd,65+,male,urban,French,tertiary,svp,close,,70504,party and region
+p00837,vd,65+,male,urban,French,compulsory,svp,close,,78741,party and region
+p00838,vd,45-64,female,rural,French,tertiary,none,none,,67678,party and region
+p00839,vd,18-29,female,urban,French,tertiary,none,none,,85302,party and region
+p00840,vd,45-64,female,intermediate,French,tertiary,fdp,close,,85534,party and region
+p00841,vd,45-64,female,urban,French,upper_secondary,svp,lean,fdp,78758,party and region
+p00842,vd,65+,male,urban,French,tertiary,svp,close,,74542,party and region
+p00843,vd,65+,female,intermediate,French,compulsory,fdp,close,,85534,party and region
+p00844,vd,45-64,female,urban,French,upper_secondary,gps,close,,57166,party and region
+p00845,vd,65+,female,intermediate,French,tertiary,fdp,lean,sps,79505,party and region
+p00846,vd,45-64,female,urban,French,upper_secondary,fdp,lean,svp,79505,party and region
+p00847,vd,45-64,male,urban,French,tertiary,pda,close,,86138,party and region via sps
+p00848,vd,45-64,male,intermediate,French,upper_secondary,glp,close,,85311,party
+p00849,vd,45-64,male,urban,French,tertiary,fdp,close,,58597,party and region
+p00850,vd,18-29,male,intermediate,French,upper_secondary,none,none,,85302,party and region
+p00851,vd,18-29,male,intermediate,French,upper_secondary,svp,lean,fdp,83988,party and region
+p00852,vd,45-64,female,urban,French,upper_secondary,glp,close,,65352,party
+p00853,vd,45-64,male,urban,French,tertiary,glp,lean,fdp,73281,party
+p00854,vd,18-29,male,intermediate,French,upper_secondary,none,none,,51262,party and region
+p00855,vd,65+,male,urban,French,tertiary,sps,close,,83726,party and region
+p00856,vd,45-64,female,urban,French,compulsory,fdp,lean,svp,54246,party and region
+p00857,vd,18-29,male,rural,French,upper_secondary,gps,close,,80625,party and region
+p00858,vd,18-29,male,urban,French,tertiary,gps,lean,fdp,79836,party and region
+p00859,vd,65+,male,urban,French,compulsory,gps,close,,85595,party and region
+p00860,vd,18-29,female,intermediate,French,compulsory,fdp,lean,svp,79505,party and region
+p00861,vd,18-29,female,urban,French,compulsory,gps,lean,sps,56076,party and region
+p00862,vd,65+,male,urban,French,upper_secondary,svp,close,,85721,party and region
+p00863,vd,18-29,male,urban,French,upper_secondary,none,none,,57731,party and region
+p00864,vd,65+,female,intermediate,French,tertiary,sps,close,,61230,party and region
+p00865,vd,65+,male,urban,French,upper_secondary,gps,lean,fdp,62648,party and region
+p00866,vd,45-64,male,urban,French,upper_secondary,none,none,,74281,party and region
+p00867,vd,65+,male,urban,French,upper_secondary,sps,close,,65712,party and region
+p00868,vd,45-64,male,urban,French,compulsory,sps,lean,gps,78140,party and region
+p00869,vs,45-64,male,urban,French,tertiary,fdp,lean,sps,52179,party and region
+p00870,vs,45-64,female,urban,French,upper_secondary,svp,lean,fdp,79237,party and region
+p00871,vs,30-44,male,urban,French,tertiary,none,none,,75413,party and region
+p00872,vs,45-64,female,urban,French,upper_secondary,mitte,lean,fdp,53252,party and region
+p00873,vs,65+,male,intermediate,German,upper_secondary,svp,close,,58021,party and region
+p00874,vs,65+,male,urban,French,tertiary,gps,close,,62648,party and region
+p00875,vs,65+,female,urban,French,upper_secondary,svp,lean,mitte,85721,party and region
+p00876,vs,45-64,female,urban,French,compulsory,sps,close,,70779,party and region
+p00877,vs,65+,female,urban,German,compulsory,mitte,close,,59140,party and region
+p00878,vs,30-44,male,urban,French,upper_secondary,glp,close,,62928,party
+p00879,vs,18-29,male,urban,French,compulsory,none,none,,72882,party and region
+p00880,vs,45-64,male,urban,German,tertiary,gps,lean,mitte,79836,party and region
+p00881,vs,45-64,male,intermediate,French,upper_secondary,glp,close,,68700,party
+p00882,vs,65+,female,rural,German,upper_secondary,gps,close,,62648,party and region
+p00883,vs,45-64,female,urban,French,compulsory,svp,close,,79237,party and region
+p00884,vs,65+,male,intermediate,German,compulsory,svp,lean,mitte,78339,party and region
+p00885,vs,65+,female,rural,German,tertiary,none,none,,81570,party and region
+p00886,vs,18-29,female,rural,French,upper_secondary,gps,lean,mitte,73474,party and region
+p00887,vs,30-44,male,urban,French,tertiary,sps,lean,mitte,83676,party and region
+p00888,vs,45-64,male,urban,German,tertiary,mitte,close,,66292,party and region
+p00889,vs,30-44,female,intermediate,German,upper_secondary,fdp,lean,glp,85805,party and region
+p00890,vs,65+,male,urban,German,compulsory,sps,close,,70779,party and region
+p00891,vs,45-64,male,urban,French,upper_secondary,mitte,lean,fdp,77048,party and region
+p00892,vs,45-64,male,urban,German,compulsory,mitte,close,,77048,party and region
+p00893,vs,65+,female,intermediate,German,upper_secondary,gps,close,,55028,party and region
+p00894,vs,45-64,female,rural,German,tertiary,sps,close,,86138,party and region
+p00895,vs,18-29,male,intermediate,French,upper_secondary,fdp,close,,58597,party and region
+p00896,vs,65+,female,intermediate,French,upper_secondary,none,none,,65004,party and region
+p00897,vs,30-44,female,urban,German,tertiary,none,none,,54546,party and region
+p00898,vs,45-64,female,intermediate,French,tertiary,svp,close,,81578,party and region
+p00899,vs,18-29,male,rural,German,upper_secondary,mitte,close,,81213,party and region
+p00900,vs,45-64,male,intermediate,German,tertiary,none,none,,72060,party and region
+p00901,vs,65+,female,urban,French,compulsory,mitte,close,,66292,party and region
+p00902,vs,45-64,male,intermediate,French,tertiary,mitte,lean,sps,86375,party and region
+p00903,vs,65+,female,urban,French,upper_secondary,sps,lean,gps,83726,party and region
+p00904,vs,65+,female,urban,German,tertiary,gps,lean,sps,86049,party and region
+p00905,vs,45-64,female,urban,French,tertiary,mitte,close,,77048,party and region
+p00906,vs,30-44,male,urban,French,upper_secondary,mitte,lean,sps,81383,party and region
+p00907,ne,65+,female,urban,French,upper_secondary,none,none,,56096,party and region
+p00908,ne,45-64,female,urban,French,upper_secondary,pda,lean,sps,70737,party and region via sps
+p00909,ne,65+,female,urban,French,upper_secondary,sps,close,,56608,party and region
+p00910,ne,65+,female,intermediate,French,upper_secondary,sps,close,,66650,party and region
+p00911,ne,45-64,female,intermediate,French,upper_secondary,sps,lean,glp,78532,party and region
+p00912,ne,45-64,male,urban,French,tertiary,svp,lean,fdp,84886,party and region
+p00913,ne,45-64,male,intermediate,French,upper_secondary,gps,lean,fdp,69034,party and region
+p00914,ne,30-44,male,urban,French,upper_secondary,svp,close,,66001,party and region
+p00915,ne,65+,male,rural,French,tertiary,fdp,lean,svp,71779,party and region
+p00916,ne,65+,female,intermediate,French,tertiary,fdp,lean,pda,83965,party and region
+p00917,ne,45-64,female,urban,French,tertiary,svp,close,,69612,party and region
+p00918,ne,65+,male,urban,French,upper_secondary,other,close,,54575,any party
+p00919,ne,45-64,female,intermediate,French,tertiary,pda,lean,gps,56248,party and region via sps
+p00920,ne,30-44,female,urban,French,upper_secondary,mitte,close,,77009,party and region
+p00921,ne,45-64,female,rural,French,compulsory,fdp,close,,75868,party and region
+p00922,ne,30-44,male,intermediate,French,tertiary,none,none,,60987,party and region
+p00923,ne,45-64,male,intermediate,French,upper_secondary,gps,close,,85079,party and region
+p00924,ne,65+,male,intermediate,French,tertiary,sps,close,,63521,party and region
+p00925,ne,30-44,female,intermediate,French,upper_secondary,sps,close,,51054,party and region
+p00926,ne,45-64,female,urban,French,compulsory,gps,close,,66940,party and region
+p00927,ne,65+,male,urban,French,upper_secondary,none,none,,52815,party and region
+p00928,ne,45-64,male,intermediate,French,tertiary,svp,lean,fdp,82107,party and region
+p00929,ne,45-64,female,urban,French,upper_secondary,glp,close,,68959,party and region
+p00930,ne,30-44,male,intermediate,French,upper_secondary,fdp,lean,gps,57953,party and region
+p00931,ne,18-29,female,urban,French,upper_secondary,sps,lean,gps,85112,party and region
+p00932,ne,30-44,female,intermediate,French,upper_secondary,none,none,,83287,party and region
+p00933,ne,65+,female,urban,French,upper_secondary,sps,close,,79692,party and region
+p00934,ne,18-29,female,urban,French,upper_secondary,glp,lean,fdp,64147,party and region
+p00935,ge,65+,female,rural,French,compulsory,mcg,close,,78758,party and region via svp
+p00936,ge,18-29,male,urban,French,tertiary,none,none,,67540,party and region
+p00937,ge,18-29,male,urban,French,upper_secondary,fdp,lean,glp,58597,party and region
+p00938,ge,65+,female,urban,French,upper_secondary,evp,lean,svp,69190,party and region via sps
+p00939,ge,30-44,male,urban,French,tertiary,mcg,close,,50375,party and region via svp
+p00940,ge,30-44,female,urban,French,upper_secondary,mcg,lean,fdp,77199,party and region via svp
+p00941,ge,30-44,female,urban,French,compulsory,fdp,lean,gps,85534,party and region
+p00942,ge,65+,male,urban,French,compulsory,mcg,lean,mitte,58021,party and region via svp
+p00943,ge,30-44,female,urban,French,upper_secondary,gps,lean,svp,79836,party and region
+p00944,ge,45-64,male,urban,French,upper_secondary,glp,close,,50211,party
+p00945,ge,18-29,male,urban,French,tertiary,gps,close,,54175,party and region
+p00946,ge,30-44,female,urban,French,upper_secondary,sps,close,,80998,party and region
+p00947,ge,30-44,male,urban,French,tertiary,fdp,close,,78255,party and region
+p00948,ge,65+,male,urban,French,compulsory,mitte,lean,svp,81383,party and region
+p00949,ge,45-64,female,urban,French,tertiary,other,lean,,59067,any party
+p00950,ge,65+,female,urban,French,tertiary,sps,lean,svp,83676,party and region
+p00951,ge,45-64,female,urban,French,tertiary,sps,close,,70779,party and region
+p00952,ge,45-64,male,urban,French,tertiary,gps,close,,77688,party and region
+p00953,ge,18-29,male,urban,French,tertiary,none,none,,78595,party and region
+p00954,ge,30-44,male,urban,French,tertiary,svp,lean,fdp,58021,party and region
+p00955,ge,30-44,male,urban,French,upper_secondary,other,close,,55831,any party
+p00956,ge,45-64,female,urban,French,tertiary,other,close,,78284,any party
+p00957,ge,30-44,female,urban,French,compulsory,none,none,,84404,party and region
+p00958,ge,45-64,female,urban,French,upper_secondary,none,none,,65046,party and region
+p00959,ge,45-64,male,urban,French,upper_secondary,svp,lean,fdp,74542,party and region
+p00960,ge,65+,male,urban,French,upper_secondary,mitte,close,,81383,party and region
+p00961,ge,18-29,male,urban,French,tertiary,none,none,,82152,party and region
+p00962,ge,65+,female,urban,French,tertiary,fdp,close,,68003,party and region
+p00963,ge,30-44,female,urban,French,tertiary,mcg,close,,78758,party and region via svp
+p00964,ge,45-64,female,urban,French,upper_secondary,fdp,close,,73305,party and region
+p00965,ge,45-64,male,urban,French,upper_secondary,other,lean,,61945,any party
+p00966,ge,65+,female,urban,French,tertiary,sps,close,,61230,party and region
+p00967,ge,18-29,female,urban,French,upper_secondary,sps,close,,68638,party and region
+p00968,ge,18-29,female,urban,French,tertiary,none,none,,78067,party and region
+p00969,ge,18-29,female,urban,French,upper_secondary,mcg,lean,glp,58021,party and region via svp
+p00970,ge,18-29,male,urban,French,tertiary,sps,close,,60425,party and region
+p00971,ge,45-64,male,urban,French,compulsory,sps,lean,mitte,74539,party and region
+p00972,ge,65+,female,urban,French,upper_secondary,svp,lean,fdp,69763,party and region
+p00973,ge,18-29,female,urban,French,upper_secondary,fdp,lean,mitte,52914,party and region
+p00974,ge,45-64,male,urban,French,upper_secondary,gps,close,,86049,party and region
+p00975,ge,65+,male,urban,French,tertiary,evp,close,,59281,party and region via sps
+p00976,ju,45-64,female,urban,French,tertiary,sps,lean,gps,63258,party and region
+p00977,ju,30-44,female,intermediate,French,upper_secondary,none,none,,82682,party and region
+p00978,ju,65+,male,intermediate,French,tertiary,sps,lean,mitte,50443,party and region
+p00979,ju,45-64,female,urban,French,upper_secondary,mitte,close,,66091,party and region
+p00980,ju,45-64,female,urban,French,upper_secondary,gps,close,,62252,party and region
+p00981,ju,65+,female,urban,French,upper_secondary,sps,lean,mitte,56186,party and region
+p00982,ju,18-29,male,rural,French,tertiary,sps,close,,54007,party and region
+p00983,ju,65+,male,rural,French,upper_secondary,none,none,,82745,party and region
+p00984,ju,30-44,male,rural,French,tertiary,svp,close,,55585,party and region
+p00985,ju,45-64,male,intermediate,French,upper_secondary,sps,close,,85921,party and region
+p00986,ju,45-64,female,rural,French,upper_secondary,svp,lean,fdp,64498,party and region
+p00987,ju,45-64,female,rural,French,tertiary,svp,lean,glp,57942,party and region
+p00988,ju,30-44,male,intermediate,French,upper_secondary,sps,close,,72854,party and region
+p00989,ju,45-64,female,intermediate,French,upper_secondary,sps,lean,mitte,85921,party and region
+p00990,ju,45-64,male,intermediate,French,upper_secondary,mitte,close,,52510,party and region
+p00991,ju,18-29,female,intermediate,French,upper_secondary,none,none,,55557,party and region
+p00992,ju,45-64,female,rural,French,tertiary,svp,lean,mitte,64864,party and region
+p00993,ju,45-64,male,intermediate,French,upper_secondary,mitte,close,,79734,party and region
+p00994,ju,18-29,female,rural,French,compulsory,sps,close,,55298,party and region
+p00995,ju,65+,male,intermediate,French,tertiary,mitte,close,,72043,party and region
+p00996,ju,30-44,male,rural,French,compulsory,none,none,,77183,party and region
+p00997,ju,45-64,male,intermediate,French,upper_secondary,fdp,lean,mitte,53112,party and region
+p00998,ju,45-64,female,urban,French,upper_secondary,mitte,close,,52510,party and region
+p00999,ju,18-29,female,intermediate,French,upper_secondary,svp,lean,mitte,58151,party and region

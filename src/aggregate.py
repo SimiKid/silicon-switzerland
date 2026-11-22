@@ -32,40 +32,61 @@ def national_from_cantons(canton_yes: pd.Series, weights: pd.Series) -> float:
     return float((canton_yes.reindex(w.index) * w).sum())
 
 
-def canton_yes_shares(answers: pd.DataFrame, everyone_votes: bool = False) -> pd.Series:
+def _yes_value(a: pd.DataFrame) -> pd.Series:
+    """Each persona's contribution to the yes share, from 0 to 1. Prompt v3 gives a probability
+    (column p_yes); earlier prompts give a yes or no choice, which counts as 1 or 0."""
+    if "p_yes" in a.columns:
+        return a["p_yes"].astype(float)
+    return (a["choice"] == "yes").astype(float)
+
+
+def canton_yes_shares(answers: pd.DataFrame, everyone_votes: bool = False,
+                      weight_col: str | None = None) -> pd.Series:
     """Yes share in percent per canton.
 
-    answers: one row per persona with columns canton, votes (bool), choice ("yes"/"no"/None).
-    Default: share of yes among personas who vote. With everyone_votes=True, personas who
-    abstain but still state a choice are included (sensitivity check).
+    answers: one row per persona with columns canton, votes (bool), choice ("yes"/"no"/None),
+    and optionally p_yes (0 to 1, prompt v3). Default: mean yes value among personas who vote,
+    which for yes or no answers is the share of yes. With everyone_votes=True, personas who
+    abstain but still state a choice are included (sensitivity check). With weight_col, each
+    persona counts in proportion to that column (turnout weighting); without it, equally.
     """
     a = answers[answers["choice"].isin(["yes", "no"])]
     if not everyone_votes:
         a = a[a["votes"].astype(bool)]
-    return a.groupby("canton")["choice"].apply(lambda s: 100.0 * (s == "yes").mean())
+    if not weight_col:
+        return (100.0 * _yes_value(a).groupby(a["canton"]).mean()).rename("yes_share")
+    w = a[weight_col].astype(float)
+    weighted = (_yes_value(a) * w).groupby(a["canton"]).sum() / w.groupby(a["canton"]).sum()
+    return (100.0 * weighted).rename("yes_share")
 
 
-def silicon_national(answers: pd.DataFrame, weights: pd.Series, everyone_votes: bool = False) -> float:
-    return national_from_cantons(canton_yes_shares(answers, everyone_votes), weights)
+def silicon_national(answers: pd.DataFrame, weights: pd.Series, everyone_votes: bool = False,
+                     weight_col: str | None = None) -> float:
+    return national_from_cantons(canton_yes_shares(answers, everyone_votes, weight_col), weights)
 
 
 def bootstrap_national(answers: pd.DataFrame, weights: pd.Series, n_boot: int = 2000, seed: int = 0,
-                       everyone_votes: bool = False) -> tuple[float, float]:
+                       everyone_votes: bool = False, weight_col: str | None = None) -> tuple[float, float]:
     """95 percent percentile interval. Personas are resampled with replacement within each
     canton (the sampling was stratified by canton). Covers sampling noise only."""
     rng = np.random.default_rng(seed)
     a = answers[answers["choice"].isin(["yes", "no"])]
     if not everyone_votes:
         a = a[a["votes"].astype(bool)]
-    by_canton = {kt: (g["choice"] == "yes").to_numpy(dtype=float) for kt, g in a.groupby("canton")}
+    by_canton = {kt: (_yes_value(g).to_numpy(dtype=float),
+                      g[weight_col].to_numpy(dtype=float) if weight_col else np.ones(len(g)))
+                 for kt, g in a.groupby("canton")}
     missing = set(weights.index) - set(by_canton)
     if missing:
         raise ValueError(f"no voting personas in cantons: {sorted(missing)}")
     w = weights / weights.sum()
     draws = np.zeros(n_boot)
-    for kt, y in by_canton.items():
+    for kt, (y, pw) in by_canton.items():
         idx = rng.integers(0, len(y), size=(n_boot, len(y)))
-        draws += w[kt] * 100.0 * y[idx].mean(axis=1)
+        if weight_col:
+            draws += w[kt] * 100.0 * (y[idx] * pw[idx]).sum(axis=1) / pw[idx].sum(axis=1)
+        else:
+            draws += w[kt] * 100.0 * y[idx].mean(axis=1)
     lo, hi = np.percentile(draws, [2.5, 97.5])
     return float(lo), float(hi)
 

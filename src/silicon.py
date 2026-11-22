@@ -1,10 +1,24 @@
 """Approach A: silicon sample. One API call per persona and proposal.
 
+Prompt versions
+  v2 (default, official since 22 November): the persona has a party tie (close, lean with a
+     second party, or none); the recommendations block holds the Federal Council and Parliament,
+     and the persona sees only its own party's recommendation; no turnout question.
+  v3: as v2, but the persona first gives one sentence of reasoning and then the probability
+     (0 to 100) that it votes yes; the canton yes share is the mean probability.
+  v4: as v3, plus a paragraph with the real attitudes of a Swiss ESS respondent of the same party
+     (left-right, EU, immigration, trust in parliament, income differences, climate, religion).
+  v1: the approved prompt of 22 November (every persona has a party, every party's
+     recommendation, turnout question). Kept for the comparison run and the ablations.
+
 Examples
   uv run python -m src.silicon show --anr 689                      print one full prompt, no API call
+  uv run python -m src.silicon show --anr 689 --row 3              another persona of the file
   uv run python -m src.silicon run --run smoke --anr 689 --personas data/processed/personas_smoke.csv --mode sync
-  uv run python -m src.silicon run --run final --anr 690 691 692 693 --personas data/processed/personas_final.csv --mode batch
+  uv run python -m src.silicon run --run final --anr 690 691 692 693 --personas data/processed/personas_final_v2.csv --mode batch
+  uv run python -m src.silicon run --run final_v1 --prompt v1 --anr 690 691 692 693 --personas data/processed/personas_final.csv --mode batch
   uv run python -m src.silicon probe --anr 677 688 689             ask the model for past results, no persona
+  uv run python -m src.silicon baseline --anr 677 688 689 --repeats 20   vote without persona (model's own lean)
 
 Rules built in
   - The prompt holds no poll numbers and no media forecasts. No tools are passed.
@@ -74,6 +88,47 @@ SCHEMA = {
     "required": ["votes", "choice", "reason"],
     "additionalProperties": False,
 }
+SCHEMA_V2 = {
+    "type": "object",
+    "properties": {
+        "choice": {"type": "string", "enum": ["yes", "no"], "description": "how this person votes"},
+        "reason": {"type": "string", "description": "one sentence in the person's own words"},
+    },
+    "required": ["choice", "reason"],
+    "additionalProperties": False,
+}
+# Prompt v3: reason first, then a probability. The API does not accept minimum and maximum in
+# the schema, so the 0 to 100 range is checked in load_answers.
+SCHEMA_V3 = {
+    "type": "object",
+    "properties": {
+        "reason": {"type": "string", "description": "one sentence in the person's own words"},
+        "yes_probability": {"type": "integer",
+                            "description": "probability from 0 to 100 that this person votes yes"},
+    },
+    "required": ["reason", "yes_probability"],
+    "additionalProperties": False,
+}
+ANSWER_V2 = ("\n\n## Your answer\nDecide as this person: would you vote yes or no? "
+             "Give one sentence of reasoning in your own words.")
+ANSWER_V3 = ("\n\n## Your answer\nThink about how this person sees the proposal. First give one sentence "
+             "of reasoning in the person's own words. Then give the probability, from 0 to 100, that this "
+             "person votes yes.")
+PROMPTS = ("v1", "v2", "v3", "v4")
+# How each persona model turns thinking off. Haiku 5.5 accepts "disabled" at effort high or below;
+# Sonnet 5.5 rejects "disabled" (HTTP 400) and turns off up-front thinking with "between_tools" at
+# effort high or below (platform.claude.com docs, checked 2026-11-22). Our requests use effort low.
+THINKING_OFF = {"claude-haiku-5-5": {"type": "disabled"}, "claude-sonnet-5-5": {"type": "between_tools"}}
+GINCDIF_TEXT = {1: "agree strongly", 2: "agree", 3: "neither agree nor disagree", 4: "disagree",
+                5: "disagree strongly"}
+WRCLMCH_TEXT = {1: "not at all worried", 2: "not very worried", 3: "somewhat worried", 4: "very worried",
+                5: "extremely worried"}
+# Diagnostic only: the same proposal block as v2, but the voter has no attributes at all.
+NO_PERSONA_TEXT = (
+    "## Who you are\nYou are a Swiss citizen who is eligible to vote."
+    "\n\n## Your answer\nDecide as this person: would you vote yes or no? "
+    "Give one sentence of reasoning in your own words."
+)
 
 
 def load_config() -> dict:
@@ -88,8 +143,9 @@ def load_votes() -> pd.DataFrame:
     return pd.read_csv(P / "votes.csv", dtype={"anr": str}, parse_dates=["date"]).set_index("anr")
 
 
-def recommendations_block(vote: pd.Series) -> str:
-    """Recommendations from Swissvotes, the same source the statistical model uses."""
+def recommendations_block(vote: pd.Series, with_parties: bool = True) -> str:
+    """Recommendations from Swissvotes, the same source the statistical model uses.
+    Prompt v2 leaves out the parties (with_parties=False); the persona sees only its own."""
     word = {"yes": "Yes", "no": "No"}
     lines = [f"Federal Council: {word.get(vote['fc_pos'], 'no recommendation')}.",
              f"Parliament: {word.get(vote['parl_pos'], 'no recommendation')}"]
@@ -97,6 +153,8 @@ def recommendations_block(vote: pd.Series) -> str:
         lines[-1] += (f" (National Council {int(vote['nr_yes'])} yes to {int(vote['nr_no'])} no, "
                       f"Council of States {int(vote['sr_yes'])} yes to {int(vote['sr_no'])} no)")
     lines[-1] += "."
+    if not with_parties:
+        return "\n".join(lines)
     groups: dict[str, list[str]] = {"yes": [], "no": [], "free": []}
     for p in REC_ORDER:
         rec = vote.get(f"rec_{p}")
@@ -109,7 +167,8 @@ def recommendations_block(vote: pd.Series) -> str:
     return "\n".join(lines)
 
 
-def proposal_block(anr: str, text: dict, vote: pd.Series, pro_first: bool, with_recs: bool = True) -> str:
+def proposal_block(anr: str, text: dict, vote: pd.Series, pro_first: bool, with_recs: bool = True,
+                   party_recs: bool = True) -> str:
     pro = "### Arguments in favour\n" + "\n".join(f"- {x}" for x in text["arguments_for"])
     con = "### Arguments against\n" + "\n".join(f"- {x}" for x in text["arguments_against"])
     parts = [
@@ -121,14 +180,13 @@ def proposal_block(anr: str, text: dict, vote: pd.Series, pro_first: bool, with_
         con if pro_first else pro,
     ]
     if with_recs:
-        parts.append("### Official recommendations\n" + recommendations_block(vote))
+        parts.append("### Official recommendations\n" + recommendations_block(vote, party_recs))
     return "\n\n".join(parts)
 
 
 def persona_block(p: dict, with_party: bool = True) -> str:
-    s = (f"## Who you are\nYou are a Swiss citizen, {p['sex']}, aged {AGE_TEXT[p['age_band']]}. "
-         f"You live in {URBAN_TEXT[p['urban']]} municipality in the {p['language_region']}-speaking part "
-         f"of the canton of {CANTON_NAME[p['canton']]}. Your highest completed education is {EDU_TEXT[p['education']]}.")
+    """Prompt v1, the approved prompt of 22 November."""
+    s = _who_you_are(p)
     if with_party:
         s += f" The party you feel closest to is {PARTY_NAME[p['party']]}."
     if p.get("extra"):
@@ -140,30 +198,161 @@ def persona_block(p: dict, with_party: bool = True) -> str:
     )
 
 
+def _who_you_are(p: dict) -> str:
+    return (f"## Who you are\nYou are a Swiss citizen, {p['sex']}, aged {AGE_TEXT[p['age_band']]}. "
+            f"You live in {URBAN_TEXT[p['urban']]} municipality in the {p['language_region']}-speaking part "
+            f"of the canton of {CANTON_NAME[p['canton']]}. Your highest completed education is {EDU_TEXT[p['education']]}.")
+
+
+def party_tie_text(p: dict) -> str:
+    """Prompt v2: the persona's tie to a party, from the attachment column (Selects shares)."""
+    if p["attachment"] == "none":
+        return "You do not feel close to any political party."
+    party = PARTY_NAME[p["party"]]
+    if p["attachment"] == "close":
+        return f"You lean towards {party}, but you decide each proposal on its own."
+    if p["attachment"] == "lean":
+        second = p.get("second_party")
+        if isinstance(second, str) and second:
+            return (f"You lean slightly towards {party}, but on some issues you have also agreed with "
+                    f"{PARTY_NAME[second]}. You decide each proposal on its own.")
+        return f"You lean slightly towards {party}. You decide each proposal on its own."
+    raise ValueError(f"unknown attachment {p['attachment']!r} for persona {p['persona_id']}")
+
+
+def own_party_rec_text(p: dict, vote: pd.Series) -> str:
+    """Prompt v2: the recommendation of the persona's own party, "" if there is none to show."""
+    rec = vote.get(f"rec_{p['party']}") if p["party"] in PARTY_SHORT else None
+    short = PARTY_SHORT.get(p["party"], "")
+    if rec in ("yes", "no"):
+        return f"Your party ({short}) recommends {rec.capitalize()}."
+    if rec == "free":
+        return f"Your party ({short}) leaves the vote free."
+    return ""
+
+
+def persona_block_v2(p: dict, vote: pd.Series, answer: str = ANSWER_V2) -> str:
+    """Prompts v2 and v3: same persona text, v3 asks for a probability instead of a vote."""
+    s = _who_you_are(p) + " " + party_tie_text(p)
+    rec = own_party_rec_text(p, vote)
+    if rec:
+        s += " " + rec
+    return s + answer
+
+
+def _num(x: object) -> int | None:
+    """An ESS answer as an integer, None if missing (empty, NaN)."""
+    if x is None or x == "" or (isinstance(x, float) and pd.isna(x)):
+        return None
+    return int(float(x))
+
+
+def attitude_text(p: dict) -> str:
+    """Prompt v4: the real answers of the ESS respondent matched to this persona, in the scale
+    wording of the questionnaire (ESS round 11). A missing answer leaves its sentence out."""
+    parts = []
+    v = _num(p.get("lrscale"))
+    if v is not None:
+        parts.append(f"On a scale from 0 (left) to 10 (right), you place yourself at {v}.")
+    v = _num(p.get("euftf"))
+    if v is not None:
+        parts.append(f"On European unification, from 0 (it has already gone too far) to 10 (it should go "
+                     f"further), you are at {v}.")
+    v = _num(p.get("imwbcnt"))
+    if v is not None:
+        parts.append(f"Asked whether people coming to live here from other countries make Switzerland a worse "
+                     f"(0) or better (10) place to live, you say {v}.")
+    v = _num(p.get("trstprl"))
+    if v is not None:
+        parts.append(f"Your trust in the Swiss parliament is {v} on a scale from 0 (no trust at all) to 10 "
+                     f"(complete trust).")
+    v = _num(p.get("gincdif"))
+    if v is not None:
+        parts.append(f"You {GINCDIF_TEXT[v]} that the government should take measures to reduce differences "
+                     f"in income levels.")
+    v = _num(p.get("wrclmch"))
+    if v is not None:
+        parts.append(f"You are {WRCLMCH_TEXT[v]} about climate change.")
+    religion = p.get("religion")
+    if isinstance(religion, str) and religion:
+        parts.append("You do not belong to any religion or denomination." if religion == "none"
+                     else f"You are {religion}.")
+    v = _num(p.get("rlgdgr"))
+    if v is not None:
+        parts.append(f"Regardless of religion, you rate how religious you are at {v} out of 10.")
+    return " ".join(parts)
+
+
+def persona_block_v4(p: dict, vote: pd.Series) -> str:
+    """Prompt v4: the v3 persona plus a paragraph with the matched respondent's attitudes."""
+    s = _who_you_are(p) + " " + party_tie_text(p)
+    rec = own_party_rec_text(p, vote)
+    if rec:
+        s += " " + rec
+    views = attitude_text(p)
+    if views:
+        s += "\n\nYour views on some political questions: " + views
+    return s + ANSWER_V3
+
+
+def attach_attitudes(personas: pd.DataFrame) -> pd.DataFrame:
+    """Join the ESS answers to persona files of prompt v4 (they store only ess_idno)."""
+    from src.ess import load_ess_ch
+
+    ess = load_ess_ch().drop(columns=["party", "major_region", "weight"])
+    out = personas.merge(ess, on="ess_idno", how="left", validate="many_to_one")
+    if len(out) != len(personas) or out["religion"].isna().all():
+        raise ValueError("ESS answers could not be joined; rebuild data/processed/ess_ch.csv")
+    return out
+
+
 def pro_first(persona_id: str, anr: str) -> bool:
     """Fixed pseudo-random order of the two argument blocks, to balance order effects."""
     return int(hashlib.sha256(f"{persona_id}|{anr}".encode()).hexdigest(), 16) % 2 == 0
 
 
 def build_params(cfg: dict, anr: str, text: dict, vote: pd.Series, persona: dict,
-                 with_party: bool = True, with_recs: bool = True) -> dict:
+                 with_party: bool = True, with_recs: bool = True, prompt: str = "v2",
+                 model: str | None = None) -> dict:
+    """One Messages API request. model defaults to the persona model in config/model.yaml."""
     req = cfg["request"]
-    shared = proposal_block(anr, text, vote, pro_first(persona["persona_id"], anr), with_recs)
+    model = model or cfg["persona_model"]["id"]
+    if model not in THINKING_OFF:
+        raise ValueError(f"no thinking setting for model {model!r}; add it to THINKING_OFF")
+    order = pro_first(persona["persona_id"], anr)
+    if prompt in ("v2", "v3", "v4"):
+        if not (with_party and with_recs):
+            raise ValueError("the ablations --no-party and --no-recs exist for prompt v1 only")
+        shared = proposal_block(anr, text, vote, order, with_recs=True, party_recs=False)
+        if prompt == "v2":
+            persona_text, schema = persona_block_v2(persona, vote), SCHEMA_V2
+        elif prompt == "v3":
+            persona_text, schema = persona_block_v2(persona, vote, ANSWER_V3), SCHEMA_V3
+        else:
+            persona_text, schema = persona_block_v4(persona, vote), SCHEMA_V3
+    elif prompt == "v1":
+        shared = proposal_block(anr, text, vote, order, with_recs)
+        persona_text, schema = persona_block(persona, with_party), SCHEMA
+    elif prompt == "no_persona":
+        shared = proposal_block(anr, text, vote, order, with_recs, party_recs=False)
+        persona_text, schema = NO_PERSONA_TEXT, SCHEMA_V2
+    else:
+        raise ValueError(f"unknown prompt version {prompt!r}")
     return {
-        "model": cfg["persona_model"]["id"],
+        "model": model,
         "max_tokens": req["max_tokens"],
-        "thinking": {"type": "disabled"},
-        "output_config": {"effort": req["effort"], "format": {"type": "json_schema", "schema": SCHEMA}},
+        "thinking": THINKING_OFF[model],
+        "output_config": {"effort": req["effort"], "format": {"type": "json_schema", "schema": schema}},
         "system": SYSTEM,
         "messages": [{"role": "user", "content": [
             {"type": "text", "text": shared, "cache_control": {"type": "ephemeral"}},
-            {"type": "text", "text": persona_block(persona, with_party)},
+            {"type": "text", "text": persona_text},
         ]}],
     }
 
 
-def cost_usd(cfg: dict, usage: dict, batch: bool) -> float:
-    pr = cfg["prices_usd_per_mtok"][cfg["persona_model"]["id"]]
+def cost_usd(cfg: dict, usage: dict, batch: bool, model: str | None = None) -> float:
+    pr = cfg["prices_usd_per_mtok"][model or cfg["persona_model"]["id"]]
     f = 0.5 if batch else 1.0
     return f * (usage["input_tokens"] * pr["input"] + usage["cache_read_input_tokens"] * pr["cache_read"]
                 + usage["cache_creation_input_tokens"] * pr["cache_write_5m"]
@@ -186,7 +375,7 @@ def _record(custom_id: str, meta: dict, msg) -> dict:
 def log_cost(run: str, purpose: str, model: str, batch: bool, records: list[dict], cfg: dict) -> float:
     tot = {k: sum(r["usage"][k] for r in records) for k in
            ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")}
-    cost = cost_usd(cfg, tot, batch)
+    cost = cost_usd(cfg, tot, batch, model)
     prev = 0.0
     if COST_LOG.exists():
         rows = list(csv.DictReader(COST_LOG.open()))
@@ -202,10 +391,12 @@ def log_cost(run: str, purpose: str, model: str, batch: bool, records: list[dict
 
 
 def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpose: str,
-        with_party: bool = True, with_recs: bool = True, workers: int = 8) -> Path:
+        with_party: bool = True, with_recs: bool = True, workers: int = 8, prompt: str = "v2",
+        model: str | None = None) -> Path:
     import anthropic
 
     cfg, texts, votes = load_config(), load_texts(), load_votes()
+    model = model or cfg["persona_model"]["id"]
     client = anthropic.Anthropic()
     RESP.mkdir(parents=True, exist_ok=True)
     out = RESP / f"{run_name}.jsonl"
@@ -219,8 +410,10 @@ def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpo
         for p in personas.to_dict("records"):
             cid = f"{anr.replace('.', '-')}_{p['persona_id']}"
             if cid not in done:
-                meta = {"anr": anr, "persona_id": p["persona_id"], "with_party": with_party, "with_recs": with_recs}
-                todo.append((cid, meta, build_params(cfg, anr, texts[anr], votes.loc[anr], p, with_party, with_recs)))
+                meta = {"anr": anr, "persona_id": p["persona_id"], "with_party": with_party, "with_recs": with_recs,
+                        "prompt": prompt, "persona_model": model}
+                todo.append((cid, meta, build_params(cfg, anr, texts[anr], votes.loc[anr], p, with_party, with_recs,
+                                                     prompt, model)))
     print(f"run {run_name}: {len(todo)} calls to make, {len(done)} already cached")
     if not todo:
         return out
@@ -258,8 +451,35 @@ def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpo
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 records.append(rec)
         print(f"batch ended, {failed} requests failed (rerun the same command to retry them)")
-    log_cost(run_name, purpose, cfg["persona_model"]["id"], mode == "batch", records, cfg)
+    log_cost(run_name, purpose, model, mode == "batch", records, cfg)
     return out
+
+
+def parse_answer(raw: str) -> dict:
+    """One model answer as votes, choice, p_yes (0 to 1) and reason.
+
+    Prompts v1 and v2 answer yes or no, so p_yes is 1 or 0. Prompt v3 answers a probability;
+    its choice is "yes" from 50 upwards, for the party-following checks.
+
+    Raises:
+        ValueError: If the answer is not valid JSON, misses a field or the probability is
+            outside 0 to 100.
+    """
+    try:
+        a = json.loads(raw)
+        if "yes_probability" in a:
+            prob = a["yes_probability"]
+            if isinstance(prob, bool) or not isinstance(prob, (int, float)) or not 0 <= prob <= 100:
+                raise ValueError(f"probability outside 0 to 100: {prob!r}")
+            p_yes = prob / 100.0
+            choice = "yes" if prob >= 50 else "no"
+        else:
+            choice = a["choice"]
+            p_yes = 1.0 if choice == "yes" else 0.0
+        # Prompts v2 and v3 have no turnout question: every persona counts as a voter.
+        return {"votes": bool(a.get("votes", True)), "choice": choice, "p_yes": p_yes, "reason": a["reason"]}
+    except (json.JSONDecodeError, KeyError, TypeError) as e:
+        raise ValueError(str(e)) from e
 
 
 def load_answers(run_name: str, personas: pd.DataFrame) -> pd.DataFrame:
@@ -268,10 +488,8 @@ def load_answers(run_name: str, personas: pd.DataFrame) -> pd.DataFrame:
     for line in (RESP / f"{run_name}.jsonl").open():
         r = json.loads(line)
         try:
-            a = json.loads(r["raw"])
-            rows.append({"anr": r["anr"], "persona_id": r["persona_id"], "votes": bool(a["votes"]),
-                         "choice": a["choice"], "reason": a["reason"]})
-        except (json.JSONDecodeError, KeyError, TypeError):
+            rows.append({"anr": r["anr"], "persona_id": r["persona_id"], **parse_answer(r["raw"])})
+        except ValueError:
             bad += 1
     if bad:
         print(f"warning: {bad} responses in {run_name} could not be parsed (stop_reason refusal or truncation)")
@@ -303,12 +521,50 @@ def probe(anrs: list[str]) -> None:
     log_cost("knowledge_probe", "probe", cfg["persona_model"]["id"], False, records, cfg)
 
 
+def baseline(anrs: list[str], repeats: int, mode: str, with_recs: bool) -> pd.DataFrame:
+    """Ask the model to vote with no persona, `repeats` times per vote, and compare the yes
+    share with the real result. Shows the model's own lean before any persona is added.
+
+    The repeats differ only in the order of the two argument blocks and in sampling (the
+    temperature of the persona model cannot be set). Answers are cached like every run, so
+    calling this again only prints the table.
+
+    Args:
+        anrs: Vote numbers.
+        repeats: Calls per vote.
+        mode: "sync" or "batch".
+        with_recs: Include the Federal Council and Parliament recommendations.
+
+    Returns:
+        One row per vote: n, yes share in percent, real yes share, difference.
+    """
+    run_name = "baseline_nopersona" + ("" if with_recs else "_norecs")
+    ids = pd.DataFrame({"persona_id": [f"b{i:03d}" for i in range(repeats)]})
+    out = run(run_name, anrs, ids, mode, f"no-persona baseline, {repeats} per vote",
+              with_recs=with_recs, prompt="no_persona")
+    rows = [json.loads(line) for line in out.open()]
+    ans = pd.DataFrame([{"anr": r["anr"], "yes": json.loads(r["raw"])["choice"] == "yes"} for r in rows
+                        if r["anr"] in anrs])
+    from src.statmodel import actual_national  # same definition of the real result as the backtest
+
+    truth = actual_national(pd.read_csv(P / "vote_canton.csv", dtype={"anr": str}, parse_dates=["date"]))
+    table = ans.groupby("anr")["yes"].agg(n="size", model_yes=lambda y: 100.0 * y.mean())
+    table["actual"] = [truth[a] for a in table.index]
+    table["difference"] = table["model_yes"] - table["actual"]
+    print(table.round(1).to_string())
+    print(f"mean difference {table['difference'].mean():.1f} points; model says yes on "
+          f"{(table['model_yes'] > 50).sum()} of {len(table)} votes, reality on {(table['actual'] > 50).sum()}")
+    return table
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("show")
     s.add_argument("--anr", required=True)
-    s.add_argument("--personas", default=str(P / "personas_final.csv"))
+    s.add_argument("--personas", default=str(P / "personas_final_v2.csv"))
+    s.add_argument("--row", type=int, default=0, help="which persona of the file")
+    s.add_argument("--prompt", choices=PROMPTS, default="v2")
     r = sub.add_parser("run")
     r.add_argument("--run", required=True)
     r.add_argument("--anr", nargs="+", required=True)
@@ -318,23 +574,38 @@ def main() -> None:
     r.add_argument("--no-party", action="store_true")
     r.add_argument("--no-recs", action="store_true")
     r.add_argument("--limit", type=int)
+    r.add_argument("--prompt", choices=PROMPTS, default="v2")
+    r.add_argument("--model", choices=sorted(THINKING_OFF), help="persona model, default from config/model.yaml")
     pb = sub.add_parser("probe")
     pb.add_argument("--anr", nargs="+", required=True)
+    bl = sub.add_parser("baseline")
+    bl.add_argument("--anr", nargs="+", required=True)
+    bl.add_argument("--repeats", type=int, default=20)
+    bl.add_argument("--mode", choices=["sync", "batch"], default="sync")
+    bl.add_argument("--no-recs", action="store_true")
     a = ap.parse_args()
 
     if a.cmd == "show":
         cfg, texts, votes = load_config(), load_texts(), load_votes()
-        p = pd.read_csv(a.personas).iloc[0].to_dict()
-        params = build_params(cfg, a.anr, texts[a.anr], votes.loc[a.anr], p)
+        people = pd.read_csv(a.personas, keep_default_na=False)
+        if a.prompt == "v4":
+            people = attach_attitudes(people)
+        p = people.iloc[a.row].to_dict()
+        params = build_params(cfg, a.anr, texts[a.anr], votes.loc[a.anr], p, prompt=a.prompt)
         print("SYSTEM:\n" + params["system"] + "\n\nUSER:")
         full = "\n\n".join(b["text"] for b in params["messages"][0]["content"])
         print(full)
         print(f"\n[{len(params['system']) + len(full)} characters, roughly {(len(params['system']) + len(full)) // 3} tokens]")
     elif a.cmd == "run":
-        personas = pd.read_csv(a.personas)
+        personas = pd.read_csv(a.personas, keep_default_na=False)
+        if a.prompt == "v4":
+            personas = attach_attitudes(personas)
         if a.limit:
             personas = personas.head(a.limit)
-        run(a.run, a.anr, personas, a.mode, a.purpose or a.run, not a.no_party, not a.no_recs)
+        run(a.run, a.anr, personas, a.mode, a.purpose or a.run, not a.no_party, not a.no_recs, prompt=a.prompt,
+            model=a.model)
+    elif a.cmd == "baseline":
+        baseline(a.anr, a.repeats, a.mode, not a.no_recs)
     else:
         probe(a.anr)
 

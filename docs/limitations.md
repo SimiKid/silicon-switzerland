@@ -71,3 +71,66 @@ Known weaknesses. Add to this file whenever one is found.
 - The model almost never lets a persona abstain (40 of 9,000). Turnout is not modelled.
 - The model's "not known" answers in the knowledge probe do not prove that it has no knowledge of
   those votes.
+
+## Added after the ablations (22 November)
+- Without a party in the prompt, the other persona attributes carry almost no party signal: in
+  ablation A the SVP and SP personas differed by 3.9 points on votes where the two parties
+  recommend opposite sides (97.2 points with the party). Personas without a party give the
+  model's own reading of a proposal, which follows neither a party nor the Federal Council
+  (59 percent agreement). In ablation A that reading missed the two clean votes by 13.7 points
+  on average. About 53 percent of the personas have no party, so the prediction depends on it.
+- Without the recommendations in the prompt, personas still vote with their party's
+  recommendation in 79 percent of answers, 80 percent on the two clean votes. The model knows
+  the party lines on its own, so cutting the recommendations alone does not remove party-following.
+
+## Party tie in prompt v2 (22 November)
+- The shares of the party tie (47, 38 and 15 percent) come from Selects 2019, not 2023. The
+  share of voters without a party has been rising, and post-election surveys over-represent
+  people interested in politics. The true share without a party is probably somewhat above
+  15 percent.
+- The same shares apply in every canton, to every party and to every age and sex. Since the
+  1970s party identification has fallen for all major parties except the SVP, and people
+  without a party are more often young and female (LIVES summary of Tresch, Rennwald and
+  Lauener 2023). Both are lost.
+- The second party is weighted by canton strength, so large parties are drawn more often: in
+  the final set SP personas get the FDP as second party 40 times and the Greens 56 times.
+- Personas of small parties without recommendations (other, LPS, CSP) get no second party and
+  no party recommendation.
+
+## Prompt v3 (22 November)
+- v3 was made official after its backtest, against the first condition of the rule written
+  before the run (docs/decisions.md). Prompt v1 is reported next to it.
+- The probabilities are pulled towards the middle: 91 percent lie between 20 and 80. Votes with
+  a low yes share come out too high (Citizen Service Initiative 24 against 16 percent) and the
+  yes shares of different parties lie too close together. Mean bias on the backtest +4.0 points.
+- The strength of the party tie barely changes the answers: personas close to a party, a little
+  closer and without a party give almost the same average probability.
+- The bootstrap interval is 1.9 points wide and covered 1 of 9 backtest results. It must not be
+  shown as a prediction interval; an interval from the backtest errors is needed.
+- The national error of v3 equals that of v1 within noise; the gain is in the canton results.
+
+## Prompt v4, not adopted (22 November)
+- Adding the real attitudes of matched ESS respondents made the personas use them in the expected
+  direction, but the predictions got worse: national error 7.61 instead of 6.15, canton error
+  9.14 instead of 7.69 (worse on all nine votes), bias +5.3. The ESS answers come from all
+  citizens of a party, not only from those who vote, and longer persona texts have been found to
+  move simulated electorates to the left (Li et al. 2025); which of the two caused it is not known.
+
+## Prompt v4 with Sonnet, official (22 November)
+- On the two clean backtest votes Sonnet-v4 is worse than Haiku-v3 (mean error 7.73 against 5.65);
+  its overall advantage rests on the seven possibly contaminated votes. Two votes cannot settle this.
+- Its national errors still correlate with those of the statistical model (0.75): both approaches
+  largely use the same information, the recommendations.
+- Large single misses remain: vote 679 (64.0 against 50.4) and the population initiative 686
+  (31.0 against 45.2).
+- The model was chosen among five prompt and model variants tested on the same nine votes; each
+  had a rule written before its run, but the reported backtest error of the chosen variant is
+  still optimistic.
+
+## Turnout weighting (22 November)
+- The chance of voting comes from the ESS question on the last national election, which people
+  over-report (69 percent say they voted). Only the differences between age and education groups
+  are used. It is the same for every proposal: mobilisation that differs between proposals is not
+  modelled.
+- Its effect on the backtest is small (0.1 points on the national error, at most 0.7 points on one
+  vote), because age and education change the persona answers much less than party and attitudes do.
