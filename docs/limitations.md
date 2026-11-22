@@ -83,3 +83,16 @@ Known weaknesses. Add to this file whenever one is found.
   recommendation in 79 percent of answers, 80 percent on the two clean votes. The model knows
   the party lines on its own, so cutting the recommendations alone does not remove party-following.
 
+## Party tie in prompt v2 (22 November)
+- The shares of the party tie (47, 38 and 15 percent) come from Selects 2019, not 2023. The
+  share of voters without a party has been rising, and post-election surveys over-represent
+  people interested in politics. The true share without a party is probably somewhat above
+  15 percent.
+- The same shares apply in every canton, to every party and to every age and sex. Since the
+  1970s party identification has fallen for all major parties except the SVP, and people
+  without a party are more often young and female (LIVES summary of Tresch, Rennwald and
+  Lauener 2023). Both are lost.
+- The second party is weighted by canton strength, so large parties are drawn more often: in
+  the final set SP personas get the FDP as second party 40 times and the Greens 56 times.
+- Personas of small parties without recommendations (other, LPS, CSP) get no second party and
+  no party recommendation.
