@@ -5,7 +5,7 @@ import pytest
 
 from src.aggregate import (bootstrap_national, canton_weights, canton_yes_shares,
                            national_from_cantons, poll_yes_share, silicon_national)
-from src.personas import allocate, assign_no_party
+from src.personas import allocate, assign_attachment, fixed_counts
 
 
 def _vote_canton():
@@ -125,16 +125,26 @@ def test_party_gap_is_signed_by_the_recommendations():
     assert "2" not in gap.index  # same recommendation: left out
 
 
-def test_no_party_share_follows_turnout_and_keeps_other_columns():
-    n = 20000
-    personas = pd.DataFrame({"persona_id": range(n), "canton": ["a", "b", "c", "d"] * (n // 4),
-                             "age_band": "30-44", "party": "svp"})
-    turnout = pd.Series({"a": 100.0, "b": 0.0, "c": 40.0, "d": 70.0})
-    out = assign_no_party(personas, turnout, seed=1)
-    share = (out["party"] == "none").groupby(out["canton"]).mean()
-    assert share["a"] == 0.0 and share["b"] == 1.0
-    assert share["c"] == 0.60 and share["d"] == 0.30  # fixed number per canton, no sampling noise
-    pd.testing.assert_frame_equal(out.drop(columns="party"), personas.drop(columns="party"))
-    assert out.equals(assign_no_party(personas, turnout, seed=1))  # reproducible
-    with pytest.raises(ValueError):
-        assign_no_party(personas, turnout.drop("d"), seed=1)
+def test_attachment_counts_and_second_party():
+    """Fixed shares per canton; the second party is never the own party and needs agreement data."""
+    assert fixed_counts(21, {"close": 0.47, "lean": 0.38, "none": 0.15}) == {"close": 10, "lean": 8, "none": 3}
+    n = 1000
+    personas = pd.DataFrame({"persona_id": range(n), "canton": ["a", "b"] * (n // 2), "age_band": "30-44",
+                             "party": ["svp", "sps", "other", "glp"] * (n // 4)})
+    strength = pd.DataFrame({"canton": ["a"] * 4 + ["b"] * 4, "party": ["svp", "sps", "fdp", "other"] * 2,
+                             "strength": [30.0, 20.0, 10.0, 5.0] * 2})
+    agreement = pd.DataFrame({"party": ["svp", "svp", "sps", "sps"], "other": ["fdp", "sps", "svp", "fdp"],
+                              "agreement": [70.0, 0.0, 0.0, 40.0]})
+    out = assign_attachment(personas, strength, agreement, seed=1)
+    counts = out.groupby("canton")["attachment"].value_counts().unstack()
+    assert (counts["none"] == 75).all() and (counts["lean"] == 190).all() and (counts["close"] == 235).all()
+    assert (out.loc[out["attachment"] == "none", "party"] == "none").all()
+    kept = out["attachment"] != "none"
+    assert (out.loc[kept, "party"] == personas.loc[kept, "party"]).all()
+    pd.testing.assert_frame_equal(out[["persona_id", "canton", "age_band"]], personas[["persona_id", "canton", "age_band"]])
+    lean = out[out["attachment"] == "lean"]
+    assert (lean.loc[lean["party"] == "svp", "second_party"] == "fdp").all()  # SP has agreement 0
+    assert (lean.loc[lean["party"] == "sps", "second_party"] == "fdp").all()
+    assert (lean.loc[lean["party"].isin(["other", "glp"]), "second_party"] == "").all()  # no agreement data
+    assert (out.loc[out["attachment"] != "lean", "second_party"] == "").all()
+    assert out.equals(assign_attachment(personas, strength, agreement, seed=1))  # reproducible
