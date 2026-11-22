@@ -4,6 +4,8 @@ Prompt versions
   v2 (default, official since 22 November): the persona has a party tie (close, lean with a
      second party, or none); the recommendations block holds the Federal Council and Parliament,
      and the persona sees only its own party's recommendation; no turnout question.
+  v3: as v2, but the persona first gives one sentence of reasoning and then the probability
+     (0 to 100) that it votes yes; the canton yes share is the mean probability.
   v1: the approved prompt of 22 November (every persona has a party, every party's
      recommendation, turnout question). Kept for the comparison run and the ablations.
 
@@ -93,7 +95,24 @@ SCHEMA_V2 = {
     "required": ["choice", "reason"],
     "additionalProperties": False,
 }
-PROMPTS = ("v1", "v2")
+# Prompt v3: reason first, then a probability. The API does not accept minimum and maximum in
+# the schema, so the 0 to 100 range is checked in load_answers.
+SCHEMA_V3 = {
+    "type": "object",
+    "properties": {
+        "reason": {"type": "string", "description": "one sentence in the person's own words"},
+        "yes_probability": {"type": "integer",
+                            "description": "probability from 0 to 100 that this person votes yes"},
+    },
+    "required": ["reason", "yes_probability"],
+    "additionalProperties": False,
+}
+ANSWER_V2 = ("\n\n## Your answer\nDecide as this person: would you vote yes or no? "
+             "Give one sentence of reasoning in your own words.")
+ANSWER_V3 = ("\n\n## Your answer\nThink about how this person sees the proposal. First give one sentence "
+             "of reasoning in the person's own words. Then give the probability, from 0 to 100, that this "
+             "person votes yes.")
+PROMPTS = ("v1", "v2", "v3")
 # Diagnostic only: the same proposal block as v2, but the voter has no attributes at all.
 NO_PERSONA_TEXT = (
     "## Who you are\nYou are a Swiss citizen who is eligible to vote."
@@ -202,15 +221,13 @@ def own_party_rec_text(p: dict, vote: pd.Series) -> str:
     return ""
 
 
-def persona_block_v2(p: dict, vote: pd.Series) -> str:
+def persona_block_v2(p: dict, vote: pd.Series, answer: str = ANSWER_V2) -> str:
+    """Prompts v2 and v3: same persona text, v3 asks for a probability instead of a vote."""
     s = _who_you_are(p) + " " + party_tie_text(p)
     rec = own_party_rec_text(p, vote)
     if rec:
         s += " " + rec
-    return s + (
-        "\n\n## Your answer\nDecide as this person: would you vote yes or no? "
-        "Give one sentence of reasoning in your own words."
-    )
+    return s + answer
 
 
 def pro_first(persona_id: str, anr: str) -> bool:
@@ -222,11 +239,14 @@ def build_params(cfg: dict, anr: str, text: dict, vote: pd.Series, persona: dict
                  with_party: bool = True, with_recs: bool = True, prompt: str = "v2") -> dict:
     req = cfg["request"]
     order = pro_first(persona["persona_id"], anr)
-    if prompt == "v2":
+    if prompt in ("v2", "v3"):
         if not (with_party and with_recs):
             raise ValueError("the ablations --no-party and --no-recs exist for prompt v1 only")
         shared = proposal_block(anr, text, vote, order, with_recs=True, party_recs=False)
-        persona_text, schema = persona_block_v2(persona, vote), SCHEMA_V2
+        if prompt == "v2":
+            persona_text, schema = persona_block_v2(persona, vote), SCHEMA_V2
+        else:
+            persona_text, schema = persona_block_v2(persona, vote, ANSWER_V3), SCHEMA_V3
     elif prompt == "v1":
         shared = proposal_block(anr, text, vote, order, with_recs)
         persona_text, schema = persona_block(persona, with_party), SCHEMA
@@ -350,17 +370,41 @@ def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpo
     return out
 
 
+def parse_answer(raw: str) -> dict:
+    """One model answer as votes, choice, p_yes (0 to 1) and reason.
+
+    Prompts v1 and v2 answer yes or no, so p_yes is 1 or 0. Prompt v3 answers a probability;
+    its choice is "yes" from 50 upwards, for the party-following checks.
+
+    Raises:
+        ValueError: If the answer is not valid JSON, misses a field or the probability is
+            outside 0 to 100.
+    """
+    try:
+        a = json.loads(raw)
+        if "yes_probability" in a:
+            prob = a["yes_probability"]
+            if isinstance(prob, bool) or not isinstance(prob, (int, float)) or not 0 <= prob <= 100:
+                raise ValueError(f"probability outside 0 to 100: {prob!r}")
+            p_yes = prob / 100.0
+            choice = "yes" if prob >= 50 else "no"
+        else:
+            choice = a["choice"]
+            p_yes = 1.0 if choice == "yes" else 0.0
+        # Prompts v2 and v3 have no turnout question: every persona counts as a voter.
+        return {"votes": bool(a.get("votes", True)), "choice": choice, "p_yes": p_yes, "reason": a["reason"]}
+    except (json.JSONDecodeError, KeyError, TypeError) as e:
+        raise ValueError(str(e)) from e
+
+
 def load_answers(run_name: str, personas: pd.DataFrame) -> pd.DataFrame:
     """Parsed answers joined with the persona attributes. Unparseable answers are dropped and counted."""
     rows, bad = [], 0
     for line in (RESP / f"{run_name}.jsonl").open():
         r = json.loads(line)
         try:
-            a = json.loads(r["raw"])
-            # Prompt v2 has no turnout question: every persona counts as a voter.
-            rows.append({"anr": r["anr"], "persona_id": r["persona_id"], "votes": bool(a.get("votes", True)),
-                         "choice": a["choice"], "reason": a["reason"]})
-        except (json.JSONDecodeError, KeyError, TypeError):
+            rows.append({"anr": r["anr"], "persona_id": r["persona_id"], **parse_answer(r["raw"])})
+        except ValueError:
             bad += 1
     if bad:
         print(f"warning: {bad} responses in {run_name} could not be parsed (stop_reason refusal or truncation)")

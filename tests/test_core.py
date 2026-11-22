@@ -165,3 +165,27 @@ def test_prompt_v2_party_tie_and_own_recommendation():
     assert own_party_rec_text({"party": "gps"}, vote) == "Your party (Greens) leaves the vote free."
     assert own_party_rec_text({"party": "none"}, vote) == ""
     assert own_party_rec_text({"party": "other"}, vote) == ""
+
+
+def test_probability_answers_average_and_match_yes_no_answers():
+    """Prompt v3: the canton share is the mean probability; 0/1 probabilities equal yes/no counting."""
+    from src.silicon import parse_answer
+
+    yes_no = _answers()
+    as_prob = yes_no.assign(p_yes=(yes_no["choice"] == "yes").astype(float))
+    pd.testing.assert_series_equal(canton_yes_shares(yes_no), canton_yes_shares(as_prob))
+    w = pd.Series({"a": 0.5, "b": 0.5})
+    assert bootstrap_national(yes_no, w, n_boot=200) == bootstrap_national(as_prob, w, n_boot=200)
+
+    soft = pd.DataFrame({"canton": ["a", "a", "b"], "votes": True, "choice": ["no", "yes", "no"],
+                         "p_yes": [0.3, 0.6, 0.1]})
+    assert canton_yes_shares(soft)["a"] == pytest.approx(45.0)
+
+    a = parse_answer('{"reason": "r", "yes_probability": 35}')
+    assert a["p_yes"] == pytest.approx(0.35) and a["choice"] == "no" and a["votes"]
+    assert parse_answer('{"reason": "r", "yes_probability": 50}')["choice"] == "yes"
+    assert parse_answer('{"choice": "yes", "reason": "r"}')["p_yes"] == 1.0
+    for bad in ['{"reason": "r", "yes_probability": 140}', '{"reason": "r"}', 'not json',
+                '{"reason": "r", "yes_probability": true}']:
+        with pytest.raises(ValueError):
+            parse_answer(bad)
