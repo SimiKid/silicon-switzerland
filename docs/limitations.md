@@ -108,3 +108,10 @@ Known weaknesses. Add to this file whenever one is found.
 - The bootstrap interval is 1.9 points wide and covered 1 of 9 backtest results. It must not be
   shown as a prediction interval; an interval from the backtest errors is needed.
 - The national error of v3 equals that of v1 within noise; the gain is in the canton results.
+
+## Prompt v4, not adopted (22 November)
+- Adding the real attitudes of matched ESS respondents made the personas use them in the expected
+  direction, but the predictions got worse: national error 7.61 instead of 6.15, canton error
+  9.14 instead of 7.69 (worse on all nine votes), bias +5.3. The ESS answers come from all
+  citizens of a party, not only from those who vote, and longer persona texts have been found to
+  move simulated electorates to the left (Li et al. 2025); which of the two caused it is not known.
