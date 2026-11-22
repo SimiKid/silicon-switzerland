@@ -43,3 +43,22 @@ thesis advertisement without results.
 5. **Keep personas to real-data attributes.** No model-written backstories. Extra attributes
    such as religion or political interest help only if they come from real data.
 6. **Expect weak partisans to stay the weakest part.** Every study shows this.
+
+## Second pass, after prompt v3 (22 November)
+
+Prompt v3 (reason first, probability) fixed the collapse and improved the canton fit (canton
+error 7.7 instead of 11.1), but two problems remain: the probabilities are pulled towards the
+middle (91 percent between 20 and 80; low-yes votes come out too high, party groups differ too
+little), and the strength of the party tie barely changes the answers.
+
+| Source | Finding | What it means for us |
+|---|---|---|
+| Li and Conrad 2026, *Persona-Based Simulation of Human Opinion at Population Scale* (preprint, [arXiv 2603.27056](https://arxiv.org/abs/2603.27056)) | Personas with demographics only (age, race, gender, ideology, income, education, urbanicity) give "highly concentrated distributions". Personas with real non-demographic information (beliefs, values, personality) keep much more individual variation and were 8 to 9 points more accurate across models. Larger models helped mainly with the rich personas; with demographic personas only modestly. | Our compression is what thin personas produce. More demographics (religion alone) should add little; real attitudes and values should add more. A larger model pays off after the personas carry more information, not before. |
+| Miranda and Balbi 2025, Entropy 27(9):923 ([doi 10.3390/e27090923](https://doi.org/10.3390/e27090923)) | Backstories from the US election study: attitudinal and moral-value variables gave the best LLM results; demographics helped mainly in combination. LLMs matched the real answer distributions better than a random forest on 6 of 10 topics. | Supports attitude and value variables drawn from real survey data. |
+| Baron et al. 2014; Satopää et al. 2014; Satopää, Pemantle and Ungar 2016, JASA ([arXiv 1406.2148](https://arxiv.org/abs/1406.2148)) (forecast aggregation) | Averaged probability forecasts are too moderate; pushing the average log-odds outward ("extremizing") improves them. The right factor must be estimated, and choosing it in hindsight overfits. | A one-parameter correction of our averaged probabilities is a known technique, but we could only estimate it on the nine backtest votes. |
+| Sen et al. 2026, *Total Simulated Survey Error* (preprint, [arXiv 2609.10280](https://arxiv.org/abs/2609.10280)) | Framework of error sources in LLM survey simulation. Only the abstract could be read. | Not used. |
+
+Real data for attitudes, not yet checked: the European Social Survey has Swiss respondents with
+left-right self-placement, party closeness, religion and attitudes towards immigration, the EU
+and trust in Parliament (free download after registration). Selects and VOX microdata need a
+SWISSUbase login; VOX access is pending.
