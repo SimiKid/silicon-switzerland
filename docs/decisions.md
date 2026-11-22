@@ -18,3 +18,4 @@ Every methodological decision with date and a one-line reason.
 | 2026-11-22 | Hosting: static files served by nginx in a Docker Compose stack on Simone's home server, deployed from git by Dockhand, at https://siliconswitzerland.simimartinecz.ch | Existing setup of the server | Simone |
 | 2026-11-22 | The freeze commit goes through a reviewed pull request like every other change | Team rule, a teammate reviews on Friday before 18:00 | Simone |
 | 2026-11-22 | The first commit (M0) is pushed as the initial `main` of the new GitHub repository. All later changes use branches and pull requests. | A new repository needs a base branch for pull requests | proposed |
+| 2026-11-22 | The dashboard shell, Dockerfile and compose.yaml are pushed straight to `main` without a reviewed pull request | Simone's explicit instruction for the first deploy. The rule stays in force for everything else. | Simone |

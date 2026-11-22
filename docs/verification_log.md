@@ -26,3 +26,4 @@ What was checked, against what, with what result.
 - The meaning of the numeric codes in `STALAN2020` and `SPRGEB2020` (assumed 1 urban, 2
   intermediate, 3 rural and 1 German, 2 French, 3 Italian, 4 Romansh from the class sizes).
 - A live API call. No key was available.
+| 2026-11-22 | Dashboard pending state | Browser at 375 px light, 375 px dark and 800 px dark | Renders without horizontal scroll, dates come from `web/data/proposals.json`. Not checked at projector width (1280 px screenshot failed). |

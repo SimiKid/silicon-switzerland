@@ -8,6 +8,13 @@
       "skillPath": "skills/exploratory-data-analysis/SKILL.md",
       "computedHash": "7ae5e1e2736eb50620e00a07286a6b210217f0923b9780d15ac64f1f959cf58b"
     },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+    },
     "matplotlib": {
       "source": "K-Dense-AI/scientific-agent-skills",
       "commit": "ec59a29a03d5c40f73ab40878df04860bc00e876",
