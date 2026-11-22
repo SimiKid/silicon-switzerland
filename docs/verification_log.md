@@ -27,3 +27,5 @@ What was checked, against what, with what result.
   intermediate, 3 rural and 1 German, 2 French, 3 Italian, 4 Romansh from the class sizes).
 - A live API call. No key was available.
 | 2026-11-22 | Dashboard pending state | Browser at 375 px light, 375 px dark and 800 px dark | Renders without horizontal scroll, dates come from `web/data/proposals.json`. Not checked at projector width (1280 px screenshot failed). |
+| 2026-11-22 | Official names of the four proposals per language | admin.ch overview pages in de, fr, it, en (read in a browser) against the BFS result file | Short names taken from admin.ch. The full titles in the BFS file are consistent with them. English differs slightly between the two official sources: admin.ch writes "by increasing the VAT rate", BFS "by increasing the Rate of VAT". The page uses the BFS wording. |
+| 2026-11-22 | Language switch | Browser at 375 px, all four languages | Every text filled, no horizontal scroll, dates and times localised, choice kept in the URL. French and Italian interface text not yet read by a native speaker. |
