@@ -14,3 +14,4 @@ api/data/
 # ESS data: download it yourself (docs/data_sources.md); derived respondent table stays local too
 data/raw/ess/
 data/processed/ess_ch.csv
+data/processed/turnout_propensity.csv

@@ -3,10 +3,13 @@ prompt v4.
 
 Run: uv run python -m src.ess
 
-Reads data/raw/ess/ESS11e04_2/ESS11e04_2.csv and writes data/processed/ess_ch.csv: Swiss citizens
-aged 18 or older, one row per respondent, with party closeness, BFS major region, survey weight and
-the attitude answers used in the prompt. Neither file is in git (docs/data_sources.md): every
-teammate downloads the ESS file and runs this module.
+Reads data/raw/ess/ESS11e04_2/ESS11e04_2.csv and writes, for Swiss citizens aged 18 or older:
+  data/processed/ess_ch.csv               one row per respondent: party closeness, BFS major region,
+                                          survey weight and the attitude answers used in the prompt
+  data/processed/turnout_propensity.csv   chance of voting by age band and education (12 cells),
+                                          used to weight persona answers by turnout
+None of these files is in git (docs/data_sources.md): every teammate downloads the ESS file and
+runs this module.
 """
 from __future__ import annotations
 
@@ -16,6 +19,12 @@ import pandas as pd
 
 RAW_FILE = Path("data/raw/ess/ESS11e04_2/ESS11e04_2.csv")
 OUT = Path("data/processed/ess_ch.csv")
+TURNOUT_OUT = Path("data/processed/turnout_propensity.csv")
+AGE_BANDS = [(18, 29, "18-29"), (30, 44, "30-44"), (45, 64, "45-64"), (65, 120, "65+")]
+# eisced (ES-ISCED) to the three persona education levels: I-II compulsory, III upper secondary,
+# IV-V tertiary (advanced vocational counts as tertiary, as in the BFS education table).
+EDUCATION = {1: "compulsory", 2: "compulsory", 3: "upper_secondary", 4: "upper_secondary",
+             5: "tertiary", 6: "tertiary", 7: "tertiary"}
 
 # prtclhch, "Which party feel closer to, Switzerland" (codebook ESS11 edition 4.2), to our party codes.
 # 11 small leftist parties, 15 Pirate Party and 16 Other become "other".
@@ -33,7 +42,7 @@ RELIGION = {110: "Roman Catholic", 190: "Catholic", 191: "Christian Catholic",
             390: "Christian Orthodox", 400: "Christian", 500: "Jewish", 600: "Muslim", 710: "Buddhist",
             720: "Hindu", 790: "a member of an Eastern religion", 800: "a member of a non-Christian religion"}
 COLUMNS = ["idno", "cntry", "ctzcntr", "agea", "clsprty", "prtclhch", "region", "pspwght", "rlgblg", "rlgdnach",
-           *ATTITUDES]
+           "vote", "eisced", *ATTITUDES]
 
 
 def build_ess_ch(raw: pd.DataFrame) -> pd.DataFrame:
@@ -72,6 +81,46 @@ def build_ess_ch(raw: pd.DataFrame) -> pd.DataFrame:
     return out[["ess_idno", "party", "major_region", "weight", *ATTITUDES, "religion"]].reset_index(drop=True)
 
 
+def build_turnout_propensity(raw: pd.DataFrame) -> pd.DataFrame:
+    """Chance of voting by age band and education, Swiss citizens aged 18+.
+
+    From the ESS question "Did you vote in the last national election?" (vote: 1 yes, 2 no;
+    3 not eligible and missing answers are left out). A logistic regression with age band and
+    education as categories, weighted with pspwght, gives one chance per cell. People over-report
+    voting (about 69 percent say yes against a real turnout of about 47 percent), so only the
+    differences between the cells are used, as relative weights.
+
+    Args:
+        raw: The ESS integrated file, at least the columns in COLUMNS.
+
+    Returns:
+        12 rows: age_band, education, propensity (0 to 1), n (respondents in the cell).
+    """
+    from sklearn.linear_model import LogisticRegression
+
+    d = raw[(raw["cntry"] == "CH") & (raw["ctzcntr"] == 1) & raw["agea"].between(18, 120)
+            & raw["vote"].isin([1, 2]) & raw["eisced"].isin(EDUCATION.keys())].copy()
+    d["age_band"] = pd.cut(d["agea"], [lo - 1 for lo, _, _ in AGE_BANDS] + [AGE_BANDS[-1][1]],
+                           labels=[b for _, _, b in AGE_BANDS]).astype(str)
+    d["education"] = d["eisced"].map(EDUCATION)
+    x = pd.get_dummies(d[["age_band", "education"]], drop_first=True, dtype=float)
+    model = LogisticRegression(penalty=None, max_iter=1000)
+    model.fit(x, (d["vote"] == 1).astype(int), sample_weight=d["pspwght"])
+    cells = pd.DataFrame([(b, e) for _, _, b in AGE_BANDS for e in ["compulsory", "upper_secondary", "tertiary"]],
+                         columns=["age_band", "education"])
+    xc = pd.get_dummies(cells, drop_first=True, dtype=float).reindex(columns=x.columns, fill_value=0.0)
+    cells["propensity"] = model.predict_proba(xc)[:, 1]
+    cells["n"] = cells.merge(d.groupby(["age_band", "education"]).size().rename("n").reset_index(),
+                             how="left", on=["age_band", "education"])["n"].fillna(0).astype(int)
+    return cells
+
+
+def load_turnout_propensity() -> pd.DataFrame:
+    if not TURNOUT_OUT.exists():
+        raise FileNotFoundError(f"{TURNOUT_OUT} is missing: run uv run python -m src.ess")
+    return pd.read_csv(TURNOUT_OUT)
+
+
 def load_ess_ch() -> pd.DataFrame:
     if not OUT.exists():
         raise FileNotFoundError(f"{OUT} is missing: download the ESS file (docs/data_sources.md), "
@@ -85,6 +134,10 @@ def main() -> None:
     ess.to_csv(OUT, index=False)
     print(f"{len(ess)} Swiss respondents -> {OUT}")
     print(ess["party"].value_counts().to_dict())
+    turnout = build_turnout_propensity(raw)
+    turnout.to_csv(TURNOUT_OUT, index=False)
+    print(f"turnout propensity -> {TURNOUT_OUT}")
+    print(turnout.round(3).to_string(index=False))
 
 
 if __name__ == "__main__":

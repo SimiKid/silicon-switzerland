@@ -240,3 +240,14 @@ def test_model_option_sets_model_and_thinking_and_price():
              "output_tokens": 0}
     assert silicon.cost_usd(cfg, usage, batch=False, model="claude-sonnet-5-5") == pytest.approx(2.0)
     assert silicon.cost_usd(cfg, usage, batch=False) == pytest.approx(0.10)
+
+
+def test_turnout_weights_change_the_share_and_equal_weights_do_not():
+    a = _answers().assign(w=1.0)
+    pd.testing.assert_series_equal(canton_yes_shares(a), canton_yes_shares(a, weight_col="w"))
+    w = pd.Series({"a": 0.5, "b": 0.5})
+    assert bootstrap_national(a, w, n_boot=200, weight_col="w") == bootstrap_national(a, w, n_boot=200)
+    # canton a voters: yes (w 3), no (w 1), yes (w 1) -> 4 of 5 weighted
+    a.loc[0, "w"] = 3.0
+    assert canton_yes_shares(a, weight_col="w")["a"] == pytest.approx(80.0)
+    assert silicon_national(a, w, weight_col="w") == pytest.approx(40.0)

@@ -1,6 +1,7 @@
 """Score a silicon run on past votes and compare it with the statistical model.
 
 Run: uv run python -m src.backtest_silicon --run backtest --personas data/processed/personas_backtest.csv
+     add --turnout-weights to weight each persona by its chance of voting (src.ess)
 
 Writes outputs/silicon_backtest.csv. Votes are labelled by their relation to the persona
 model's knowledge cutoff (June 2026): contaminated, possibly contaminated, clean.
@@ -114,10 +115,21 @@ def main() -> None:
     ap.add_argument("--run", required=True)
     ap.add_argument("--personas", required=True)
     ap.add_argument("--out", default="outputs/silicon_backtest.csv")
+    ap.add_argument("--turnout-weights", action="store_true",
+                    help="weight each persona by its chance of voting (age band x education, ESS)")
     a = ap.parse_args()
 
     personas = pd.read_csv(a.personas)
     ans = load_answers(a.run, personas)
+    wcol = None
+    if a.turnout_weights:
+        from src.ess import load_turnout_propensity
+
+        ans = ans.merge(load_turnout_propensity()[["age_band", "education", "propensity"]],
+                        on=["age_band", "education"], how="left", validate="many_to_one")
+        if ans["propensity"].isna().any():
+            raise ValueError("some personas have no turnout propensity (age band or education unknown)")
+        wcol = "propensity"
     votes = load_votes()
     vc = pd.read_csv(P / "vote_canton.csv", dtype={"anr": str}, parse_dates=["date"])
     truth = actual_national(vc)
@@ -132,16 +144,16 @@ def main() -> None:
     for anr, g in ans.groupby("anr"):
         v = votes.loc[anr]
         w = canton_weights(vc, before=v["date"])
-        lo, hi = bootstrap_national(g, w)
-        kt_pred = canton_yes_shares(g)
+        lo, hi = bootstrap_national(g, w, weight_col=wcol)
+        kt_pred = canton_yes_shares(g, weight_col=wcol)
         kt_true = vc[vc["anr"] == anr].set_index("canton")["yes_share"].reindex(kt_pred.index)
         canton_pairs.append(pd.DataFrame({"pred": kt_pred, "true": kt_true}))
         rows.append({
             "anr": anr, "date": v["date"].date(), "title": v["title_en"], "group": group(v["date"]),
             "n_answers": len(g), "share_voting": g["votes"].mean(),
             "actual": truth[anr],
-            "silicon": silicon_national(g, w), "silicon_lo": lo, "silicon_hi": hi,
-            "silicon_everyone_votes": silicon_national(g, w, everyone_votes=True),
+            "silicon": silicon_national(g, w, weight_col=wcol), "silicon_lo": lo, "silicon_hi": hi,
+            "silicon_everyone_votes": silicon_national(g, w, everyone_votes=True, weight_col=wcol),
             "statmodel": stat["pred"].get(anr), "baseline_legal_form": stat["baseline_legal_form"].get(anr),
             "silicon_canton_mae": float((kt_pred - kt_true).abs().mean()),
             "statmodel_canton_mae": stat["canton_mae"].get(anr),
