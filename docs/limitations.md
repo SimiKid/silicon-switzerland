@@ -115,3 +115,14 @@ Known weaknesses. Add to this file whenever one is found.
   9.14 instead of 7.69 (worse on all nine votes), bias +5.3. The ESS answers come from all
   citizens of a party, not only from those who vote, and longer persona texts have been found to
   move simulated electorates to the left (Li et al. 2025); which of the two caused it is not known.
+
+## Prompt v4 with Sonnet, official (22 November)
+- On the two clean backtest votes Sonnet-v4 is worse than Haiku-v3 (mean error 7.73 against 5.65);
+  its overall advantage rests on the seven possibly contaminated votes. Two votes cannot settle this.
+- Its national errors still correlate with those of the statistical model (0.75): both approaches
+  largely use the same information, the recommendations.
+- Large single misses remain: vote 679 (64.0 against 50.4) and the population initiative 686
+  (31.0 against 45.2).
+- The model was chosen among five prompt and model variants tested on the same nine votes; each
+  had a rule written before its run, but the reported backtest error of the chosen variant is
+  still optimistic.
