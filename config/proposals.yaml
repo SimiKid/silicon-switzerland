@@ -17,6 +17,14 @@
 #   NOT verified: the English admin.ch pages (the server returns HTTP 403 to scripted requests).
 #   Lega and MCG: no recommendation recorded in Swissvotes (empty field).
 #
+# short_official: the short names the Confederation uses on its overview pages, read in a browser
+#   on 2026-11-22 (the pages cannot be saved by script, the server returns HTTP 403):
+#   https://www.admin.ch/de/volksabstimmung-vom-29-november-2026
+#   https://www.admin.ch/fr/votation-populaire-du-29-novembre-2026
+#   https://www.admin.ch/it/votazione-popolare-del-29-novembre-2026
+#   The English page https://www.admin.ch/en/popular-vote-on-29-november-2026 uses full titles only.
+#   Full official titles in all four languages are in the BFS result file (vorlagenTitel).
+#
 # Recommendation codes: yes, no, free (Stimmfreigabe), none (decided to give none), null (unknown).
 
 vote_date: 2026-11-29
@@ -25,6 +33,7 @@ freeze_at: "2026-11-27T18:00:00+01:00"
 
 proposals:
   - id: ahv_vat
+    short_official: {de: "AHV-Zusatzfinanzierung", fr: "Financement additionnel de l’AVS", it: "Finanziamento supplementare dell’AVS"}   # admin.ch overview pages, no English short name exists
     swissvotes_anr: "690"
     bfs_vorlagen_id: 6900
     order: 1
@@ -59,6 +68,7 @@ proposals:
       booklet_pages: "4-5, 12-25"
 
   - id: fireworks
+    short_official: {de: "Feuerwerksinitiative", fr: "Initiative sur les feux d’artifice", it: "Iniziativa sui fuochi d’artificio"}   # admin.ch overview pages, no English short name exists
     swissvotes_anr: "691"
     bfs_vorlagen_id: 6910
     order: 2
@@ -93,6 +103,7 @@ proposals:
       booklet_pages: "6-7, 26-35"
 
   - id: married_couples
+    short_official: {de: "Ehepaarbesteuerung", fr: "Imposition des couples mariés", it: "Imposizione dei coniugi"}   # admin.ch overview pages, no English short name exists
     swissvotes_anr: "692"
     bfs_vorlagen_id: 6920
     order: 3
@@ -127,6 +138,7 @@ proposals:
       booklet_pages: "8-9, 36-49"
 
   - id: war_materiel
+    short_official: {de: "Kriegsmaterialgesetz", fr: "Loi fédérale sur le matériel de guerre", it: "Legge federale sul materiale bellico"}   # admin.ch overview pages, no English short name exists
     swissvotes_anr: "693"
     bfs_vorlagen_id: 6930
     order: 4
