@@ -1,0 +1,50 @@
+# Second SRG poll (gfs.bern) for the vote of 29 November 2026.
+# BENCHMARK ONLY. Never an input to the persona prompts or the statistical model.
+# Verified on 2026-11-22 against the four SRF articles saved in data/raw/srg/.
+
+survey:
+  institute: gfs.bern
+  commissioned_by: SRG SSR
+  field_period: {start: 2026-11-04, end: 2026-11-11}
+  mean_survey_day: 2026-11-07
+  respondents: 13527
+  sampling_error_pp: 2.8        # as stated in the articles, 95 percent, at a result of 50 percent
+  published: 2026-11-17
+
+conversion_rule: "poll_yes_share = yes_pct / (yes_pct + no_pct)"   # fixed before the vote
+
+# yes and no include "definitely" and "rather". Values in percent of respondents.
+# undecided_stated: true if the article states the number, false if it is 100 - yes - no.
+polls:
+  ahv_vat:
+    yes_pct: 46
+    no_pct: 51
+    undecided_pct: 3
+    undecided_stated: true
+    poll_yes_share: 47.42       # 46 / 97
+    url: "https://www.srf.ch/news/zweite-srg-umfrage-finanzierung-13-ahv-jetzt-doch-ein-kleiner-nein-vorsprung"
+    raw_file: data/raw/srg/srf_wave2_1.html
+  war_materiel:
+    yes_pct: 49
+    no_pct: 46
+    undecided_pct: 5
+    undecided_stated: false
+    poll_yes_share: 51.58       # 49 / 95
+    url: "https://www.srf.ch/news/zweite-srg-umfrage-kriegsmaterialgesetz-pattsituation-mit-leichtem-ja-vorteil"
+    raw_file: data/raw/srg/srf_wave2_2.html
+  fireworks:
+    yes_pct: 63
+    no_pct: 35
+    undecided_pct: 2
+    undecided_stated: true
+    poll_yes_share: 64.29       # 63 / 98
+    url: "https://www.srf.ch/news/zweite-srg-umfrage-feuerwerksinitiative-ja-anteil-schrumpft-erfolgschancen-nicht"
+    raw_file: data/raw/srg/srf_wave2_3.html
+  married_couples:
+    yes_pct: 40
+    no_pct: 54
+    undecided_pct: 6
+    undecided_stated: false
+    poll_yes_share: 42.55       # 40 / 94
+    url: "https://www.srf.ch/news/zweite-srg-umfrage-deutlicher-nein-trend-bei-der-initiative-gegen-die-heiratsstrafe"
+    raw_file: data/raw/srg/srf_wave2_4.html

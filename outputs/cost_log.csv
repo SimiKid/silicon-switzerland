@@ -1,0 +1,1 @@
+timestamp,run_id,purpose,model,batch,calls,input_tokens,cache_read_tokens,output_tokens,cost_usd,cumulative_usd

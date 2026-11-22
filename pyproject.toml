@@ -1,0 +1,18 @@
+[project]
+name = "silicon-switzerland"
+version = "0.1.0"
+description = "Silicon sample vs statistical model for the Swiss federal votes of 29 November 2026"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "pyyaml>=6.0",
+    "anthropic>=0.40",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

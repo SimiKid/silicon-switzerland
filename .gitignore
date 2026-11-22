@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.env
+.env.*
+*.key
+# secrets and local Claude settings never go into the repo
+.claude/settings.local.json
+# class poll responses are personal data and are deleted after the presentation
+api/data/

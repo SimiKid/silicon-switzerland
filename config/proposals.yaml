@@ -1,0 +1,171 @@
+# The four federal proposals of 29 November 2026.
+# Single source for both approaches (fair comparison rule).
+# Access date for all sources: 2026-11-22.
+#
+# Sources
+#   swissvotes: data/raw/swissvotes/swissvotes_dataset.csv (rows anr 690 to 693)
+#   booklet:    data/raw/proposals/abstimmungsbuechlein_2026-11-29_de.pdf
+#               (official explanations of the Federal Council, editorial deadline 26 Aug 2026,
+#                downloaded from https://swissvotes.ch/vote/690.00/brochure-de.pdf)
+#   bfs:        data/raw/bfs/sd-t-17-02-20261129-eidgAbstimmung.json
+#
+# Verification status
+#   legal form, double majority: swissvotes (rechtsform) and bfs (vorlagenArtId, doppeltesMehr) agree.
+#   Federal Council, Parliament, chamber votes: swissvotes and booklet agree.
+#   party recommendations: swissvotes only. Not cross-checked against party websites.
+#     Swissvotes can still update them before the vote. Re-download before the freeze.
+#   NOT verified: the English admin.ch pages (the server returns HTTP 403 to scripted requests).
+#   Lega and MCG: no recommendation recorded in Swissvotes (empty field).
+#
+# Recommendation codes: yes, no, free (Stimmfreigabe), none (decided to give none), null (unknown).
+
+vote_date: 2026-11-29
+
+proposals:
+  - id: ahv_vat
+    swissvotes_anr: "690"
+    bfs_vorlagen_id: 6900
+    order: 1
+    title_en: "Federal decree on additional funding for OASI pensions by increasing the rate of VAT"
+    title_de: "Bundesbeschluss über die Zusatzfinanzierung der AHV durch eine Erhöhung der Mehrwertsteuer"
+    short_en: "VAT increase in favour of the old-age insurance"
+    legal_form: mandatory_referendum      # swissvotes rechtsform = 1
+    double_majority: true                 # bfs doppeltesMehr = true
+    policy_area_swissvotes: {d1: "10.21", d2: "6.1"}
+    federal_council: "yes"
+    parliament: "yes"
+    national_council: {position: "yes", yes_votes: 108, no_votes: 85, abstentions: 6}
+    council_of_states: {position: "yes", yes_votes: 28, no_votes: 13, abstentions: 3}
+    parties:
+      fdp: "no"
+      sp: "yes"
+      svp: "no"
+      mitte: "yes"
+      gps: "yes"
+      glp: "yes"
+      evp: "yes"
+      edu: "no"
+      pda: "no"
+      lega: null
+      mcg: null
+    deviating_sections_swissvotes: {glp_BS: "no", sps_GE: "no", jglp_CH: "no", juso_CH: "no", jmitte_CH: "free"}
+    sources:
+      official_page_de: "https://www.admin.ch/de/ahv-zusatzfinanzierung"
+      official_page_en: "https://www.admin.ch/en/federal-decree-on-additional-funding-for-oasi-pensions-by-increasing-the-rate-of-vat"
+      swissvotes: "https://swissvotes.ch/vote/690.00"
+      parliament: "https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20240073"
+      booklet_pages: "4-5, 12-25"
+
+  - id: fireworks
+    swissvotes_anr: "691"
+    bfs_vorlagen_id: 6910
+    order: 2
+    title_en: "Popular initiative 'For a restriction on fireworks'"
+    title_de: "Volksinitiative «Für eine Einschränkung von Feuerwerk»"
+    short_en: "Fireworks Initiative"
+    legal_form: popular_initiative        # swissvotes rechtsform = 3
+    double_majority: true
+    policy_area_swissvotes: {d1: "9.32", d2: "9.3", d3: "4"}
+    federal_council: "no"
+    parliament: "no"
+    national_council: {position: "no", yes_votes: 50, no_votes: 131, abstentions: 18}
+    council_of_states: {position: "no", yes_votes: 3, no_votes: 40, abstentions: 1}
+    parties:
+      fdp: "no"
+      sp: "yes"
+      svp: "no"
+      mitte: "no"
+      gps: "yes"
+      glp: "yes"
+      evp: "yes"
+      edu: "no"
+      pda: "free"
+      lega: null
+      mcg: null
+    deviating_sections_swissvotes: {glp_NE: "free"}
+    sources:
+      official_page_de: "https://www.admin.ch/de/feuerwerksinitiative"
+      official_page_en: "https://www.admin.ch/en/popular-initiative-for-a-restriction-on-fireworks"
+      swissvotes: "https://swissvotes.ch/vote/691.00"
+      parliament: "https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20240080"
+      booklet_pages: "6-7, 26-35"
+
+  - id: married_couples
+    swissvotes_anr: "692"
+    bfs_vorlagen_id: 6920
+    order: 3
+    title_en: "Popular initiative 'Yes to fair federal taxes for married couples, finally ending discrimination against marriage!'"
+    title_de: "Volksinitiative «Ja zu fairen Bundessteuern auch für Ehepaare – Diskriminierung der Ehe endlich abschaffen!»"
+    short_en: "Initiative on the taxation of married couples"
+    legal_form: popular_initiative
+    double_majority: true
+    policy_area_swissvotes: {d1: "10.34", d2: "6.1"}
+    federal_council: "no"
+    parliament: "no"
+    national_council: {position: "no", yes_votes: 97, no_votes: 102, abstentions: 0}
+    council_of_states: {position: "no", yes_votes: 20, no_votes: 24, abstentions: 0}
+    parties:
+      fdp: "no"
+      sp: "no"
+      svp: "yes"
+      mitte: "yes"
+      gps: "no"
+      glp: "no"
+      evp: "yes"
+      edu: "yes"
+      pda: "no"
+      lega: null
+      mcg: null
+    deviating_sections_swissvotes: {}
+    sources:
+      official_page_de: "https://www.admin.ch/de/ehepaarbesteuerung"
+      official_page_en: "https://www.admin.ch/en/popular-initiative-yes-to-fair-federal-taxes-for-married-couples-finally-ending-discrimination-against-marriage"
+      swissvotes: "https://swissvotes.ch/vote/692.00"
+      parliament: "https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20250018"
+      booklet_pages: "8-9, 36-49"
+
+  - id: war_materiel
+    swissvotes_anr: "693"
+    bfs_vorlagen_id: 6930
+    order: 4
+    title_en: "Amendment to the War Materiel Act"
+    title_de: "Änderung des Bundesgesetzes über das Kriegsmaterial (Kriegsmaterialgesetz, KMG)"
+    short_en: "Amendment to the War Materiel Act"
+    legal_form: optional_referendum       # swissvotes rechtsform = 2
+    double_majority: false                # bfs doppeltesMehr = false
+    policy_area_swissvotes: {d1: "2.6", d2: "3.2"}
+    federal_council: "yes"
+    parliament: "yes"
+    national_council: {position: "yes", yes_votes: 122, no_votes: 68, abstentions: 6}
+    council_of_states: {position: "yes", yes_votes: 31, no_votes: 11, abstentions: 1}
+    parties:
+      fdp: "yes"
+      sp: "no"
+      svp: "yes"
+      mitte: "yes"
+      gps: "no"
+      glp: "yes"
+      evp: "no"
+      edu: "yes"
+      pda: "no"
+      lega: null
+      mcg: null
+    deviating_sections_swissvotes: {glp_NE: "free", jglp_CH: "no"}
+    sources:
+      official_page_de: "https://www.admin.ch/de/kriegsmaterialgesetz"
+      official_page_en: "https://www.admin.ch/en/amendment-to-the-war-materiel-act"
+      swissvotes: "https://swissvotes.ch/vote/693.00"
+      parliament: "https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20250024"
+      booklet_pages: "10-11, 50-63"
+
+# Party vote shares at the 2023 National Council election, national, from Swissvotes (w- columns).
+# Used only as a cross-check. Canton strengths come from BFS px-x-1702020000_104.
+party_strength_2023_national_pct:
+  svp: 27.93
+  sp: 18.27
+  fdp: 14.25
+  mitte: 14.06
+  gps: 9.78
+  glp: 7.55
+  evp: 1.95
+  edu: 1.23

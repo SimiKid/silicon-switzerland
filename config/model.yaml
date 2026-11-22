@@ -1,0 +1,31 @@
+# Persona model settings. PROPOSED, not yet confirmed by Simone.
+# Verified on 2026-11-22 against
+#   https://platform.claude.com/docs/en/about-claude/models/overview
+#   https://platform.claude.com/docs/en/about-claude/pricing
+
+persona_model:
+  id: claude-haiku-5-5
+  reliable_knowledge_cutoff: "2026-06"   # docs: "Jun 2026"
+  training_data_cutoff: "2026-06"        # docs: "Jun 2026"
+  api_key_env: ANTHROPIC_API_KEY
+
+request:
+  max_tokens: 300
+  thinking: {type: disabled}             # accepted on Haiku 5.5 at effort high or below
+  effort: low
+  # Temperature cannot be set. Haiku 5.5 rejects non-default sampling parameters (HTTP 400).
+  # Variation between answers comes from the personas, not from a temperature setting.
+  temperature: null
+  tools: []                              # no tools, no web search (leakage rule)
+  output_format: json_schema             # output_config.format, fields: votes, choice, reason
+  use_batch_api: true
+  prompt_caching: true                   # shared proposal block first, persona last
+
+# USD per million tokens, prompts up to 100,000 tokens.
+prices_usd_per_mtok:
+  claude-haiku-5-5: {input: 0.10, output: 0.50, batch_input: 0.05, batch_output: 0.25, cache_read: 0.01, cache_write_5m: 0.125}
+  claude-sonnet-5-5: {input: 2.00, output: 10.00, batch_input: 1.00, batch_output: 5.00, cache_read: 0.10, cache_write_5m: 2.50}
+
+budget:
+  cap_usd: 50
+  ask_above_usd: 10                      # 20 percent of the cap
