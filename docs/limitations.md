@@ -46,3 +46,19 @@ Known weaknesses. Add to this file whenever one is found.
 - Party recommendations for the four proposals are taken from Swissvotes and were not checked
   against the party websites.
 - The English admin.ch pages could not be downloaded by script (HTTP 403).
+
+## Added on 22 November (M1 and M2)
+- The statistical model is weak. Forward validation 2018 to 2026 (75 proposals): mean absolute
+  error 7.6 points, against 8.8 for the legal-form mean and 8.2 for camp strength alone. Its 95
+  percent interval is about 41 points wide. It calls the outcome correctly in 80 percent of
+  cases.
+- The statistical model underestimates yes shares on average (bias -2.3 points).
+- Canton demographics are those of 2025 for all past votes.
+- The person who wrote the English prompt texts (the engineering assistant) had seen the SRG poll
+  values and the results of all past votes. The texts follow a fixed recipe (translation of the
+  booklet summary) to limit any influence, and Simone reviews them.
+- The persona model was probably trained on text about the parliamentary debates of the four
+  proposals (2025 and early 2026).
+- Swissvotes and BFS disagree on the national result of vote 677 (30.16 against 30.25 percent).
+- Recommendations of Lega and MCG are missing for the four proposals and appear in the prompt
+  for past votes only.

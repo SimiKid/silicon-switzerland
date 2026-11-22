@@ -13,6 +13,18 @@ Licence CC BY 4.0. Source page: https://swissvotes.ch/page/dataset
 | `swissvotes/codebook-de.pdf` | https://swissvotes.ch/page/dataset/codebook-de.pdf | `8f2911a0f18e5d4f96ed4a5e1968cfbeab1fb2eb91e31bec2c90b0ceee6c4767` | Column definitions |
 | `proposals/abstimmungsbuechlein_2026-11-29_de.pdf` | https://swissvotes.ch/vote/690.00/brochure-de.pdf | `391b1f2941820c9859b0fef5ac6dd366e325076ebd125f0c5ecd763fea428be2` | Official explanations of the Federal Council (German, 64 pages): neutral description, arguments of both sides, recommendations |
 
+Voting booklets (URL pattern `https://swissvotes.ch/vote/<number>.00/brochure-de.pdf`, numbers 677, 678, 680, 683, 686, 688, 690):
+
+| File | SHA-256 |
+|---|---|
+| `proposals/abstimmungsbuechlein_2025-02-09_de.pdf` | `3d5e7a10a8b3b67e6c1dfd069746a735e6b150933537ef292a757c91505ccbca` |
+| `proposals/abstimmungsbuechlein_2025-09-28_de.pdf` | `c279d9f7ff9961a706a7e5631d67f7bad30578b582eda8ccd3b05f64262f3a61` |
+| `proposals/abstimmungsbuechlein_2025-11-30_de.pdf` | `dcc85c00d34f7a40a9bd87026c35ebf4ffc778515286b30a5ff9109d5d8e0b2e` |
+| `proposals/abstimmungsbuechlein_2026-03-08_de.pdf` | `f63141cf7e25dae2ae9b3efe631286a15963bc8bad43a5b0ed379d2b977cc73a` |
+| `proposals/abstimmungsbuechlein_2026-06-14_de.pdf` | `1867b70021509f17792b0b0e5f3b0a093b383de02536aa66de513609d17e3610` |
+| `proposals/abstimmungsbuechlein_2026-09-27_de.pdf` | `6d27a4c6c5ed0e8583a49864979dcc2ddeeb4c65e895b97a2df3fa1d089dbc15` |
+| `proposals/abstimmungsbuechlein_2026-11-29_de.pdf` | `391b1f2941820c9859b0fef5ac6dd366e325076ebd125f0c5ecd763fea428be2` |
+
 Format: semicolon separated, UTF-8 with BOM, 719 rows, 874 columns. Missing values are `.` or empty.
 
 Columns we use (meaning taken from the codebook):
@@ -45,6 +57,21 @@ Documentation: https://bfspoku.github.io/wd-poku/codebook_popvotes.html
 | `bfs/sd-t-17-02-20260927-eidgAbstimmung.json` | https://ogd-static.voteinfo-app.ch/v1/ogd/sd-t-17-02-20260927-eidgAbstimmung.json | `a73eaa0b9571af73d1d65ec77a7f19f25ba99ca3a8b874e4a954a0c13820e737` | Past vote, used to confirm the structure and to test `evaluate.py` |
 | `bfs/sd-t-17-02-20261129-eidgAbstimmung.json` | https://ogd-static.voteinfo-app.ch/v1/ogd/sd-t-17-02-20261129-eidgAbstimmung.json | `3dc8f8838d4a1152231a48d4c1b3e0ae3fa5f1c9234d635bf944ce7040543274` | Placeholder for 29 November (all results null). Download again after the vote. |
 
+All result files in the repository (URL pattern `https://ogd-static.voteinfo-app.ch/v1/ogd/<file name>`). Swissvotes has no canton results after 3 March 2024, so the files from June 2024 on supply the canton results of those votes.
+
+| File | Vote day | SHA-256 |
+|---|---|---|
+| `bfs/sd-t-17-02-20240609-eidgAbstimmung.json` | 2024-06-09 | `7bf3e268c46ed9c19cf6fdd97611155e739381bd501acbf9678361365431bec1` |
+| `bfs/sd-t-17-02-20240922-eidgAbstimmung.json` | 2024-09-22 | `fb09870c326bfc9199e5b53d3f85b8387285fd59168dfafe7cadca24b3497668` |
+| `bfs/sd-t-17-02-20241124-eidgAbstimmung.json` | 2024-11-24 | `ad04ad35c9ecb6bebc08ac2b60942b06a368f641bdcb38262dbb78a611bb891d` |
+| `bfs/sd-t-17-02-20250209-eidgAbstimmung.json` | 2025-02-09 | `8f233cbe90608a3635461c036033a9549515c6b21feb8c2134062252661e50c8` |
+| `bfs/sd-t-17-02-20250928-eidgAbstimmung.json` | 2025-09-28 | `f6d28110a13f9754e8b50d2288075e5f9a3aad4665d6128a0f93aad485f6fba3` |
+| `bfs/sd-t-17-02-20251130-eidgAbstimmung.json` | 2025-11-30 | `fb67ce111645b5ad3f65217cf71b05e84c47501858217ac6595ef4c9432e3d54` |
+| `bfs/sd-t-17-02-20260308-eidgAbstimmung.json` | 2026-03-08 | `e5432f8301cc5bcd233a29545f7492e09c08ef308795830d5e3ad911c31f1e31` |
+| `bfs/sd-t-17-02-20260614-eidgAbstimmung.json` | 2026-06-14 | `04a69f0d7b154ac63ee4a7090622b5808edbfc48c8862fbf366cd32293cc1b58` |
+| `bfs/sd-t-17-02-20260927-eidgAbstimmung.json` | 2026-09-27 | `a73eaa0b9571af73d1d65ec77a7f19f25ba99ca3a8b874e4a954a0c13820e737` |
+| `bfs/sd-t-17-02-20261129-eidgAbstimmung.json` | 2026-11-29 | `3dc8f8838d4a1152231a48d4c1b3e0ae3fa5f1c9234d635bf944ce7040543274` |
+
 Structure: `schweiz.vorlagen[]` with `vorlagenId`, `vorlagenArtId`, `doppeltesMehr`, `resultat`
 (`jaStimmenInProzent`, `jaStimmenAbsolut`, `neinStimmenAbsolut`, `gueltigeStimmen`), `staende`, and
 `kantone[]` (26 entries) with the same `resultat` block, plus districts and municipalities.
@@ -53,9 +80,9 @@ Structure: `schweiz.vorlagen[]` with `vorlagenId`, `vorlagenArtId`, `doppeltesMe
 
 | File | Table | Reference year | SHA-256 | Use |
 |---|---|---|---|---|
-| not yet downloaded | STAT-TAB `px-x-0102010000_101`: permanent resident population by year, canton / district / municipality, citizenship category, sex, single year of age. API: https://www.pxweb.bfs.admin.ch/api/v1/de/px-x-0102010000_101/px-x-0102010000_101.px | 2010 to 2025, we use 2025 | n/a | Swiss citizens aged 18+ by canton, age and sex (joint). With the municipality file below also urban or rural and language region. |
-| `bfs/gemeinde_levels_2026-01-01.csv` | Spatial typologies per municipality, BFS municipality application. https://www.agvchapp.bfs.admin.ch/api/communes/levels?date=01-01-2026 | Municipalities as of 1 Jan 2026. `STALAN2020` urban/rural typology 2020 (3 classes), `SPRGEB2020` language region 2020 (4 classes) | `1d68b882f68753e6b9667ec630035db5585c467338a2fc400da49335230f8776` | Urban or rural type and language region of each municipality (2,110 rows, 26 cantons) |
-| `bfs/px-x-1702020000_104_parteistaerke_2023.csv` | STAT-TAB `px-x-1702020000_104`: National Council elections, party votes, fictitious voters and party strength, Switzerland and cantons | 2023 in this file. The table holds 1971 to 2023. | `5cef22ba99fba54a8d80c39e8b3d6fba2ec8992f289c13b18d25acf2a16743a4` | Party strength per canton. This first download holds "fictitious voters" only. Download "Parteistärke in %" for all election years in M1. Encoding Latin-1. |
+| `bfs/px-x-0102010000_101_swiss_18plus_2025.csv` | STAT-TAB `px-x-0102010000_101`: permanent resident population by year, canton / district / municipality, citizenship category, sex, single year of age. API: https://www.pxweb.bfs.admin.ch/api/v1/de/px-x-0102010000_101/px-x-0102010000_101.px | 2025 (table holds 2010 to 2025). Swiss citizens, permanent residents, ages 18 to 100+, by municipality and sex | `71b27278f2c060ac76e7a946d13b1053dd2e2ec1aa7434442594e58368eb2c34` | Swiss citizens aged 18+ by canton, age and sex (joint). With the municipality file below also urban or rural and language region. |
+| `bfs/gemeinde_levels_2025-12-31.csv` | Spatial typologies per municipality, BFS municipality application. https://www.agvchapp.bfs.admin.ch/api/communes/levels?date=31-12-2025 | Municipalities as of 31 Dec 2025 (matches the population table; the 1 Jan 2026 state lacks 7 merged municipalities). `STALAN2020`: 1 urban, 2 intermediate, 3 rural. `SPRGEB2020`: 1 German, 2 French, 3 Italian, 4 Romansh | `a2fc9e70a3458d824c4341ad1d9d26b0d6e0a53e60c464ecc3f0f31edb0ae290` | Urban or rural type and language region of each municipality (2,115 rows) |
+| `bfs/px-x-1702020000_104_parteistaerke_1971-2023.csv` | STAT-TAB `px-x-1702020000_104`: National Council elections, party strength in percent, Switzerland and cantons | 14 elections, 1971 to 2023 | `bb512a29eac9ed20b712c53845ea40ddb2483bfddcd8374301f3b8044b2f8714` | Party strength per canton at the last election before each vote. Encoding Latin-1. |
 | not yet downloaded | STAT-TAB `px-x-1702020000_101`: National Council elections, eligible voters, voters, turnout | 1971 to 2023 | n/a | Turnout 2023 per canton (optional, for a "no party" persona share) |
 | `bfs/grossregionen_bildungsstand_nationalitaet_36890552.xlsx` | T 03.02.00.04.01.01: education level of the permanent resident population by major region and nationality (SAKE). https://dam-api.bfs.admin.ch/hub/api/dam/assets/36890552/master | 2010 to 2025, sheet `Suisses-Annuel`, Swiss aged 15+ | `e9af73be0b7ff8c52d0c0a919cabb7e2a8ecc24075d6d90f4c261ecaf0772908` | Education of Swiss citizens. **Only by 7 major regions, not by canton.** See open point in the design proposal. |
 | `bfs/je-f-01.08.01.02_langues_principales_canton.xlsx` | T 01.08.01.02: main languages by major region and canton (structural survey), French edition. https://dam-api.bfs.admin.ch/hub/api/dam/assets/36399483/master | 2010 to 2024 | `f8784579efeda26960285de2c0e7527c64d5d17f5a7f1a34f51ee1fe90aa41c5` | Main language by canton. Population: all permanent residents aged 15+, not only Swiss citizens. Kept as a fallback. The language region from the municipality file is preferred. |

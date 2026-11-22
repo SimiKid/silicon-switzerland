@@ -1,0 +1,98 @@
+"""Tests for the functions where an error would silently change a reported number."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.aggregate import (bootstrap_national, canton_weights, canton_yes_shares,
+                           national_from_cantons, poll_yes_share, silicon_national)
+from src.personas import allocate
+
+
+def _vote_canton():
+    rows = []
+    for i, date in enumerate(["2020-01-01", "2021-01-01", "2022-01-01"]):
+        for kt in [f"c{j:02d}" for j in range(26)]:
+            valid = 300 if kt == "c00" else 100
+            if date == "2022-01-01":
+                valid *= 10  # must not leak into weights computed before 2022
+            rows.append({"anr": str(i), "date": date, "canton": kt, "valid_votes": valid, "yes_share": 50.0})
+    return pd.DataFrame(rows)
+
+
+def test_canton_weights_sum_to_one_and_use_only_earlier_votes():
+    w = canton_weights(_vote_canton(), before="2022-01-01", n_votes=2)
+    assert w.sum() == pytest.approx(1.0)
+    assert w["c00"] == pytest.approx(300 / (300 + 25 * 100))
+    with pytest.raises(ValueError):
+        canton_weights(_vote_canton(), before="2020-06-01", n_votes=2)
+
+
+def test_national_is_weighted_sum_and_rejects_missing_cantons():
+    w = pd.Series({"a": 0.75, "b": 0.25})
+    assert national_from_cantons(pd.Series({"a": 40.0, "b": 80.0}), w) == pytest.approx(50.0)
+    with pytest.raises(ValueError):
+        national_from_cantons(pd.Series({"a": 40.0}), w)
+
+
+def _answers():
+    return pd.DataFrame({
+        "canton": ["a", "a", "a", "a", "b", "b"],
+        "votes": [True, True, False, True, True, True],
+        "choice": ["yes", "no", "yes", "yes", "no", "no"],
+    })
+
+
+def test_yes_share_among_voters_and_everyone_votes_variant():
+    voters = canton_yes_shares(_answers())
+    assert voters["a"] == pytest.approx(100 * 2 / 3)
+    assert voters["b"] == pytest.approx(0.0)
+    everyone = canton_yes_shares(_answers(), everyone_votes=True)
+    assert everyone["a"] == pytest.approx(75.0)
+    w = pd.Series({"a": 0.5, "b": 0.5})
+    assert silicon_national(_answers(), w) == pytest.approx(100 / 3)
+
+
+def test_bootstrap_interval_contains_point_estimate():
+    rng = np.random.default_rng(1)
+    a = pd.DataFrame({"canton": ["a"] * 200 + ["b"] * 200, "votes": True,
+                      "choice": rng.choice(["yes", "no"], 400)})
+    w = pd.Series({"a": 0.6, "b": 0.4})
+    lo, hi = bootstrap_national(a, w, n_boot=500, seed=1)
+    assert lo < silicon_national(a, w) < hi
+    assert hi - lo < 25
+
+
+def test_poll_conversion():
+    assert poll_yes_share(46, 51) == pytest.approx(100 * 46 / 97)
+    assert poll_yes_share(50, 50) == 50.0
+    with pytest.raises(ValueError):
+        poll_yes_share(0, 0)
+
+
+def test_allocation_respects_floor_and_total():
+    w = pd.Series({"big": 0.7, "mid": 0.29, "tiny": 0.01})
+    alloc = allocate(w, n=300, floor=50)
+    assert alloc.sum() == 300
+    assert alloc.min() >= 50
+    assert alloc["big"] > alloc["mid"] > alloc["tiny"]
+
+
+def test_forward_validation_never_trains_on_the_test_date(monkeypatch):
+    """Every model that predicts a vote date must be fitted on strictly earlier dates only."""
+    from src import statmodel
+
+    votes, vc = statmodel.load()
+    d = statmodel.design(votes, vc)
+    seen = []
+    real_fit = statmodel.fit
+
+    def spy(train, cols, alpha):
+        seen.append(train["date"].max())
+        return real_fit(train, cols, alpha)
+
+    monkeypatch.setattr(statmodel, "fit", spy)
+    res = statmodel.forward_validation(d, vc, start=2000, alpha=1000.0, first_test="2024-01-01")
+    test_days = sorted(res["date"].unique())
+    assert len(seen) == len(test_days) > 0
+    for train_max, day in zip(seen, test_days):
+        assert train_max < day

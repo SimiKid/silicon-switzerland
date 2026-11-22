@@ -1,0 +1,316 @@
+# English proposal texts for the persona prompts. Keyed by Swissvotes vote number.
+#
+# Recipe, the same for every vote:
+#   source  = the two "In Kürze" (in brief) pages of the official voting booklet of the
+#             Federal Council (German edition, files in data/raw/proposals/)
+#   summary = translation of the sections "Ausgangslage" and "Die Vorlage / Die Initiative"
+#   arguments_for / arguments_against = translation of the "Ja" and "Nein" paragraphs,
+#             split into two or three points, same number of points on both sides
+# Nothing else is added: no poll numbers, no media reports, no campaign events, no results.
+# Recommendations are NOT stored here. They are rendered from Swissvotes (data/processed/votes.csv).
+#
+# Translated and shortened by the engineering assistant. Not official English texts.
+# status: draft = not yet reviewed by Simone. No paid run before the status is "reviewed".
+
+status: draft
+
+proposals:
+
+  # ---------------- the four proposals of 29 November 2026 ----------------
+  "690":
+    title: "Federal decree on additional funding for OASI (AHV) pensions by increasing the rate of VAT"
+    summary: >
+      In March 2024 Swiss voters accepted the initiative for a 13th monthly OASI (AHV) old-age pension.
+      It is paid for the first time in December 2026 to about 2.6 million pensioners. It costs more than
+      4 billion francs a year at the start and more than 5 billion later. The Confederation covers about
+      a fifth. The rest is not funded at present, so the OASI spends more than it takes in and the
+      deficit grows every year. Parliament has decided to fund part of the 13th pension by raising value
+      added tax (VAT) by 0.4 percentage points. VAT on certain everyday goods such as food and medicines
+      is not raised. The increase brings the OASI about 1.4 billion francs a year. Together with the
+      federal contribution this covers about half of the extra cost, so the deficits become smaller and
+      the reserves fall more slowly. The increase can take effect at the start of 2028 at the earliest.
+    arguments_for:
+      - "The Federal Council and Parliament want a financially stable OASI. The VAT increase for the 13th pension is an important step towards it."
+      - "Through VAT the cost of expanding the OASI is spread across all generations."
+      - "Certain everyday goods such as food are exempt from the increase."
+    arguments_against:
+      - "A minority in Parliament opposes the proposal. It wants to fund the 13th pension as part of the next OASI reform."
+      - "In that reform the OASI should not be stabilised with additional revenue alone."
+      - "Structural measures, for example a higher retirement age, should be part of the solution."
+
+  "691":
+    title: "Popular initiative 'For a restriction on fireworks'"
+    summary: >
+      Fireworks cause very different reactions. For some they are a tradition on 1 August (the national
+      day) and increasingly on New Year's Eve. For others they are a nuisance that causes noise and
+      pollution and frightens animals. Today there are many rules such as age limits and permit
+      requirements. Cantons and municipalities can also restrict or ban the sale and use of fireworks.
+      The initiative demands stronger protection of people, animals and nature from the noise, air
+      pollutants, waste, accidents and fires caused by fireworks. It wants to ban the sale and use of
+      fireworks that produce noise. It leaves open which fireworks count as noisy. According to the
+      initiators, low-noise fireworks such as Bengal lights and conventional fountains would stay allowed.
+      Cantons could grant exceptions for events of supra-regional importance, for example on the national
+      day or at other public festivals. Even at such events private individuals could not set off noisy
+      fireworks.
+    arguments_for:
+      - "According to the initiative committee the initiative protects people, animals and the environment and creates clear national rules."
+      - "It acts where the burden arises: loud, banging fireworks in private use."
+      - "Public fireworks displays and quiet fireworks such as fountains remain possible."
+    arguments_against:
+      - "For the Federal Council and Parliament the initiative goes too far. For many people fireworks are part of celebrating 1 August or New Year's Eve."
+      - "The burden from fireworks is limited to a few days a year."
+      - "Their use is already heavily regulated, and cantons and municipalities can restrict fireworks further."
+
+  "692":
+    title: "Popular initiative 'Yes to fair federal taxes for married couples, finally ending discrimination against marriage!'"
+    summary: >
+      Today married couples and unmarried couples are taxed differently. With individual taxation, which
+      voters accepted on 8 March 2026, this difference disappears: from 2032 every person is taxed
+      individually on their own income and wealth, at federal and cantonal level. In contrast, the
+      initiative wants the incomes of a married couple to remain added together for the direct federal
+      tax. In addition, married couples must not be disadvantaged compared with other taxpayers. Both
+      would be written into the Constitution. Parliament would have three years to implement the
+      initiative by law. If no law is in force by 2030, the Federal Council must introduce the
+      "alternative tax calculation": the federal tax of a married couple is calculated both jointly and
+      as for unmarried persons, and the couple pays the lower amount. The financial effect depends on the
+      implementation. Based on today's tax rates, mainly married couples would be relieved by an
+      estimated 680 million to 3 billion francs a year in direct federal tax. At cantonal level
+      individual taxation would still apply from 2032 unless the law is changed.
+    arguments_for:
+      - "For the initiative committee the initiative stands for modernity, fairness and simplicity and brings a pragmatic solution."
+      - "It anchors a clear principle in the Constitution: married couples are assessed jointly for the direct federal tax."
+      - "Married couples must not be disadvantaged compared with other taxpayers."
+    arguments_against:
+      - "The Federal Council and Parliament recommend rejection. The marriage penalty is already abolished by individual taxation."
+      - "The initiative privileges married couples over unmarried persons."
+      - "It creates new uncertainty because it can lead to contradictory tax systems at federal and cantonal level."
+
+  "693":
+    title: "Amendment to the War Materiel Act"
+    summary: >
+      The War Materiel Act sets the conditions under which weapons, weapon systems and weapon parts may
+      be exported. An export is not approved, for example, if the destination country is involved in an
+      armed conflict or violates human rights, or if there is a risk that the material is used against
+      civilians or passed on without permission. Russia's war of aggression against Ukraine has clearly
+      worsened the security situation in Europe. Parliament has therefore decided to adapt the export
+      conditions. If it is compatible with neutrality and with Switzerland's foreign and security policy
+      interests, war materiel may now be delivered to a partner state that is involved in an armed
+      conflict. The Federal Council may also deviate from the approval criteria in extraordinary
+      circumstances if this is necessary to safeguard Switzerland's interests. States that buy Swiss war
+      materiel no longer have to promise in every case that they pass it on only with Switzerland's
+      consent. Approvals must still comply with the law of neutrality, human rights and other
+      international obligations. A referendum was called against these changes.
+    arguments_for:
+      - "The Federal Council and Parliament want to make sure that Switzerland can export war materiel to partner states."
+      - "This keeps a competitive arms industry in the country."
+      - "Such an industry is a precondition for neutral Switzerland to be able to defend itself if attacked."
+    arguments_against:
+      - "According to the referendum committee the weakened law allows Swiss weapons to be sold or passed on to unjust regimes."
+      - "This clearly raises the risk that they end up with terrorist groups and in wars."
+      - "The change does massive harm to security and to Swiss neutrality."
+
+  # ---------------- backtest votes ----------------
+  "688":
+    title: "Popular initiative 'Safeguarding Swiss neutrality (Neutrality Initiative)'"
+    summary: >
+      Swiss neutrality has been anchored in the Federal Constitution since 1848. It is internationally
+      recognised. Switzerland uses neutrality to protect its security, independence and prosperity, and
+      it helps Switzerland to offer its good offices. In line with neutrality Switzerland cooperates with
+      other states to strengthen its security and can adopt sanctions. For example, it largely adopted
+      the EU sanctions after Russia's attack on Ukraine. The initiative demands a stricter practice and
+      wants the Constitution to state that Swiss neutrality is perpetual and armed. Switzerland would
+      join no military or defence alliance and would not cooperate with one, unless it is attacked or an
+      attack is being prepared. It would not take part in military conflicts between other states and
+      would take no sanctions against states at war. Sanctions of the United Nations and measures against
+      the circumvention of sanctions would be excepted. Switzerland should use its neutrality for its
+      role as a mediator.
+    arguments_for:
+      - "According to the initiative committee neutrality has spared Switzerland the misery of war and made peace, security and prosperity possible."
+      - "The initiative makes sure that Switzerland keeps its unique neutrality permanently, armed and comprehensively."
+      - "Neutrality would no longer be interpreted differently under pressure from outside."
+    arguments_against:
+      - "For the Federal Council and Parliament the practice of neutrality has proven itself since 1848."
+      - "The Constitution today gives the necessary room for manoeuvre, so the Federal Council can protect Switzerland's interests when circumstances change."
+      - "The initiative would restrict this room for manoeuvre."
+
+  "689":
+    title: "Popular initiative 'For a secure food supply: by strengthening sustainable domestic production, more plant-based food and clean drinking water (Food Initiative)'"
+    summary: >
+      The population should at all times have access to enough high-quality and affordable food. The
+      Confederation must create suitable conditions for this. This task is anchored in the Constitution.
+      At present Swiss agriculture covers a little less than half of the demand for food and the rest is
+      imported. To protect the environment, biodiversity and drinking water, Swiss agriculture has to
+      meet a number of requirements. The initiative wants Switzerland to produce considerably more of its
+      food itself and to depend less on other countries. In future at least 70 percent of the food
+      consumed in Switzerland should be produced in the country. To achieve this, agriculture should
+      produce less animal and more plant-based food, which feeds more people from the same area. The
+      initiative also wants to protect the environment and drinking water better and preserve soil
+      fertility and biodiversity. Farmers should use less pesticide and fertiliser. The goals should be
+      reached within ten years.
+    arguments_for:
+      - "According to the initiative committee Swiss agriculture today is not set up to feed the population itself in a crisis."
+      - "Drinking water is not protected well enough."
+      - "The initiative strengthens the supply of domestic, mainly plant-based food and of clean drinking water."
+    arguments_against:
+      - "For the Federal Council and Parliament the initiative goes too far. The goals can hardly be reached within ten years."
+      - "The state would have to intervene massively in production and in eating habits."
+      - "This would cause high costs and restrict the freedom of choice of consumers."
+
+  "686":
+    title: "Popular initiative 'No to a Switzerland of 10 million! (Sustainability Initiative)'"
+    summary: >
+      At the end of 2025 about 9.1 million people lived in Switzerland. Since the free movement of
+      persons with the EU was introduced in 2002, the population has grown by about 1.7 million, mainly
+      through immigration. How many people immigrate depends mostly on the labour market: companies and
+      public institutions such as hospitals often recruit missing skilled workers in the EU. The
+      initiative demands a limit on the permanent resident population: before 2050 it must stay below 10
+      million. If it exceeds 9.5 million before 2050, the Federal Council and Parliament would have to
+      take measures, in particular in asylum and family reunification, and invoke or negotiate exception
+      and safeguard clauses in international agreements that contribute to population growth. If the 10
+      million limit is exceeded, Switzerland would have to terminate these agreements, after two years
+      also the agreement with the EU on the free movement of persons. The other treaties of the
+      Bilateral Agreements I would then lapse too, and Swiss participation in the Schengen and Dublin
+      agreements would be in question.
+    arguments_for:
+      - "The initiative committee considers today's immigration massively too high."
+      - "It leads to a housing shortage, higher rents, built-over landscape, traffic jams and overcrowded trains, rising crime, an overstretched health system and falling quality of education."
+      - "The initiative limits immigration to a reasonable level."
+    arguments_against:
+      - "From the point of view of the Federal Council and Parliament the initiative brings uncertainty and endangers Switzerland's stability."
+      - "It harms the economy, threatens prosperity and internal security and causes considerable costs for the Confederation and the cantons."
+      - "It calls into question the bilateral path with the EU and the humanitarian tradition."
+
+  "687":
+    title: "Amendment to the Civilian Service Act"
+    summary: >
+      Anyone who cannot reconcile military service with their conscience can do civilian service
+      instead. They have to apply. Until 2009 a commission examined whether the conflict of conscience
+      was credible. Since then applicants prove it by being willing to serve 1.5 times as many days in
+      civilian service as they would still have to serve in the army. The Federal Council and Parliament
+      want civilian service to remain an exception. The amendment is meant to reduce the number of people
+      who switch to civilian service. It targets mainly members of the army who switch only after they
+      have already done a large part of their military service, because today they have to do relatively
+      few additional days. In future everyone doing civilian service must serve at least 150 days. There
+      are also stricter rules for planning civilian service assignments, so that people in civilian
+      service have no advantage over those doing military service. A referendum was called against the
+      amendment.
+    arguments_for:
+      - "Civilian service is the exception and military service the rule. The Federal Council and Parliament want to strengthen this principle."
+      - "The amendment solves the problem that many members of the army today switch to civilian service late."
+      - "Measures are needed to prevent people in civilian service from being better off."
+    arguments_against:
+      - "The referendum committee warns that considerably fewer people would do civilian service in future."
+      - "These people would be missing where they are needed most. This harms cohesion without strengthening the army."
+      - "The amendment is only the first step towards abolishing civilian service."
+
+  "680":
+    title: "Popular initiative 'For a committed Switzerland (Citizen Service Initiative)'"
+    summary: >
+      Today Swiss men are obliged to serve in the army or in civil protection. Those with a conflict of
+      conscience do a longer civilian service. Whoever does no service pays a compensation charge. The
+      large majority of service days is directly related to Switzerland's security. For Swiss women
+      service in the army or civil protection is voluntary. The initiative provides that all Swiss
+      citizens, women included, must do a service for the benefit of the community and the environment.
+      It could be done in the army, in civil protection or as an equivalent militia service, while the
+      required staffing of army and civil protection must be guaranteed. The initiative aims to think of
+      security more broadly and to direct compulsory service more towards areas such as climate
+      protection, food security and care. People who do no service would pay a charge as today. About
+      twice as many citizens would be recruited as today, and the costs for the Confederation, the
+      cantons and the economy would rise accordingly.
+    arguments_for:
+      - "For the initiative committee a citizen service would strengthen the militia system."
+      - "It would promote social cohesion and contribute to coping with climate change."
+      - "Security would be understood to include more areas outside the army and civil protection."
+    arguments_against:
+      - "The army and civil protection, supported by civilian service, are central to Switzerland's security. Compulsory service is needed only for these organisations."
+      - "The initiative goes far beyond that with a citizen service."
+      - "High costs would arise for the Confederation and the cantons, and the economy would be considerably burdened."
+
+  "681":
+    title: "Popular initiative 'For a social climate policy, financed in a fiscally fair way (Initiative for a Future)'"
+    summary: >
+      Switzerland must reduce its greenhouse gas emissions to net zero by 2050, as voters have decided.
+      For measures towards this goal the Confederation has about 2 billion francs a year, mainly from
+      consumption-based charges on heating fuels, motor fuels and electricity. The initiative demands
+      more money for climate policy. It should come from a federal inheritance and gift tax. So far only
+      cantons and municipalities have such a tax. The Confederation would levy an additional tax of 50
+      percent on the estate and gifts of a person, with the first 50 million francs untaxed. Two thirds
+      of the revenue would go to the Confederation and one third to the cantons. The revenue must be
+      used "to fight the climate crisis in a socially fair way and for the necessary restructuring of
+      the whole economy".
+    arguments_for:
+      - "For the initiative committee today's climate policy does not go far enough. More money is needed to fight the climate crisis."
+      - "Whoever puts the natural foundations of life at risk for their profits should answer for it."
+      - "A tax of 50 percent on inheritances and gifts above 50 million francs is socially fair."
+    arguments_against:
+      - "For the Federal Council and Parliament the initiative is the wrong way to reach Switzerland's climate goals."
+      - "Its implementation could move wealthy persons and companies to leave Switzerland."
+      - "This could endanger jobs and lead to lower instead of higher tax revenue than today."
+
+  "678":
+    title: "Federal decree on cantonal property taxes on second homes"
+    summary: >
+      Whoever owns a property and uses it themselves must pay income tax on its "imputed rental value".
+      In return, mortgage interest and maintenance costs can be deducted from income. Parliament has
+      passed a law that abolishes the taxation of the imputed rental value and restricts the deductions,
+      for main and second homes. At the same time it decided on a change to the Constitution that allows
+      the cantons to introduce a special property tax on second homes that are mainly used by their
+      owners. The vote is on this constitutional change. Because the abolition of the imputed rental
+      value is legally tied to it, the vote decides on the whole reform: if the special property tax is
+      rejected, the taxation of the imputed rental value stays. The reform changes the tax burden of
+      home owners and the revenue of the Confederation, cantons and municipalities. Whether revenue
+      falls or rises depends strongly on the level of mortgage interest rates. Tourism cantons in
+      particular could need to compensate for lower revenue from second homes.
+    arguments_for:
+      - "Abolishing the taxation of the imputed rental value simplifies the tax system."
+      - "It reduces the incentives for private debt."
+      - "The special property tax allows the affected cantons to secure their tax revenue from second homes."
+    arguments_against:
+      - "A minority in Parliament rejects the reform."
+      - "One part of it wants to keep the taxation of the imputed rental value, because abolishing it mainly benefits home owners and can reduce state revenue."
+      - "Another part wants to keep the taxation at least for second homes."
+
+  "679":
+    title: "Federal Act on Electronic Identity and Other Electronic Credentials (e-ID Act)"
+    summary: >
+      Whoever wants to order or apply for something on the internet may have to prove their identity.
+      With an electronic identity (e-ID) this can be done fully digitally. It works like a digital
+      identity card. At present Switzerland has no e-ID. Voters rejected its introduction in 2021, in
+      particular because it would have been issued by private companies. The new law creates the basis
+      for a state e-ID. Users can identify themselves to authorities and companies, for example to order
+      an electronic driving licence or to prove their age when buying a product with an age limit. Using
+      the e-ID is voluntary and free of charge. The Confederation issues the e-ID and operates the
+      technical infrastructure, in order to guarantee privacy and data security as well as possible.
+      Other authorities and companies can use the state infrastructure to offer their own electronic
+      credentials. A referendum was called against the law.
+    arguments_for:
+      - "The Federal Council and Parliament want people to be able to identify themselves electronically in a simple and secure way."
+      - "The new law creates the basis for a state-issued electronic identity."
+      - "The e-ID is important for Switzerland to keep pace with digitalisation."
+    arguments_against:
+      - "The referendum committees criticise that the e-ID is not secure and protects privacy insufficiently."
+      - "Large amounts of sensitive data would arise, and misuse and surveillance could follow."
+      - "The committees fear that using the e-ID will not remain voluntary."
+
+  "677":
+    title: "Popular initiative 'For a responsible economy within planetary boundaries (Environmental Responsibility Initiative)'"
+    summary: >
+      In recent decades Switzerland has made progress in several environmental areas. Natural resources
+      are used more efficiently and per-capita consumption burdens the environment less than twenty years
+      ago. Still, natural foundations of life such as water, soil and air remain under heavy strain
+      worldwide and in Switzerland, often so heavy that they cannot recover. The initiative demands that
+      economic activities use no more resources and release no more pollutants than is compatible with
+      preserving the natural foundations of life. This should be achieved with measures that are socially
+      acceptable in Switzerland and abroad. The initiative sets a deadline of ten years: from then on the
+      environmental impact caused by consumption in Switzerland may no longer exceed the planet's limits,
+      measured by Switzerland's share of the world population. The text leaves open the exact measures,
+      such as rules, bans and incentives. Because of the short deadline, drastic instruments would
+      probably be necessary.
+    arguments_for:
+      - "According to the initiative committee the initiative demands what should be self-evident: preserving the foundations of human life."
+      - "Everyone has a right to healthy food, clean drinking water and clean air."
+      - "The initiative serves the well-being and health of people."
+    arguments_against:
+      - "The Federal Council and Parliament reject the initiative. It brings numerous new rules and bans that strongly restrict consumption."
+      - "It weakens the economy and makes products and services more expensive."
+      - "The Federal Council and Parliament want to continue the present environmental policy."
