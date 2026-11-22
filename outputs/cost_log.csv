@@ -16,3 +16,7 @@ timestamp,run_id,purpose,model,batch,calls,input_tokens,cache_read_tokens,output
 2026-11-22T21:40:18,backtest_v4,"prompt v4, 1000 personas x 9 votes",claude-haiku-5-5,1,9000,3763102,8908148,836658,0.4421,2.1378
 2026-11-22T21:44:28,smoke_v4_sonnet,smoke 20 personas prompt v4 sonnet,claude-sonnet-5-5,0,20,16421,11976,1666,0.0547,2.1925
 2026-11-22T21:53:22,backtest_v4_sonnet,"prompt v4 sonnet, 1000 personas x 9 votes",claude-sonnet-5-5,1,9000,3763102,8908148,728921,7.8576,10.0501
+2026-11-22T21:58:39,smoke_final_v1_haiku,smoke 20 personas final v1 haiku,claude-haiku-5-5,0,20,12681,13464,1730,0.0025,10.0526
+2026-11-22T21:58:44,smoke_final_v3_haiku,smoke 20 personas final v3 haiku,claude-haiku-5-5,0,20,12052,12120,2046,0.0026,10.0552
+2026-11-22T22:09:31,final_v1_haiku,"final comparison: prompt v1 haiku, 3000 personas x 4 proposals",claude-haiku-5-5,1,12000,2247356,13592932,1072390,0.4485,10.5037
+2026-11-22T22:20:47,final_v3_haiku,"final comparison: prompt v3 haiku, 3000 personas x 4 proposals",claude-haiku-5-5,1,12000,2339967,12213852,1246626,0.4898,10.9935
