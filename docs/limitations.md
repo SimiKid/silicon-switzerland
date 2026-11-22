@@ -96,3 +96,15 @@ Known weaknesses. Add to this file whenever one is found.
   the final set SP personas get the FDP as second party 40 times and the Greens 56 times.
 - Personas of small parties without recommendations (other, LPS, CSP) get no second party and
   no party recommendation.
+
+## Prompt v3 (22 November)
+- v3 was made official after its backtest, against the first condition of the rule written
+  before the run (docs/decisions.md). Prompt v1 is reported next to it.
+- The probabilities are pulled towards the middle: 91 percent lie between 20 and 80. Votes with
+  a low yes share come out too high (Citizen Service Initiative 24 against 16 percent) and the
+  yes shares of different parties lie too close together. Mean bias on the backtest +4.0 points.
+- The strength of the party tie barely changes the answers: personas close to a party, a little
+  closer and without a party give almost the same average probability.
+- The bootstrap interval is 1.9 points wide and covered 1 of 9 backtest results. It must not be
+  shown as a prediction interval; an interval from the backtest errors is needed.
+- The national error of v3 equals that of v1 within noise; the gain is in the canton results.
