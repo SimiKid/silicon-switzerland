@@ -55,6 +55,7 @@ M1 and the statistical half of M2 are done. The silicon sample has not been run 
 | `data/raw/` | Downloads, never edited. Listed in `docs/data_sources.md` with hashes |
 | `data/benchmarks/srg_wave2.yaml` | SRG poll values. Benchmark only, never a model input |
 | `docs/design_proposal.md` | Design, cost estimate, open decisions |
+| `docs/frontend.md` | Frontend guide: how it works, design rules, poll privacy rules |
 | `docs/decisions.md`, `docs/limitations.md`, `docs/verification_log.md` | Project logs |
 | `predictions/` | Frozen predictions. Later runs go to `predictions/post_hoc/` |
 
