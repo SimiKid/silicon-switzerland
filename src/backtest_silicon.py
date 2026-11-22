@@ -71,6 +71,36 @@ def party_minority_share(answers: pd.DataFrame, min_size: int = 20) -> pd.Series
     return 100.0 * minority.groupby(level="anr").mean()
 
 
+def party_gap(answers: pd.DataFrame, votes: pd.DataFrame, a: str = "svp", b: str = "sps") -> pd.Series:
+    """Per vote, how far apart the personas of two parties vote, on votes where the two
+    parties recommend opposite sides.
+
+    The party is read from the persona file, so for a --no-party run this shows how much of
+    the party difference the other persona attributes reproduce on their own.
+
+    Args:
+        answers: One row per answer with columns anr, party and choice.
+        votes: Votes indexed by anr with columns rec_<a> and rec_<b>.
+        a: Code of the first party.
+        b: Code of the second party.
+
+    Returns:
+        Percentage points per vote, indexed by anr: yes share of the party that recommends
+        yes minus yes share of the party that recommends no. Votes without opposite
+        recommendations are left out. 100 means both groups follow their party fully,
+        0 means they vote alike, a negative value means they vote against their party.
+    """
+    gaps = {}
+    for anr, g in answers.groupby("anr"):
+        rec_a, rec_b = votes.at[anr, f"rec_{a}"], votes.at[anr, f"rec_{b}"]
+        if {rec_a, rec_b} != {"yes", "no"}:
+            continue
+        yes_a = (g.loc[g["party"] == a, "choice"] == "yes").mean()
+        yes_b = (g.loc[g["party"] == b, "choice"] == "yes").mean()
+        gaps[anr] = 100.0 * (yes_a - yes_b if rec_a == "yes" else yes_b - yes_a)
+    return pd.Series(gaps, dtype=float)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
@@ -86,6 +116,7 @@ def main() -> None:
     stat = pd.read_csv("outputs/statmodel_forward.csv", dtype={"anr": str}).set_index("anr")
     ans["follows_party"] = follows_party(ans, votes)
     minority = party_minority_share(ans)
+    gap = party_gap(ans, votes)
 
     rows = []
     canton_pairs = []
@@ -107,6 +138,7 @@ def main() -> None:
             "statmodel_canton_mae": stat["canton_mae"].get(anr),
             "party_following": 100.0 * g["follows_party"].mean(),
             "party_minority": minority.get(anr),
+            "svp_sp_gap": gap.get(anr),
             "canton_r": kt_pred.corr(kt_true),
         })
     r = pd.DataFrame(rows).sort_values("date")
@@ -133,9 +165,11 @@ def main() -> None:
     print("\nDiagnostics, all votes pooled (these use thousands of answers, unlike the error above)")
     print(f"  answers that follow their party's recommendation: {100 * followed.mean():.1f}% of {len(followed)}")
     print(f"  personas against their own party's majority (mean over vote and party): {minority.mean():.1f}%")
+    print(f"  SVP minus SP personas, in the direction of their recommendations (mean over {len(gap)} votes "
+          f"with opposite recommendations): {gap.mean():.1f} points")
     print(f"  canton pattern, correlation within a vote (mean over {len(r)} votes): {r['canton_r'].mean():.2f}")
     print(f"  canton pattern, correlation over all {len(pairs)} canton results: {pairs['pred'].corr(pairs['true']):.2f}")
-    print(r[["anr", "group", "party_following", "party_minority", "canton_r"]].round(2).to_string(index=False))
+    print(r[["anr", "group", "party_following", "party_minority", "svp_sp_gap", "canton_r"]].round(2).to_string(index=False))
 
 
 if __name__ == "__main__":

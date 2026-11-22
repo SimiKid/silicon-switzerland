@@ -111,3 +111,15 @@ def test_party_following_and_minority_share():
     assert f.mean() == pytest.approx(2 / 3)
     m = party_minority_share(ans, min_size=3)
     assert m["1"] == pytest.approx(100 / 3)  # only svp has 3 personas: 1 of 3 against the majority
+
+
+def test_party_gap_is_signed_by_the_recommendations():
+    from src.backtest_silicon import party_gap
+
+    votes = pd.DataFrame({"rec_svp": ["no", "yes"], "rec_sps": ["yes", "yes"]},
+                         index=pd.Index(["1", "2"], name="anr"))
+    ans = pd.DataFrame({"anr": ["1"] * 4 + ["2"] * 2, "party": ["svp", "svp", "sps", "sps", "svp", "sps"],
+                        "choice": ["no", "yes", "yes", "yes", "yes", "yes"]})
+    gap = party_gap(ans, votes)
+    assert gap["1"] == pytest.approx(100 - 50)  # SP (recommends yes) 100 percent yes, SVP 50 percent yes
+    assert "2" not in gap.index  # same recommendation: left out
