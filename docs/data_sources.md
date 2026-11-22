@@ -94,6 +94,15 @@ Not found: a current table of the highest completed education by canton restrict
 citizens. The STAT-TAB tables `px-x-4002000000_161` and `px-x-4003000000_161` have education by
 municipality and citizenship, but only for the censuses 1990 and 2000.
 
+## FORS, Swiss Election Study (Selects)
+
+| File | URL | SHA-256 | Use |
+|---|---|---|---|
+| `fors/forsguide_12_measuring-party-affiliation.pdf` | https://forscenter.ch/wp-content/uploads/2020/12/forsguides_measuring-party-affiliation_final.pdf (Lutz and Lauener, FORS Guide No. 12, 2020) | `0fb6fa5e3296034676bafcedcb1e7b87f42cb4f11ac2280bf791537c9df9650e` | Party attachment of voters, Selects 2019 post-election survey, pages 14 and 15: 47 percent feel close to a party, 38 percent feel a little closer to one party than the others, 15 percent indicate no party (non-voters 18, 41, 41; all respondents 38, 39, 23). Questions in the CSES format, page 9. Sets the persona shares close, a little closer and none. |
+
+Not used: the Selects 2023 figures. They are in the Selects dataset on SWISSUbase, which needs a
+login. No published 2023 share was found.
+
 ## SRG poll, second wave
 
 Copyright SRF. Used as quoted figures with source.
