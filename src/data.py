@@ -7,6 +7,7 @@ Outputs in data/processed/:
   vote_canton.csv      one row per vote and canton: yes share, valid votes, camp strengths
   party_strength.csv   canton party strength per National Council election (Swissvotes party codes)
   turnout.csv          canton turnout per National Council election, in percent
+  party_agreement.csv  how often two parties made the same recommendation (2011 to 2024)
   persona_cells.csv    Swiss citizens 18+ (2025) per canton x age band x sex x urban type x language region
   canton_features.csv  canton shares derived from persona_cells
   education_region.csv education of Swiss citizens 15+ (2025) per BFS major region
@@ -142,6 +143,40 @@ def build_votes(sv: pd.DataFrame) -> pd.DataFrame:
         v[f"rec_{p}"] = sv[f"p-{p}"].map(REC)
     v["election_year"] = [last_election_year(d) for d in v["date"]]
     return v
+
+
+AGREEMENT_PARTIES = ["svp", "sps", "fdp", "mitte", "gps", "glp", "evp", "edu", "pda", "lega", "mcg"]
+
+
+def build_party_agreement(votes: pd.DataFrame, since: str = "2011-01-01", until: str = "2025-01-01",
+                          min_votes: int = 10) -> pd.DataFrame:
+    """Share of federal votes in which two parties made the same yes or no recommendation.
+
+    Used to pick a persona's second party. The window ends before the backtest votes. Before
+    the Centre existed (2021), the recommendation of the CVP stands in for it.
+
+    Args:
+        votes: One row per vote with columns date and rec_<party>.
+        since: First vote date included.
+        until: First vote date no longer included.
+        min_votes: Pairs with fewer votes in which both parties said yes or no are left out.
+
+    Returns:
+        One row per ordered pair: party, other, n_votes, agreement (percent).
+    """
+    v = votes[(pd.to_datetime(votes["date"]) >= since) & (pd.to_datetime(votes["date"]) < until)].copy()
+    v["rec_mitte"] = v["rec_mitte"].fillna(v["rec_cvp"])
+    rows = []
+    for a in AGREEMENT_PARTIES:
+        for b in AGREEMENT_PARTIES:
+            if a == b:
+                continue
+            both = v[f"rec_{a}"].isin(["yes", "no"]) & v[f"rec_{b}"].isin(["yes", "no"])
+            if both.sum() < min_votes:
+                continue
+            same = (v.loc[both, f"rec_{a}"] == v.loc[both, f"rec_{b}"]).mean()
+            rows.append({"party": a, "other": b, "n_votes": int(both.sum()), "agreement": round(100.0 * same, 1)})
+    return pd.DataFrame(rows)
 
 
 def build_vote_canton(sv: pd.DataFrame, votes: pd.DataFrame, ps: pd.DataFrame) -> pd.DataFrame:
@@ -314,6 +349,7 @@ def main() -> None:
     edu = build_education()
     ps.to_csv(OUT / "party_strength.csv", index=False)
     turnout.to_csv(OUT / "turnout.csv", index=False)
+    build_party_agreement(votes).to_csv(OUT / "party_agreement.csv", index=False)
     votes.to_csv(OUT / "votes.csv", index=False)
     vc.to_csv(OUT / "vote_canton.csv", index=False)
     cells.to_csv(OUT / "persona_cells.csv", index=False)
