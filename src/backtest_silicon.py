@@ -55,7 +55,8 @@ def party_minority_share(answers: pd.DataFrame, min_size: int = 20) -> pd.Series
     """Per vote, the share of personas who vote against the majority of their own party.
 
     Each party with at least `min_size` personas counts once, whatever its size. It does
-    not need a recommendation, so it also covers parties that left the vote free.
+    not need a recommendation, so it also covers parties that left the vote free. Personas
+    without a party (party "none", prompt v2) are left out.
 
     Args:
         answers: One row per answer with columns anr, party and choice.
@@ -64,7 +65,7 @@ def party_minority_share(answers: pd.DataFrame, min_size: int = 20) -> pd.Series
     Returns:
         Percent per vote, indexed by anr. 0 means every party votes as one block.
     """
-    by_party = answers.groupby(["anr", "party"])["choice"]
+    by_party = answers[answers["party"] != "none"].groupby(["anr", "party"])["choice"]
     yes = by_party.apply(lambda s: (s == "yes").mean())
     size = by_party.size()
     minority = np.minimum(yes, 1 - yes)[size >= min_size]

@@ -148,3 +148,20 @@ def test_attachment_counts_and_second_party():
     assert (lean.loc[lean["party"].isin(["other", "glp"]), "second_party"] == "").all()  # no agreement data
     assert (out.loc[out["attachment"] != "lean", "second_party"] == "").all()
     assert out.equals(assign_attachment(personas, strength, agreement, seed=1))  # reproducible
+
+
+def test_prompt_v2_party_tie_and_own_recommendation():
+    """The persona sees only its own party's recommendation; no party means no party line."""
+    from src.silicon import own_party_rec_text, party_tie_text
+
+    vote = pd.Series({"rec_svp": "no", "rec_gps": "free"})
+    base = {"persona_id": "p1"}
+    assert party_tie_text({**base, "party": "none", "attachment": "none"}) == \
+        "You do not feel close to any political party."
+    assert "on some issues you have also agreed with FDP" in party_tie_text(
+        {**base, "party": "svp", "attachment": "lean", "second_party": "fdp"})
+    assert "agreed" not in party_tie_text({**base, "party": "other", "attachment": "lean", "second_party": ""})
+    assert own_party_rec_text({"party": "svp"}, vote) == "Your party (SVP) recommends No."
+    assert own_party_rec_text({"party": "gps"}, vote) == "Your party (Greens) leaves the vote free."
+    assert own_party_rec_text({"party": "none"}, vote) == ""
+    assert own_party_rec_text({"party": "other"}, vote) == ""
