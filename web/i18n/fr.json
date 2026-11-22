@@ -23,7 +23,7 @@
   "proof_tag": "Tag Git",
   "proof_hash": "SHA-256",
   "not_created": "Pas encore créé",
-  "footer": "Un projet de cours de Ben, David et Simone. Les électeurs simulés ne sont pas de vraies personnes. Quatre objets forment un très petit échantillon : c'est une comparaison, pas une preuve.",
+  "footer": "Un projet du cours Human Centered AI à l'Université de Zurich (UZH), par Ben, David et Simone. Les électeurs simulés ne sont pas de vraies personnes. Quatre objets forment un très petit échantillon : c'est une comparaison, pas une preuve.",
   "error_title": "La page n'a pas pu charger ses données",
   "error_detail": "Rechargez la page. Si le message reste, un fichier de données manque.",
   "needs_voters": "Requiert la majorité du peuple.",

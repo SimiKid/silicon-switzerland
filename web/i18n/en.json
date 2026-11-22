@@ -23,7 +23,7 @@
   "proof_tag": "Git tag",
   "proof_hash": "SHA-256",
   "not_created": "Not created yet",
-  "footer": "A course project by Ben, David and Simone. The simulated voters are not real people. Four proposals are a very small sample: this is a comparison, not proof.",
+  "footer": "A project in the Human Centered AI course at the University of Zurich (UZH), by Ben, David and Simone. The simulated voters are not real people. Four proposals are a very small sample: this is a comparison, not proof.",
   "error_title": "The page could not load its data",
   "error_detail": "Reload the page. If this stays, a data file is missing.",
   "needs_voters": "Needs a majority of the voters.",
