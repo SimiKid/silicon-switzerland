@@ -56,6 +56,7 @@ M1 and M2 are done: both approaches are backtested. See `outputs/backtest_report
 | `data/raw/` | Downloads, never edited. Listed in `docs/data_sources.md` with hashes |
 | `data/benchmarks/srg_wave2.yaml` | SRG poll values. Benchmark only, never a model input |
 | `docs/design_proposal.md` | Design, cost estimate, open decisions |
+| `docs/model_handover.md` | Backtest findings, explanations and open decisions for the modelling work |
 | `docs/frontend.md` | Frontend guide: how it works, design rules, poll privacy rules |
 | `docs/decisions.md`, `docs/limitations.md`, `docs/verification_log.md` | Project logs |
 | `predictions/` | Frozen predictions. Later runs go to `predictions/post_hoc/` |
