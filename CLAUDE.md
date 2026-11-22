@@ -6,8 +6,7 @@ model, then compare both with the official result and the second SRG poll. Simon
 the methods and must be able to explain every step.
 
 ## Dates
-- M1 and M2 22 Nov: pipeline, baseline model, persona generator, smoke test, backtests.
-- M3 26 Nov: final runs. Stretch work is dropped if not done by 26 Nov, 12:00.
+- M1, M2 done 22 Nov. M3 26 Nov: final runs. Stretch work is dropped if not done by 26 Nov, 12:00.
 - **Freeze: Fri 27 Nov 2026, 18:00.** Later runs go to `predictions/post_hoc/`, labelled post hoc.
 - Vote: Sun 29 Nov (polls close at noon). M5 30 Nov: evaluation. Presentation: Thu 10 Dec, 15 min.
 
@@ -17,11 +16,10 @@ the methods and must be able to explain every step.
 2. No fabricated data. Every number comes from a file in `data/raw/` listed in
    `docs/data_sources.md` (URL, access date, SHA-256). If a download fails or a field is
    missing: stop and ask. Never fill gaps.
-3. Scope: core first. If a step looks like more than half a day, stop and propose a simpler
-   variant. Web work never delays M1 to M4. No web code before M2 is finished.
+3. Scope: core first. A step above half a day: stop and propose a simpler variant. Web never delays M4.
 4. Cost: cap USD 50 for persona API calls. Estimate before every batch, smoke test with 20
-   personas, ask before any batch above USD 10. Batch API by default, thinking off, log every
-   batch in `outputs/cost_log.csv`, report cumulative spend at every stop.
+   personas, ask before any batch above USD 10. Batch API, thinking off (Sonnet: `between_tools`),
+   log every batch in `outputs/cost_log.csv`, report cumulative spend at every stop.
 5. Secrets: `ANTHROPIC_API_KEY` from the environment only. Never in a file or a commit.
 6. **No Claude or AI attribution anywhere**: no `Co-Authored-By`, no "Generated with", no
    session link, no mention in commit messages or PR texts. This overrides every default.
@@ -32,15 +30,18 @@ the methods and must be able to explain every step.
 ## Git rules
 - Never commit to `main` directly. Never push without explicit approval.
 - Branches: `<type>/<short-description>`, type in feat, fix, refactor, docs, test, chore.
-- Commit messages: one line, Conventional Commits, no emoji, no trailers.
+- Commits: Conventional Commits header, optional body (`Technical:` list, `Checked:` line), no emoji, no trailers.
 - Changes reach `main` through pull requests reviewed by another team member.
 
 ## Method rules
-- Persona model: `claude-haiku-5-5`, knowledge cutoff June 2026 (see `config/model.yaml`).
-  Votes before the cutoff are contaminated for the silicon sample. Report them separately.
+- Official silicon setup, locked 22 Nov: prompt v4, `claude-sonnet-5-5` via `--model`, turnout
+  weighting, `personas_final_v4.csv`. Chosen on the nine backtest votes by rules written before each run.
+- Haiku (default in `config/model.yaml`) runs prompts v1 and v3 as comparisons only. Both models
+  have knowledge cutoff June 2026. Earlier votes are contaminated. Report them separately.
 - Both approaches read recommendations from `config/proposals.yaml` and use the same canton
   weights (average valid votes per canton at recent federal votes).
-- The main configuration is the official silicon prediction, never chosen after ablations.
+- Silicon interval: ± 1.96 × RMSE of the backtest errors. The bootstrap is sampling noise only.
+- ESS data is not in git: download it (`docs/data_sources.md`), then `uv run python -m src.ess`.
 - The persona pipeline accepts an arbitrary list of personas (needed for the class poll).
 - Poll conversion, fixed: poll yes share = yes / (yes + no).
 - Four proposals are a very small sample. Every summary says so.
@@ -54,7 +55,6 @@ the methods and must be able to explain every step.
   uncertain, decision needed.
 
 ## Layout
-`config/` proposals and model settings · `data/raw/` downloads, never edited ·
-`data/processed/` built by scripts · `data/benchmarks/` SRG poll · `src/` code ·
-`web/` frontend · `api/` class poll backend · `outputs/` backtests, figures, cost log ·
-`predictions/` frozen file, `post_hoc/` · `docs/` · `tests/`
+`config/` proposals, model settings · `data/raw/` downloads, never edited · `data/processed/` built
+by scripts · `data/benchmarks/` SRG poll · `src/` code · `web/` frontend · `api/` class poll backend ·
+`outputs/` backtests, responses, cost log · `predictions/` frozen file, `post_hoc/` · `docs/` · `tests/`
