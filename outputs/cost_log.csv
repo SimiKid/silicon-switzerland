@@ -8,3 +8,5 @@ timestamp,run_id,purpose,model,batch,calls,input_tokens,cache_read_tokens,output
 2026-11-22T20:14:29,backtest_norecs,"ablation B no recs, 1000 personas x 9 votes",claude-haiku-5-5,1,9000,1695239,8914136,780407,0.3247,0.9894
 2026-11-22T20:29:43,smoke_v2,smoke 20 personas prompt v2,claude-haiku-5-5,0,20,11589,12012,1772,0.0024,0.9918
 2026-11-22T20:37:56,backtest_v2,"prompt v2, 1000 personas x 9 votes",claude-haiku-5-5,1,9000,1566598,8935094,738795,0.3079,1.2997
+2026-11-22T20:49:28,baseline_nopersona,"no-persona baseline, 20 per vote",claude-haiku-5-5,0,180,64301,126999,13398,0.0157,1.3154
+2026-11-22T20:50:01,baseline_nopersona_norecs,"no-persona baseline, 20 per vote",claude-haiku-5-5,0,180,61034,120306,13403,0.0152,1.3306
