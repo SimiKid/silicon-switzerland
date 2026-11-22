@@ -14,6 +14,7 @@ Examples
   uv run python -m src.silicon run --run final --anr 690 691 692 693 --personas data/processed/personas_final_v2.csv --mode batch
   uv run python -m src.silicon run --run final_v1 --prompt v1 --anr 690 691 692 693 --personas data/processed/personas_final.csv --mode batch
   uv run python -m src.silicon probe --anr 677 688 689             ask the model for past results, no persona
+  uv run python -m src.silicon baseline --anr 677 688 689 --repeats 20   vote without persona (model's own lean)
 
 Rules built in
   - The prompt holds no poll numbers and no media forecasts. No tools are passed.
@@ -93,6 +94,12 @@ SCHEMA_V2 = {
     "additionalProperties": False,
 }
 PROMPTS = ("v1", "v2")
+# Diagnostic only: the same proposal block as v2, but the voter has no attributes at all.
+NO_PERSONA_TEXT = (
+    "## Who you are\nYou are a Swiss citizen who is eligible to vote."
+    "\n\n## Your answer\nDecide as this person: would you vote yes or no? "
+    "Give one sentence of reasoning in your own words."
+)
 
 
 def load_config() -> dict:
@@ -223,6 +230,9 @@ def build_params(cfg: dict, anr: str, text: dict, vote: pd.Series, persona: dict
     elif prompt == "v1":
         shared = proposal_block(anr, text, vote, order, with_recs)
         persona_text, schema = persona_block(persona, with_party), SCHEMA
+    elif prompt == "no_persona":
+        shared = proposal_block(anr, text, vote, order, with_recs, party_recs=False)
+        persona_text, schema = NO_PERSONA_TEXT, SCHEMA_V2
     else:
         raise ValueError(f"unknown prompt version {prompt!r}")
     return {
@@ -382,6 +392,42 @@ def probe(anrs: list[str]) -> None:
     log_cost("knowledge_probe", "probe", cfg["persona_model"]["id"], False, records, cfg)
 
 
+def baseline(anrs: list[str], repeats: int, mode: str, with_recs: bool) -> pd.DataFrame:
+    """Ask the model to vote with no persona, `repeats` times per vote, and compare the yes
+    share with the real result. Shows the model's own lean before any persona is added.
+
+    The repeats differ only in the order of the two argument blocks and in sampling (the
+    temperature of the persona model cannot be set). Answers are cached like every run, so
+    calling this again only prints the table.
+
+    Args:
+        anrs: Vote numbers.
+        repeats: Calls per vote.
+        mode: "sync" or "batch".
+        with_recs: Include the Federal Council and Parliament recommendations.
+
+    Returns:
+        One row per vote: n, yes share in percent, real yes share, difference.
+    """
+    run_name = "baseline_nopersona" + ("" if with_recs else "_norecs")
+    ids = pd.DataFrame({"persona_id": [f"b{i:03d}" for i in range(repeats)]})
+    out = run(run_name, anrs, ids, mode, f"no-persona baseline, {repeats} per vote",
+              with_recs=with_recs, prompt="no_persona")
+    rows = [json.loads(line) for line in out.open()]
+    ans = pd.DataFrame([{"anr": r["anr"], "yes": json.loads(r["raw"])["choice"] == "yes"} for r in rows
+                        if r["anr"] in anrs])
+    from src.statmodel import actual_national  # same definition of the real result as the backtest
+
+    truth = actual_national(pd.read_csv(P / "vote_canton.csv", dtype={"anr": str}, parse_dates=["date"]))
+    table = ans.groupby("anr")["yes"].agg(n="size", model_yes=lambda y: 100.0 * y.mean())
+    table["actual"] = [truth[a] for a in table.index]
+    table["difference"] = table["model_yes"] - table["actual"]
+    print(table.round(1).to_string())
+    print(f"mean difference {table['difference'].mean():.1f} points; model says yes on "
+          f"{(table['model_yes'] > 50).sum()} of {len(table)} votes, reality on {(table['actual'] > 50).sum()}")
+    return table
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -402,6 +448,11 @@ def main() -> None:
     r.add_argument("--prompt", choices=PROMPTS, default="v2")
     pb = sub.add_parser("probe")
     pb.add_argument("--anr", nargs="+", required=True)
+    bl = sub.add_parser("baseline")
+    bl.add_argument("--anr", nargs="+", required=True)
+    bl.add_argument("--repeats", type=int, default=20)
+    bl.add_argument("--mode", choices=["sync", "batch"], default="sync")
+    bl.add_argument("--no-recs", action="store_true")
     a = ap.parse_args()
 
     if a.cmd == "show":
@@ -417,6 +468,8 @@ def main() -> None:
         if a.limit:
             personas = personas.head(a.limit)
         run(a.run, a.anr, personas, a.mode, a.purpose or a.run, not a.no_party, not a.no_recs, prompt=a.prompt)
+    elif a.cmd == "baseline":
+        baseline(a.anr, a.repeats, a.mode, not a.no_recs)
     else:
         probe(a.anr)
 
