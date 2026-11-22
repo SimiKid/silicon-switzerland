@@ -18,14 +18,33 @@ What was checked, against what, with what result.
 | 2026-11-22 | Persona model ID and knowledge cutoff | Anthropic models overview | `claude-haiku-5-5`, reliable knowledge cutoff and training data cutoff both "Jun 2026". |
 | 2026-11-22 | Prices | Anthropic pricing page | Haiku 5.5 USD 0.10 / 0.50, batch 0.05 / 0.25. Sonnet 5.5 USD 2 / 10, batch 1 / 5. Brief values confirmed. Batch and caching discounts stack. |
 | 2026-11-22 | Temperature setting | Anthropic SDK reference bundled with the tooling | Haiku 5.5 rejects non-default sampling parameters. The brief's "temperature in config" cannot be implemented. Not yet tested with a live call. |
-| 2026-11-22 | Municipality file | Row and class counts | 2,110 municipalities, 26 cantons. Urban/rural classes 1: 509, 2: 580, 3: 1,021. Language regions 1: 1,374, 2: 606, 3: 115, 4: 15. Code labels still to be confirmed from the BFS documentation. |
+| 2026-11-22 | Municipality file | Row and class counts | 2,110 municipalities, 26 cantons. Urban/rural classes 1: 509, 2: 580, 3: 1,021. Language regions 1: 1,374, 2: 606, 3: 115, 4: 15. Superseded by the 31 Dec 2025 file, see below. |
 
 ## Not verified
 
 - Party recommendations against party websites.
-- The meaning of the numeric codes in `STALAN2020` and `SPRGEB2020` (assumed 1 urban, 2
-  intermediate, 3 rural and 1 German, 2 French, 3 Italian, 4 Romansh from the class sizes).
 - A live API call. No key was available.
+
+## 22 November, M1 and M2
+
+| Date | What | Checked against | Result |
+|---|---|---|---|
+| 2026-11-22 | Municipality codes | Known municipalities | Zurich urban and German, Geneva French, Lugano Italian, Scuol Romansh, Zwischbergen rural. Codes confirmed. |
+| 2026-11-22 | Population table matches municipality file | Join on municipality number | 100 percent of persons matched with the 31 Dec 2025 municipality state. The 1 Jan 2026 state missed 7 municipalities (0.15 percent of persons). |
+| 2026-11-22 | Swiss adults in the persona population | Sum of the table | 5,426,825 Swiss citizens aged 18+. BFS reported 5,677,306 eligible voters on 27 Sep 2026, which includes Swiss abroad. |
+| 2026-11-22 | Canton results reproduce national results | Valid-vote weighted canton mean vs Swissvotes national share, 395 votes since 1981 | Largest difference 0.09 points (vote 677), otherwise at most 0.02. |
+| 2026-11-22 | Canton results after March 2024 | Swissvotes has none. Filled from 9 BFS files, matched by date and number. | 25 proposals filled, all with 26 cantons. |
+| 2026-11-22 | BFS vs Swissvotes national share | 25 proposals 2024 to 2026 | One difference above 0.02 points: vote 677, Swissvotes 30.16, BFS 30.25. Logged in `data/processed/bfs_swissvotes_differences.csv`. |
+| 2026-11-22 | Party strength table | Swissvotes national strengths 2023 | Identical (SVP 27.93, SP 18.27, FDP 14.25, Mitte 14.06). |
+| 2026-11-22 | Deviating canton sections | Vote 690, Geneva | SP Geneva recommends no, so the yes camp in Geneva is 30.7 percent instead of about 49. Applied as intended. |
+| 2026-11-22 | Persona sample of 3,000 | Marginals | 53 percent women, 29 percent aged 65+, 74 percent German region, SVP 29 percent. Smallest canton 54 personas. |
+| 2026-11-22 | Forward validation uses only earlier votes | Test `test_forward_validation_never_trains_on_the_test_date` | Passes. 7 tests pass. |
+| 2026-11-22 | Prompt texts contain no poll information | Keyword scan and reading | Only hits are "pollution" and "pollutants". |
 | 2026-11-22 | Dashboard pending state | Browser at 375 px light, 375 px dark and 800 px dark | Renders without horizontal scroll, dates come from `web/data/proposals.json`. Not checked at projector width (1280 px screenshot failed). |
+| 2026-11-22 | Live API settings | Smoke test, 20 calls | Thinking off, effort low, no temperature and JSON schema all accepted. 20 of 20 valid answers. Measured about 1,315 input tokens (678 from cache) and 90 output tokens per call. |
+| 2026-11-22 | Silicon backtest completeness | 9,000 requests | 9,000 succeeded, 0 failed, 0 unparseable. Batch finished in 12 minutes. |
+| 2026-11-22 | Cost estimate vs actual | Design proposal estimated USD 1.05 for a 12,000-call backtest | 9,000 calls cost USD 0.34. Cumulative spend USD 0.34. |
+| 2026-11-22 | Do personas just follow party cues? | Share of answers equal to the party recommendation | 96.1 percent of 8,409 answers. Yes. |
+| 2026-11-22 | Bootstrap interval coverage | 9 backtest votes | Covers the actual result once. Too narrow. |
 | 2026-11-22 | Official names of the four proposals per language | admin.ch overview pages in de, fr, it, en (read in a browser) against the BFS result file | Short names taken from admin.ch. The full titles in the BFS file are consistent with them. English differs slightly between the two official sources: admin.ch writes "by increasing the VAT rate", BFS "by increasing the Rate of VAT". The page uses the BFS wording. |
 | 2026-11-22 | Language switch | Browser at 375 px, all four languages | Every text filled, no horizontal scroll, dates and times localised, choice kept in the URL. French and Italian interface text not yet read by a native speaker. |

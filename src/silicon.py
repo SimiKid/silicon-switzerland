@@ -1,0 +1,343 @@
+"""Approach A: silicon sample. One API call per persona and proposal.
+
+Examples
+  uv run python -m src.silicon show --anr 689                      print one full prompt, no API call
+  uv run python -m src.silicon run --run smoke --anr 689 --personas data/processed/personas_smoke.csv --mode sync
+  uv run python -m src.silicon run --run final --anr 690 691 692 693 --personas data/processed/personas_final.csv --mode batch
+  uv run python -m src.silicon probe --anr 677 688 689             ask the model for past results, no persona
+
+Rules built in
+  - The prompt holds no poll numbers and no media forecasts. No tools are passed.
+  - Every raw response is appended to outputs/responses/<run>.jsonl. A call that is already
+    in that file is never made again.
+  - Tokens and cost of every invocation are appended to outputs/cost_log.csv.
+  - The API key is read from the environment by the SDK.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import hashlib
+import json
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+from src.personas import CANTON_NAME
+
+P = Path("data/processed")
+RESP = Path("outputs/responses")
+COST_LOG = Path("outputs/cost_log.csv")
+
+PARTY_NAME = {
+    "svp": "SVP (Swiss People's Party)", "sps": "SP (Social Democratic Party)",
+    "fdp": "FDP (The Liberals)", "mitte": "The Centre (Die Mitte)", "cvp": "CVP (Christian Democrats)",
+    "bdp": "BDP (Conservative Democrats)", "gps": "the Greens", "glp": "GLP (Green Liberals)",
+    "evp": "EVP (Evangelical People's Party)", "edu": "EDU (Federal Democratic Union)",
+    "pda": "PdA (Party of Labour)", "lega": "Lega dei Ticinesi", "mcg": "MCG (Geneva Citizens' Movement)",
+    "sd": "Swiss Democrats", "lps": "Liberal Party", "ucsp": "Christian Social Party",
+    "other": "a small party that is not one of the main national parties",
+}
+PARTY_SHORT = {"svp": "SVP", "sps": "SP", "fdp": "FDP", "mitte": "The Centre", "cvp": "CVP", "bdp": "BDP",
+               "gps": "Greens", "glp": "GLP", "evp": "EVP", "edu": "EDU", "pda": "PdA", "lega": "Lega",
+               "mcg": "MCG", "sd": "SD", "lps": "LPS", "ucsp": "CSP"}
+REC_ORDER = ["svp", "sps", "fdp", "mitte", "cvp", "bdp", "gps", "glp", "evp", "edu", "pda", "lega", "mcg"]
+LEGAL_TEXT = {
+    "mandatory_referendum": "Mandatory referendum (change to the Federal Constitution). It needs a majority of the voters and a majority of the cantons.",
+    "optional_referendum": "Optional referendum on a law passed by Parliament. It needs a majority of the voters.",
+    "popular_initiative": "Popular initiative (change to the Federal Constitution). It needs a majority of the voters and a majority of the cantons.",
+    "counter_proposal": "Direct counter-proposal of Parliament to a popular initiative. It needs a majority of the voters and a majority of the cantons.",
+}
+EDU_TEXT = {"compulsory": "compulsory school", "upper_secondary": "an apprenticeship or upper secondary school",
+            "tertiary": "a tertiary degree (university, university of applied sciences or higher vocational education)"}
+URBAN_TEXT = {"urban": "an urban", "intermediate": "a suburban or small-town", "rural": "a rural"}
+AGE_TEXT = {"18-29": "between 18 and 29", "30-44": "between 30 and 44", "45-64": "between 45 and 64", "65+": "65 or older"}
+
+SYSTEM = (
+    "You take part in a research simulation of a Swiss federal popular vote. "
+    "You answer as one specific Swiss voter who is described in the message. "
+    "Stay in that person's perspective and decide as that person plausibly would, "
+    "not as an informed analyst. Answer only with the requested JSON object."
+)
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "votes": {"type": "boolean", "description": "true if this person takes part in this vote"},
+        "choice": {"type": "string", "enum": ["yes", "no"],
+                   "description": "how this person votes, or would vote if they had to"},
+        "reason": {"type": "string", "description": "one sentence in the person's own words"},
+    },
+    "required": ["votes", "choice", "reason"],
+    "additionalProperties": False,
+}
+
+
+def load_config() -> dict:
+    return yaml.safe_load(Path("config/model.yaml").read_text())
+
+
+def load_texts() -> dict:
+    return {str(k): v for k, v in yaml.safe_load(Path("config/proposal_texts.yaml").read_text())["proposals"].items()}
+
+
+def load_votes() -> pd.DataFrame:
+    return pd.read_csv(P / "votes.csv", dtype={"anr": str}, parse_dates=["date"]).set_index("anr")
+
+
+def recommendations_block(vote: pd.Series) -> str:
+    """Recommendations from Swissvotes, the same source the statistical model uses."""
+    word = {"yes": "Yes", "no": "No"}
+    lines = [f"Federal Council: {word.get(vote['fc_pos'], 'no recommendation')}.",
+             f"Parliament: {word.get(vote['parl_pos'], 'no recommendation')}"]
+    if pd.notna(vote["nr_yes"]) and pd.notna(vote["sr_yes"]):
+        lines[-1] += (f" (National Council {int(vote['nr_yes'])} yes to {int(vote['nr_no'])} no, "
+                      f"Council of States {int(vote['sr_yes'])} yes to {int(vote['sr_no'])} no)")
+    lines[-1] += "."
+    groups: dict[str, list[str]] = {"yes": [], "no": [], "free": []}
+    for p in REC_ORDER:
+        rec = vote.get(f"rec_{p}")
+        if rec in groups:
+            groups[rec].append(PARTY_SHORT[p])
+    lines.append("Parties recommending Yes: " + (", ".join(groups["yes"]) or "none") + ".")
+    lines.append("Parties recommending No: " + (", ".join(groups["no"]) or "none") + ".")
+    if groups["free"]:
+        lines.append("Parties leaving the vote free: " + ", ".join(groups["free"]) + ".")
+    return "\n".join(lines)
+
+
+def proposal_block(anr: str, text: dict, vote: pd.Series, pro_first: bool, with_recs: bool = True) -> str:
+    pro = "### Arguments in favour\n" + "\n".join(f"- {x}" for x in text["arguments_for"])
+    con = "### Arguments against\n" + "\n".join(f"- {x}" for x in text["arguments_against"])
+    parts = [
+        f"## The proposal\nFederal popular vote of {vote['date'].strftime('%-d %B %Y')}.",
+        f"Title: {text['title']}",
+        f"Type of vote: {LEGAL_TEXT[vote['legal_form']]}",
+        "### What it is about\n" + text["summary"].strip(),
+        pro if pro_first else con,
+        con if pro_first else pro,
+    ]
+    if with_recs:
+        parts.append("### Official recommendations\n" + recommendations_block(vote))
+    return "\n\n".join(parts)
+
+
+def persona_block(p: dict, with_party: bool = True) -> str:
+    s = (f"## Who you are\nYou are a Swiss citizen, {p['sex']}, aged {AGE_TEXT[p['age_band']]}. "
+         f"You live in {URBAN_TEXT[p['urban']]} municipality in the {p['language_region']}-speaking part "
+         f"of the canton of {CANTON_NAME[p['canton']]}. Your highest completed education is {EDU_TEXT[p['education']]}.")
+    if with_party:
+        s += f" The party you feel closest to is {PARTY_NAME[p['party']]}."
+    if p.get("extra"):
+        s += " " + str(p["extra"])
+    return s + (
+        "\n\n## Your answer\nDecide as this person. Not everyone takes part in every vote: "
+        "set \"votes\" to false if this person would probably not vote. Always give a \"choice\" "
+        "(how the person votes, or would vote if they had to) and one sentence of reasoning."
+    )
+
+
+def pro_first(persona_id: str, anr: str) -> bool:
+    """Fixed pseudo-random order of the two argument blocks, to balance order effects."""
+    return int(hashlib.sha256(f"{persona_id}|{anr}".encode()).hexdigest(), 16) % 2 == 0
+
+
+def build_params(cfg: dict, anr: str, text: dict, vote: pd.Series, persona: dict,
+                 with_party: bool = True, with_recs: bool = True) -> dict:
+    req = cfg["request"]
+    shared = proposal_block(anr, text, vote, pro_first(persona["persona_id"], anr), with_recs)
+    return {
+        "model": cfg["persona_model"]["id"],
+        "max_tokens": req["max_tokens"],
+        "thinking": {"type": "disabled"},
+        "output_config": {"effort": req["effort"], "format": {"type": "json_schema", "schema": SCHEMA}},
+        "system": SYSTEM,
+        "messages": [{"role": "user", "content": [
+            {"type": "text", "text": shared, "cache_control": {"type": "ephemeral"}},
+            {"type": "text", "text": persona_block(persona, with_party)},
+        ]}],
+    }
+
+
+def cost_usd(cfg: dict, usage: dict, batch: bool) -> float:
+    pr = cfg["prices_usd_per_mtok"][cfg["persona_model"]["id"]]
+    f = 0.5 if batch else 1.0
+    return f * (usage["input_tokens"] * pr["input"] + usage["cache_read_input_tokens"] * pr["cache_read"]
+                + usage["cache_creation_input_tokens"] * pr["cache_write_5m"]
+                + usage["output_tokens"] * pr["output"]) / 1e6
+
+
+def _usage(msg) -> dict:
+    u = msg.usage
+    return {"input_tokens": u.input_tokens or 0, "output_tokens": u.output_tokens or 0,
+            "cache_read_input_tokens": getattr(u, "cache_read_input_tokens", 0) or 0,
+            "cache_creation_input_tokens": getattr(u, "cache_creation_input_tokens", 0) or 0}
+
+
+def _record(custom_id: str, meta: dict, msg) -> dict:
+    text = next((b.text for b in msg.content if b.type == "text"), "")
+    return {"custom_id": custom_id, **meta, "model": msg.model, "stop_reason": msg.stop_reason,
+            "raw": text, "usage": _usage(msg), "ts": dt.datetime.now(dt.timezone.utc).isoformat()}
+
+
+def log_cost(run: str, purpose: str, model: str, batch: bool, records: list[dict], cfg: dict) -> float:
+    tot = {k: sum(r["usage"][k] for r in records) for k in
+           ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")}
+    cost = cost_usd(cfg, tot, batch)
+    prev = 0.0
+    if COST_LOG.exists():
+        rows = list(csv.DictReader(COST_LOG.open()))
+        if rows:
+            prev = float(rows[-1]["cumulative_usd"])
+    with COST_LOG.open("a", newline="") as f:
+        csv.writer(f).writerow([dt.datetime.now().isoformat(timespec="seconds"), run, purpose, model,
+                                int(batch), len(records), tot["input_tokens"] + tot["cache_creation_input_tokens"],
+                                tot["cache_read_input_tokens"], tot["output_tokens"],
+                                f"{cost:.4f}", f"{prev + cost:.4f}"])
+    print(f"cost of this invocation: USD {cost:.4f}, cumulative USD {prev + cost:.4f}")
+    return cost
+
+
+def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpose: str,
+        with_party: bool = True, with_recs: bool = True, workers: int = 8) -> Path:
+    import anthropic
+
+    cfg, texts, votes = load_config(), load_texts(), load_votes()
+    client = anthropic.Anthropic()
+    RESP.mkdir(parents=True, exist_ok=True)
+    out = RESP / f"{run_name}.jsonl"
+    done = set()
+    if out.exists():
+        done = {json.loads(line)["custom_id"] for line in out.open() if line.strip()}
+    todo = []
+    for anr in anrs:
+        if anr not in texts:
+            raise KeyError(f"no proposal text for vote {anr} in config/proposal_texts.yaml")
+        for p in personas.to_dict("records"):
+            cid = f"{anr.replace('.', '-')}_{p['persona_id']}"
+            if cid not in done:
+                meta = {"anr": anr, "persona_id": p["persona_id"], "with_party": with_party, "with_recs": with_recs}
+                todo.append((cid, meta, build_params(cfg, anr, texts[anr], votes.loc[anr], p, with_party, with_recs)))
+    print(f"run {run_name}: {len(todo)} calls to make, {len(done)} already cached")
+    if not todo:
+        return out
+    records: list[dict] = []
+    if mode == "sync":
+        def call(item):
+            cid, meta, params = item
+            return _record(cid, meta, client.messages.create(**params))
+        with ThreadPoolExecutor(max_workers=workers) as ex, out.open("a") as f:
+            for rec in ex.map(call, todo):
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                f.flush()
+                records.append(rec)
+    else:
+        from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+        from anthropic.types.messages.batch_create_params import Request
+
+        metas = {cid: meta for cid, meta, _ in todo}
+        batch = client.messages.batches.create(requests=[
+            Request(custom_id=cid, params=MessageCreateParamsNonStreaming(**params)) for cid, _, params in todo])
+        (RESP / f"{run_name}.batch_id").write_text(batch.id)
+        print(f"batch {batch.id} submitted")
+        while True:
+            batch = client.messages.batches.retrieve(batch.id)
+            if batch.processing_status == "ended":
+                break
+            time.sleep(30)
+        failed = 0
+        with out.open("a") as f:
+            for res in client.messages.batches.results(batch.id):
+                if res.result.type != "succeeded":
+                    failed += 1
+                    continue
+                rec = _record(res.custom_id, metas[res.custom_id], res.result.message)
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                records.append(rec)
+        print(f"batch ended, {failed} requests failed (rerun the same command to retry them)")
+    log_cost(run_name, purpose, cfg["persona_model"]["id"], mode == "batch", records, cfg)
+    return out
+
+
+def load_answers(run_name: str, personas: pd.DataFrame) -> pd.DataFrame:
+    """Parsed answers joined with the persona attributes. Unparseable answers are dropped and counted."""
+    rows, bad = [], 0
+    for line in (RESP / f"{run_name}.jsonl").open():
+        r = json.loads(line)
+        try:
+            a = json.loads(r["raw"])
+            rows.append({"anr": r["anr"], "persona_id": r["persona_id"], "votes": bool(a["votes"]),
+                         "choice": a["choice"], "reason": a["reason"]})
+        except (json.JSONDecodeError, KeyError, TypeError):
+            bad += 1
+    if bad:
+        print(f"warning: {bad} responses in {run_name} could not be parsed (stop_reason refusal or truncation)")
+    return pd.DataFrame(rows).merge(personas, on="persona_id")
+
+
+def probe(anrs: list[str]) -> None:
+    """Ask the model, without persona, what the result of past votes was. Shows what it remembers."""
+    import anthropic
+
+    cfg, votes = load_config(), load_votes()
+    client = anthropic.Anthropic()
+    RESP.mkdir(parents=True, exist_ok=True)
+    records = []
+    with (RESP / "knowledge_probe.jsonl").open("a") as f:
+        for anr in anrs:
+            v = votes.loc[anr]
+            q = (f"Swiss federal popular vote of {v['date'].strftime('%-d %B %Y')}: \"{v['title_en']}\" "
+                 f"(German: \"{v['title_de']}\"). What was the national result? Reply with JSON: "
+                 "{\"known\": true or false, \"yes_share_percent\": number or null, \"accepted\": true, false or null}. "
+                 "Set known to false if you do not know the result. Do not guess.")
+            msg = client.messages.create(model=cfg["persona_model"]["id"], max_tokens=200,
+                                         thinking={"type": "disabled"}, output_config={"effort": "low"},
+                                         messages=[{"role": "user", "content": q}])
+            rec = _record(f"probe_{anr}", {"anr": anr, "actual_yes": v["yes_national"]}, msg)
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            records.append(rec)
+            print(anr, v["date"].date(), "actual", v["yes_national"], "->", rec["raw"].replace("\n", " ")[:160])
+    log_cost("knowledge_probe", "probe", cfg["persona_model"]["id"], False, records, cfg)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("show")
+    s.add_argument("--anr", required=True)
+    s.add_argument("--personas", default=str(P / "personas_final.csv"))
+    r = sub.add_parser("run")
+    r.add_argument("--run", required=True)
+    r.add_argument("--anr", nargs="+", required=True)
+    r.add_argument("--personas", required=True)
+    r.add_argument("--mode", choices=["sync", "batch"], default="batch")
+    r.add_argument("--purpose", default="")
+    r.add_argument("--no-party", action="store_true")
+    r.add_argument("--no-recs", action="store_true")
+    r.add_argument("--limit", type=int)
+    pb = sub.add_parser("probe")
+    pb.add_argument("--anr", nargs="+", required=True)
+    a = ap.parse_args()
+
+    if a.cmd == "show":
+        cfg, texts, votes = load_config(), load_texts(), load_votes()
+        p = pd.read_csv(a.personas).iloc[0].to_dict()
+        params = build_params(cfg, a.anr, texts[a.anr], votes.loc[a.anr], p)
+        print("SYSTEM:\n" + params["system"] + "\n\nUSER:")
+        full = "\n\n".join(b["text"] for b in params["messages"][0]["content"])
+        print(full)
+        print(f"\n[{len(params['system']) + len(full)} characters, roughly {(len(params['system']) + len(full)) // 3} tokens]")
+    elif a.cmd == "run":
+        personas = pd.read_csv(a.personas)
+        if a.limit:
+            personas = personas.head(a.limit)
+        run(a.run, a.anr, personas, a.mode, a.purpose or a.run, not a.no_party, not a.no_recs)
+    else:
+        probe(a.anr)
+
+
+if __name__ == "__main__":
+    main()

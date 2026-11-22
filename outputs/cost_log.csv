@@ -1,1 +1,4 @@
 timestamp,run_id,purpose,model,batch,calls,input_tokens,cache_read_tokens,output_tokens,cost_usd,cumulative_usd
+2026-11-22T16:45:10,smoke,smoke test 20 personas,claude-haiku-5-5,0,20,12745,13560,1792,0.0025,0.0025
+2026-11-22T16:45:28,knowledge_probe,probe,claude-haiku-5-5,0,9,1150,0,237,0.0002,0.0027
+2026-11-22T16:57:49,backtest,backtest 1000 personas x 9 votes,claude-haiku-5-5,1,9000,1697403,9993972,802769,0.3358,0.3385

@@ -21,10 +21,30 @@ The silicon sample needs an API key in the environment. It is never stored in th
 export ANTHROPIC_API_KEY=...
 ```
 
+## Commands
+
+```bash
+uv run python -m src.download      # BFS tables into data/raw/bfs/ (skips existing files)
+uv run python -m src.data          # build data/processed/
+uv run python -m src.personas --n 3000 --out data/processed/personas_final.csv
+uv run python -m src.statmodel     # forward validation of the statistical model
+uv run python -m src.statmodel --predict   # unfrozen predictions for the four proposals
+uv run python -m src.silicon show --anr 690   # print one full persona prompt, no API call
+uv run pytest
+```
+
+Paid runs (need the API key, cost is logged in `outputs/cost_log.csv`):
+
+```bash
+uv run python -m src.silicon run --run smoke --anr 689 --personas data/processed/personas_final.csv --limit 20 --mode sync
+uv run python -m src.silicon probe --anr 677 678 679 680 681 686 687 688 689
+uv run python -m src.silicon run --run backtest --anr 677 678 679 680 681 686 687 688 689 --personas data/processed/personas_backtest.csv --mode batch
+uv run python -m src.backtest_silicon --run backtest --personas data/processed/personas_backtest.csv   # free, scores the cached answers
+```
+
 ## Status
 
-M0 (setup and data reconnaissance) is done. No pipeline code exists yet. One-command runs are
-added here with M1.
+M1 and M2 are done: both approaches are backtested. See `outputs/backtest_report.md`.
 
 ## Where things are
 
@@ -32,9 +52,12 @@ added here with M1.
 |---|---|
 | `config/proposals.yaml` | The four proposals with recommendations and sources |
 | `config/model.yaml` | Persona model settings and prices |
+| `config/proposal_texts.yaml` | English proposal texts for the persona prompts |
 | `data/raw/` | Downloads, never edited. Listed in `docs/data_sources.md` with hashes |
 | `data/benchmarks/srg_wave2.yaml` | SRG poll values. Benchmark only, never a model input |
 | `docs/design_proposal.md` | Design, cost estimate, open decisions |
+| `docs/model_handover.md` | Backtest findings, explanations and open decisions for the modelling work |
+| `docs/frontend.md` | Frontend guide: how it works, design rules, poll privacy rules |
 | `docs/decisions.md`, `docs/limitations.md`, `docs/verification_log.md` | Project logs |
 | `predictions/` | Frozen predictions. Later runs go to `predictions/post_hoc/` |
 

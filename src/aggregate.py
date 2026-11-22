@@ -1,0 +1,77 @@
+"""Canton weights, aggregation of persona answers, bootstrap, poll conversion.
+
+These functions decide the reported numbers, so they are covered by tests.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+
+def canton_weights(vote_canton: pd.DataFrame, before: str | pd.Timestamp, n_votes: int = 12) -> pd.Series:
+    """Weight of each canton = its share of valid votes, averaged over the last `n_votes`
+    federal proposals with results strictly before `before`. Sums to 1."""
+    vc = vote_canton.copy()
+    vc["date"] = pd.to_datetime(vc["date"])
+    vc = vc[(vc["date"] < pd.Timestamp(before)) & vc["valid_votes"].notna()]
+    last = vc.drop_duplicates("anr").sort_values(["date", "anr"]).tail(n_votes)["anr"]
+    if len(last) < n_votes:
+        raise ValueError(f"only {len(last)} votes with valid-vote counts before {before}")
+    mean_valid = vc[vc["anr"].isin(last)].groupby("canton")["valid_votes"].mean()
+    if len(mean_valid) != 26:
+        raise ValueError(f"expected 26 cantons, got {len(mean_valid)}")
+    return mean_valid / mean_valid.sum()
+
+
+def national_from_cantons(canton_yes: pd.Series, weights: pd.Series) -> float:
+    """Weighted sum of canton yes shares. Both series are indexed by canton code."""
+    missing = set(weights.index) - set(canton_yes.dropna().index)
+    if missing:
+        raise ValueError(f"no yes share for cantons: {sorted(missing)}")
+    w = weights / weights.sum()
+    return float((canton_yes.reindex(w.index) * w).sum())
+
+
+def canton_yes_shares(answers: pd.DataFrame, everyone_votes: bool = False) -> pd.Series:
+    """Yes share in percent per canton.
+
+    answers: one row per persona with columns canton, votes (bool), choice ("yes"/"no"/None).
+    Default: share of yes among personas who vote. With everyone_votes=True, personas who
+    abstain but still state a choice are included (sensitivity check).
+    """
+    a = answers[answers["choice"].isin(["yes", "no"])]
+    if not everyone_votes:
+        a = a[a["votes"].astype(bool)]
+    return a.groupby("canton")["choice"].apply(lambda s: 100.0 * (s == "yes").mean())
+
+
+def silicon_national(answers: pd.DataFrame, weights: pd.Series, everyone_votes: bool = False) -> float:
+    return national_from_cantons(canton_yes_shares(answers, everyone_votes), weights)
+
+
+def bootstrap_national(answers: pd.DataFrame, weights: pd.Series, n_boot: int = 2000, seed: int = 0,
+                       everyone_votes: bool = False) -> tuple[float, float]:
+    """95 percent percentile interval. Personas are resampled with replacement within each
+    canton (the sampling was stratified by canton). Covers sampling noise only."""
+    rng = np.random.default_rng(seed)
+    a = answers[answers["choice"].isin(["yes", "no"])]
+    if not everyone_votes:
+        a = a[a["votes"].astype(bool)]
+    by_canton = {kt: (g["choice"] == "yes").to_numpy(dtype=float) for kt, g in a.groupby("canton")}
+    missing = set(weights.index) - set(by_canton)
+    if missing:
+        raise ValueError(f"no voting personas in cantons: {sorted(missing)}")
+    w = weights / weights.sum()
+    draws = np.zeros(n_boot)
+    for kt, y in by_canton.items():
+        idx = rng.integers(0, len(y), size=(n_boot, len(y)))
+        draws += w[kt] * 100.0 * y[idx].mean(axis=1)
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    return float(lo), float(hi)
+
+
+def poll_yes_share(yes_pct: float, no_pct: float) -> float:
+    """Fixed conversion rule: yes / (yes + no), in percent."""
+    if yes_pct + no_pct <= 0:
+        raise ValueError("yes_pct + no_pct must be positive")
+    return 100.0 * yes_pct / (yes_pct + no_pct)
