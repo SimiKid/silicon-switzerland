@@ -5,7 +5,7 @@ import pytest
 
 from src.aggregate import (bootstrap_national, canton_weights, canton_yes_shares,
                            national_from_cantons, poll_yes_share, silicon_national)
-from src.personas import allocate
+from src.personas import allocate, assign_no_party
 
 
 def _vote_canton():
@@ -123,3 +123,18 @@ def test_party_gap_is_signed_by_the_recommendations():
     gap = party_gap(ans, votes)
     assert gap["1"] == pytest.approx(100 - 50)  # SP (recommends yes) 100 percent yes, SVP 50 percent yes
     assert "2" not in gap.index  # same recommendation: left out
+
+
+def test_no_party_share_follows_turnout_and_keeps_other_columns():
+    n = 20000
+    personas = pd.DataFrame({"persona_id": range(n), "canton": ["a", "b", "c", "d"] * (n // 4),
+                             "age_band": "30-44", "party": "svp"})
+    turnout = pd.Series({"a": 100.0, "b": 0.0, "c": 40.0, "d": 70.0})
+    out = assign_no_party(personas, turnout, seed=1)
+    share = (out["party"] == "none").groupby(out["canton"]).mean()
+    assert share["a"] == 0.0 and share["b"] == 1.0
+    assert share["c"] == 0.60 and share["d"] == 0.30  # fixed number per canton, no sampling noise
+    pd.testing.assert_frame_equal(out.drop(columns="party"), personas.drop(columns="party"))
+    assert out.equals(assign_no_party(personas, turnout, seed=1))  # reproducible
+    with pytest.raises(ValueError):
+        assign_no_party(personas, turnout.drop("d"), seed=1)

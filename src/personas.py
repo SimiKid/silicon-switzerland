@@ -6,6 +6,11 @@ Population: Swiss citizens aged 18+ living in Switzerland (2025).
 Joint within a canton: age band, sex, urban type, language region (from municipality data).
 Independent within a canton: party preference (National Council election 2023) and
 education (distribution of the BFS major region). See docs/limitations.md.
+
+No party: in each canton a fixed share of personas equal to the 2023 non-turnout of the
+National Council election gets party "none" (docs/decisions.md). This draw uses its own random stream,
+so all other attributes are the same as without it. It can also be applied to an existing
+persona file: --base data/processed/personas_backtest.csv
 """
 from __future__ import annotations
 
@@ -44,8 +49,43 @@ def allocate(weights: pd.Series, n: int, floor: int) -> pd.Series:
     return base + floor
 
 
+def assign_no_party(personas: pd.DataFrame, turnout: pd.Series, seed: int) -> pd.DataFrame:
+    """Set the party of some personas to "none": in each canton, the share 100 minus turnout.
+
+    The number per canton is fixed (rounded to the nearest persona); which personas get
+    "none" is random. A fixed number avoids extra sampling noise in small cantons. The draw
+    uses its own random stream, so the other columns stay unchanged.
+
+    Args:
+        personas: One row per persona with columns canton and party.
+        turnout: Turnout in percent per canton code.
+        seed: Seed of the random stream for this draw.
+
+    Returns:
+        A copy of personas in which some parties are "none".
+
+    Raises:
+        ValueError: If a persona's canton has no turnout value.
+    """
+    missing = set(personas["canton"]) - set(turnout.dropna().index)
+    if missing:
+        raise ValueError(f"no turnout for cantons: {sorted(missing)}")
+    out = personas.copy()
+    rng = np.random.default_rng([seed, 1])
+    for kt in sorted(out["canton"].unique()):
+        rows = out.index[out["canton"] == kt].to_numpy()
+        n_none = int(np.floor(len(rows) * (100.0 - turnout[kt]) / 100.0 + 0.5))
+        out.loc[rng.choice(rows, size=n_none, replace=False), "party"] = "none"
+    return out
+
+
+def load_turnout(election_year: int = 2023) -> pd.Series:
+    t = pd.read_csv(P / "turnout.csv")
+    return t[t["year"] == election_year].set_index("canton")["turnout"]
+
+
 def generate(n: int, floor: int = 50, seed: int = 20261129, election_year: int = 2023,
-             weights_before: str = "2026-11-29") -> pd.DataFrame:
+             weights_before: str = "2026-11-29", no_party: bool = True) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     cells = pd.read_csv(P / "persona_cells.csv")
     ps = pd.read_csv(P / "party_strength.csv")
@@ -71,19 +111,30 @@ def generate(n: int, floor: int = 50, seed: int = 20261129, election_year: int =
                          "education": educ[j], "party": parties[j]})
     df = pd.DataFrame(rows)
     df.insert(0, "persona_id", [f"p{i:05d}" for i in range(len(df))])
+    if no_party:
+        df = assign_no_party(df, load_turnout(election_year), seed)
     return df[PERSONA_COLUMNS]
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, required=True)
+    ap.add_argument("--n", type=int, help="number of personas to generate (not with --base)")
+    ap.add_argument("--base", help="existing persona file: only add the no-party draw to it")
+    ap.add_argument("--everyone-has-party", action="store_true", help="old behaviour, no 'none' party")
     ap.add_argument("--floor", type=int, default=50)
     ap.add_argument("--seed", type=int, default=20261129)
     ap.add_argument("--election-year", type=int, default=2023)
     ap.add_argument("--weights-before", default="2026-11-29")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    df = generate(a.n, a.floor, a.seed, a.election_year, a.weights_before)
+    if a.base:
+        if a.everyone_has_party:
+            ap.error("--base only adds the no-party draw; --everyone-has-party makes it a copy")
+        df = assign_no_party(pd.read_csv(a.base), load_turnout(a.election_year), a.seed)
+    elif a.n:
+        df = generate(a.n, a.floor, a.seed, a.election_year, a.weights_before, not a.everyone_has_party)
+    else:
+        ap.error("give --n or --base")
     df.to_csv(a.out, index=False)
     print(f"{len(df)} personas -> {a.out}")
     print(df["canton"].value_counts().sort_values().head(3).to_dict(), df["party"].value_counts(normalize=True).round(3).head(6).to_dict())
