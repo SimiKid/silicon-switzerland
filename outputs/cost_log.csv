@@ -2,3 +2,7 @@ timestamp,run_id,purpose,model,batch,calls,input_tokens,cache_read_tokens,output
 2026-11-22T16:45:10,smoke,smoke test 20 personas,claude-haiku-5-5,0,20,12745,13560,1792,0.0025,0.0025
 2026-11-22T16:45:28,knowledge_probe,probe,claude-haiku-5-5,0,9,1150,0,237,0.0002,0.0027
 2026-11-22T16:57:49,backtest,backtest 1000 personas x 9 votes,claude-haiku-5-5,1,9000,1697403,9993972,802769,0.3358,0.3385
+2026-11-22T19:56:56,smoke_noparty,smoke 20 personas no party,claude-haiku-5-5,0,20,12345,13560,1792,0.0025,0.3410
+2026-11-22T19:57:01,smoke_norecs,smoke 20 personas no recs,claude-haiku-5-5,0,20,11713,12000,1770,0.0024,0.3434
+2026-11-22T20:05:15,backtest_noparty,"ablation A no party, 1000 personas x 9 votes",claude-haiku-5-5,1,9000,1513623,9993972,781444,0.3213,0.6647
+2026-11-22T20:14:29,backtest_norecs,"ablation B no recs, 1000 personas x 9 votes",claude-haiku-5-5,1,9000,1695239,8914136,780407,0.3247,0.9894

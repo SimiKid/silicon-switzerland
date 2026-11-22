@@ -71,3 +71,15 @@ Known weaknesses. Add to this file whenever one is found.
 - The model almost never lets a persona abstain (40 of 9,000). Turnout is not modelled.
 - The model's "not known" answers in the knowledge probe do not prove that it has no knowledge of
   those votes.
+
+## Added after the ablations (22 November)
+- Without a party in the prompt, the other persona attributes carry almost no party signal: in
+  ablation A the SVP and SP personas differed by 3.9 points on votes where the two parties
+  recommend opposite sides (97.2 points with the party). Personas without a party give the
+  model's own reading of a proposal, which follows neither a party nor the Federal Council
+  (59 percent agreement). In ablation A that reading missed the two clean votes by 13.7 points
+  on average. About 53 percent of the personas have no party, so the prediction depends on it.
+- Without the recommendations in the prompt, personas still vote with their party's
+  recommendation in 79 percent of answers, 80 percent on the two clean votes. The model knows
+  the party lines on its own, so cutting the recommendations alone does not remove party-following.
+
