@@ -58,3 +58,4 @@ What was checked, against what, with what result.
 | 2026-11-22 | Sonnet 5.5 settings | platform.claude.com models overview (22 November) | Knowledge cutoff June 2026 as Haiku; USD 2 / 10 per million tokens; thinking disabled is rejected, between_tools used. |
 | 2026-11-22 | Cost estimate vs actual, Sonnet backtest | Smoke-based estimate from cached calls only vs cost log | Estimate USD 8.02, actual USD 7.86. |
 | 2026-11-22 | Final comparison runs parse | silicon.parse_answer on final_v1_haiku and final_v3_haiku | 24,000 answers, none unparseable, all stop reasons end_turn. |
+| 2026-11-22 | Official Sonnet run on the four proposals | silicon.parse_answer, cost log | 12,000 answers, none unparseable; USD 10.58, cumulative USD 21.63. All four proposals present in the prediction file. |

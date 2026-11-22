@@ -4,8 +4,8 @@ Run (official configuration):
   uv run python -m src.predict_silicon --run final_v4_sonnet --personas data/processed/personas_final_v4.csv \
       --turnout-weights --errors outputs/silicon_backtest_v4_sonnet_turnout.csv
 
-Writes outputs/silicon_final_<run>.csv (national yes share with interval, one row per proposal) and
-outputs/silicon_final_<run>_cantons.csv (yes share per canton). Not a frozen prediction: the frozen
+Writes outputs/silicon_<run>.csv (national yes share with interval, one row per proposal) and
+outputs/silicon_<run>_cantons.csv (yes share per canton). Not a frozen prediction: the frozen
 file is written separately before the freeze.
 
 Interval (docs/decisions.md): prediction plus or minus 1.96 times the root mean square of the
@@ -85,8 +85,8 @@ def main() -> None:
     nat = pd.DataFrame(rows)
     if set(nat["anr"]) != set(PROPOSALS):
         raise ValueError(f"run {a.run} lacks proposals: {sorted(set(PROPOSALS) - set(nat['anr']))}")
-    nat.to_csv(OUT / f"silicon_final_{a.run}.csv", index=False)
-    pd.concat(cantons)[["anr", "canton", "silicon"]].to_csv(OUT / f"silicon_final_{a.run}_cantons.csv", index=False)
+    nat.to_csv(OUT / f"silicon_{a.run}.csv", index=False)
+    pd.concat(cantons)[["anr", "canton", "silicon"]].to_csv(OUT / f"silicon_{a.run}_cantons.csv", index=False)
     print(nat[["anr", "title", "silicon", "interval_lo", "interval_hi", "bootstrap_lo", "bootstrap_hi"]]
           .round(1).to_string(index=False))
     print(f"interval: prediction +/- {half:.1f} points (1.96 x RMSE of {a.errors}). Not frozen.")

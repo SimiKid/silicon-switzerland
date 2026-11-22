@@ -44,6 +44,7 @@ Paid runs (need the API key, cost is logged in `outputs/cost_log.csv`):
 uv run python -m src.silicon run --run final_v4_sonnet --prompt v4 --model claude-sonnet-5-5 --anr 690 691 692 693 --personas data/processed/personas_final_v4.csv --mode batch
 uv run python -m src.backtest_silicon --run backtest_v4_sonnet --personas data/processed/personas_backtest_v4.csv --turnout-weights --out outputs/silicon_backtest_v4_sonnet_turnout.csv
 # comparisons on the four proposals: --run final_v1_haiku --prompt v1 (personas_final.csv), --run final_v3_haiku --prompt v3 (personas_final_v2.csv)
+uv run python -m src.predict_silicon --run final_v4_sonnet --personas data/processed/personas_final_v4.csv --turnout-weights --errors outputs/silicon_backtest_v4_sonnet_turnout.csv   # free, prediction + 95% interval
 uv run python -m src.silicon run --run smoke_v2 --anr 689 --personas data/processed/personas_backtest_v2.csv --limit 20 --mode sync
 uv run python -m src.silicon probe --anr 677 678 679 680 681 686 687 688 689
 uv run python -m src.silicon run --run backtest_v2 --anr 677 678 679 680 681 686 687 688 689 --personas data/processed/personas_backtest_v2.csv --mode batch

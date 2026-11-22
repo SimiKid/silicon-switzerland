@@ -42,10 +42,10 @@ What we learned:
 
 Official silicon configuration, locked on 22 November: prompt v4, Claude Sonnet 5.5, 3,000
 personas (`personas_final_v4.csv`), turnout weighting. Comparison runs on the four proposals:
-Haiku-v1 and Haiku-v3, done; nobody looks at their predictions before the official run. Spend
-after the comparison runs: USD 10.99 (the official run adds about USD 10.5). Still open: the
-interval for the silicon prediction (proposal: the prediction plus the range of the official
-configuration's backtest errors, -14.4 to +13.8 points) and the script that writes the frozen
+Haiku-v1 and Haiku-v3. All three runs are done (spend USD 21.63 of the USD 50 cap); predictions
+in `outputs/silicon_final_*.csv` from `src/predict_silicon.py`. Interval: prediction plus or minus
+1.96 times the RMSE of the backtest errors (15.3 points for the official configuration, a 95
+percent interval resting on nine votes). Still open: the script that writes the frozen
 prediction file.
 
 ## Where things stand (afternoon of 22 November)
