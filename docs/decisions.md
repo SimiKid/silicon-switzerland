@@ -6,12 +6,15 @@ Every methodological decision with date and a one-line reason.
 |---|---|---|---|
 | 2026-11-20 | Poll conversion: poll yes share = yes / (yes + no) | Makes the poll comparable with a yes share of valid votes. Fixed before the vote. | Simone (brief) |
 | 2026-11-20 | Spending cap USD 50 for persona API calls | Budget | Simone (brief) |
-| 2026-11-22 | Recommendations for both approaches are taken from Swissvotes, cross-checked with the official booklet | One source, already coded, covers past votes and the four proposals | proposed, open |
-| 2026-11-22 | Raw downloads are committed to the repository | Small files, teammates can reproduce without re-downloading, hashes stay valid | proposed, open |
+| 2026-11-22 | Recommendations for both approaches are taken from Swissvotes, cross-checked with the official booklet | One source, already coded, covers past votes and the four proposals | proposed |
+| 2026-11-22 | Raw downloads are committed to the repository | Small files, teammates can reproduce without re-downloading, hashes stay valid | proposed |
 | 2026-11-22 | Git: work on branches, pull requests into `main`, one-line Conventional Commits | Team rule | Simone |
-
-## Open decisions
-
-See `docs/design_proposal.md`: education source (Decision 1), party preference for non-voters
-(Decision 2), review of the English proposal texts (Decision 3), number of personas, persona
-model confirmation, revised milestone dates.
+| 2026-11-22 | Persona model `claude-haiku-5-5`, thinking off, effort low | Cheapest current model, cutoff June 2026 documented | Simone |
+| 2026-11-22 | Education: distribution of the BFS major region (Swiss citizens 15+, 2025) applied to every canton of that region | No canton table for Swiss citizens found | Simone |
+| 2026-11-22 | Party preference: every persona gets a party drawn from the canton's 2023 National Council strengths | Participants in federal votes resemble election voters more than non-voters | Simone |
+| 2026-11-22 | Final run: 3,000 personas, floor of 50 per canton, rest proportional to canton weight | Cost is not a limit, sampling error 0.9 points nationally | Simone |
+| 2026-11-22 | Simone reviews the English proposal texts before the first paid run | Texts are translated and shortened by the assistant from the German booklet | Simone |
+| 2026-11-22 | M1 and M2 both due 22 November | Brief was two days behind the calendar | Simone |
+| 2026-11-22 | Hosting: static files served by nginx in a Docker Compose stack on Simone's home server, deployed from git by Dockhand, at https://siliconswitzerland.simimartinecz.ch | Existing setup of the server | Simone |
+| 2026-11-22 | The freeze commit goes through a reviewed pull request like every other change | Team rule, a teammate reviews on Friday before 18:00 | Simone |
+| 2026-11-22 | The first commit (M0) is pushed as the initial `main` of the new GitHub repository. All later changes use branches and pull requests. | A new repository needs a base branch for pull requests | proposed |

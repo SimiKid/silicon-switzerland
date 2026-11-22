@@ -1,6 +1,8 @@
 # Design proposal (M0, 22 November 2026)
 
-Status: proposal. Nothing here is built. Items marked **Decision** need Simone's answer.
+Status: approved by Simone on 22 November 2026 with the recommended options (see `docs/decisions.md`).
+Hosting is settled: static files served by nginx in a Docker Compose stack at
+https://siliconswitzerland.simimartinecz.ch. Presentation: Thursday 10 December 2026, 15 minutes.
 
 ## 1. Personas
 

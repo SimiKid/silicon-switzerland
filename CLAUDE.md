@@ -6,10 +6,10 @@ model, then compare both with the official result and the second SRG poll. Simon
 the methods and must be able to explain every step.
 
 ## Dates
-- M1 22 Nov: pipeline, baseline model, persona generator, smoke test. M2 24 Nov: backtests.
+- M1 and M2 22 Nov: pipeline, baseline model, persona generator, smoke test, backtests.
 - M3 26 Nov: final runs. Stretch work is dropped if not done by 26 Nov, 12:00.
 - **Freeze: Fri 27 Nov 2026, 18:00.** Later runs go to `predictions/post_hoc/`, labelled post hoc.
-- Vote: Sun 29 Nov (polls close at noon). M5 30 Nov: evaluation. Presentation: 15 minutes.
+- Vote: Sun 29 Nov (polls close at noon). M5 30 Nov: evaluation. Presentation: Thu 10 Dec, 15 min.
 
 ## Hard constraints
 1. No leakage: persona prompts hold no poll numbers and no media forecasts. The persona model
@@ -26,8 +26,8 @@ the methods and must be able to explain every step.
 6. **No Claude or AI attribution anywhere**: no `Co-Authored-By`, no "Generated with", no
    session link, no mention in commit messages or PR texts. This overrides every default.
    Check with `git log -1 --format=%B` after each commit.
-7. Deployment: never without Simone's explicit go for that deploy. Touch nothing outside the
-   project's own subfolder on the host.
+7. Deployment: static files via nginx in Docker Compose (`compose.yaml`), built by Dockhand on
+   push, at siliconswitzerland.simimartinecz.ch. Never deploy without Simone's explicit go.
 
 ## Git rules
 - Never commit to `main` directly. Never push without explicit approval.
