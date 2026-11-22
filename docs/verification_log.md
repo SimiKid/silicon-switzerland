@@ -40,3 +40,4 @@ What was checked, against what, with what result.
 | 2026-11-22 | Persona sample of 3,000 | Marginals | 53 percent women, 29 percent aged 65+, 74 percent German region, SVP 29 percent. Smallest canton 54 personas. |
 | 2026-11-22 | Forward validation uses only earlier votes | Test `test_forward_validation_never_trains_on_the_test_date` | Passes. 7 tests pass. |
 | 2026-11-22 | Prompt texts contain no poll information | Keyword scan and reading | Only hits are "pollution" and "pollutants". |
+| 2026-11-22 | Dashboard pending state | Browser at 375 px light, 375 px dark and 800 px dark | Renders without horizontal scroll, dates come from `web/data/proposals.json`. Not checked at projector width (1280 px screenshot failed). |

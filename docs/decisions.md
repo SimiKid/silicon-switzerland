@@ -26,3 +26,4 @@ Every methodological decision with date and a one-line reason.
 | 2026-11-22 | The order of the two argument blocks alternates by a hash of persona and vote | Balances order effects, reproducible | proposed |
 | 2026-11-22 | The persona always states a choice, also when it abstains | Gives the "every persona votes" sensitivity check without extra calls | proposed |
 | 2026-11-22 | Silicon backtest set: votes 677 to 681 and 686 to 689 (9 proposals). The five proposals of 8 March 2026 are left out. | Time. The March set includes a counter-proposal with tie-break question. | proposed |
+| 2026-11-22 | The dashboard shell, Dockerfile and compose.yaml are pushed straight to `main` without a reviewed pull request | Simone's explicit instruction for the first deploy. The rule stays in force for everything else. | Simone |

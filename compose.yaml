@@ -1,0 +1,19 @@
+# Production: https://siliconswitzerland.simimartinecz.ch (deployed from the "main" branch)
+services:
+  siliconswitzerland:
+    build: .
+    restart: unless-stopped
+    networks:
+      - servarr_simi
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.siliconswitzerland.entrypoints=https"
+      - "traefik.http.routers.siliconswitzerland.rule=Host(`siliconswitzerland.simimartinecz.ch`)"
+      - "traefik.http.routers.siliconswitzerland.service=siliconswitzerland-web"
+      - "traefik.http.routers.siliconswitzerland.tls=true"
+      - "traefik.http.routers.siliconswitzerland.tls.certresolver=cloudflare"
+      - "traefik.http.services.siliconswitzerland-web.loadbalancer.server.port=80"
+
+networks:
+  servarr_simi:
+    external: true

@@ -1,0 +1,39 @@
+{
+  "vote_date": "2026-11-29",
+  "polls_close_at": "2026-11-29T12:00:00+01:00",
+  "freeze_at": "2026-11-27T18:00:00+01:00",
+  "proposals": [
+    {
+      "id": "ahv_vat",
+      "order": 1,
+      "title": "Federal decree on additional funding for OASI pensions by increasing the rate of VAT",
+      "short": "VAT increase in favour of the old-age insurance",
+      "legal_form": "Mandatory referendum",
+      "double_majority": true
+    },
+    {
+      "id": "fireworks",
+      "order": 2,
+      "title": "Popular initiative 'For a restriction on fireworks'",
+      "short": "Fireworks Initiative",
+      "legal_form": "Popular initiative",
+      "double_majority": true
+    },
+    {
+      "id": "married_couples",
+      "order": 3,
+      "title": "Popular initiative 'Yes to fair federal taxes for married couples, finally ending discrimination against marriage!'",
+      "short": "Initiative on the taxation of married couples",
+      "legal_form": "Popular initiative",
+      "double_majority": true
+    },
+    {
+      "id": "war_materiel",
+      "order": 4,
+      "title": "Amendment to the War Materiel Act",
+      "short": "Amendment to the War Materiel Act",
+      "legal_form": "Optional referendum",
+      "double_majority": false
+    }
+  ]
+}
