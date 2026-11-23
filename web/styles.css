@@ -186,17 +186,11 @@ h2 {
   border: 2px dashed var(--line); border-radius: 8px;
   color: var(--muted); font-size: 13px; font-weight: 700;
 }
-/* Until the vote the official result is an empty bar: hatched, outlined and with its 50 percent line */
+/* Until the vote the official result is a plain grey bar of full height with the counting date */
 .is-real .empty-bar {
-  position: relative; min-height: 40px; padding: 4px 12px;
-  border: 2px dashed var(--text); border-radius: 10px;
-  background: repeating-linear-gradient(-45deg, var(--track) 0 6px, var(--card) 6px 12px);
+  min-height: 40px; padding: 4px 14px;
+  border: 0; border-radius: 10px; background: var(--track);
   color: var(--text); font-size: 14px;
-}
-.is-real .empty-bar span { position: relative; z-index: 1; padding: 2px 8px; border-radius: 6px; background: var(--card); }
-.is-real .empty-bar::after {
-  content: ""; position: absolute; left: 50%; top: -7px; bottom: -7px;
-  width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text);
 }
 .bar-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .split b { font-weight: 700; }
