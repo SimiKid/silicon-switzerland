@@ -95,16 +95,6 @@ h2 {
 .status-detail { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
 .status.is-frozen .dot { background: var(--green); box-shadow: 0 0 0 6px rgba(52, 199, 89, 0.16); }
 
-/* Global filter: which sources the cards and the canton map show. Stays in reach while scrolling. */
-.filter-bar {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
-  margin: 24px calc(-1 * var(--gutter)) 0; padding: 10px var(--gutter);
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-}
-.filter-label { font-size: 13px; font-weight: 700; color: var(--muted); }
-
 /* Cards */
 .card, .proposal { background: var(--card); border-radius: var(--radius-lg); padding: 22px; min-width: 0; }
 .proposals { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -145,6 +135,9 @@ h2 {
   font-size: 14px; color: var(--muted);
 }
 .bar-head > span:first-child { color: var(--text); font-size: 15px; font-weight: 700; } /* which source it is */
+.source { display: inline-flex; align-items: flex-start; gap: 6px; }
+.source svg, .legend svg { width: 16px; height: 16px; flex: none; margin-top: 2px;
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .bar-head .decision {
   color: var(--text); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   white-space: nowrap;
@@ -221,7 +214,7 @@ h2 {
 .more a:hover { text-decoration: underline; }
 
 /* Canton pixel map */
-.canton-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-bottom: 18px; }
+.canton-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; margin-bottom: 18px; }
 .field { display: grid; gap: 6px; min-width: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
 .field select {
   appearance: none; width: 100%; min-height: 44px; padding: 0 40px 0 14px;

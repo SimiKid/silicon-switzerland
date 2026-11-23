@@ -53,21 +53,21 @@ class poll. The fallback for the class poll is a hosted poll tool.
 
 ### What the dashboard reads
 
-Every bar is blue for yes and red for no; the labels tell the sources apart. A filter at the top
-(All, Silicon, Statistical, Actual) chooses what the cards and the canton map show. It appears
-once the predictions are frozen and stays in reach while scrolling.
+Every bar is blue for yes and red for no. The labels tell the sources apart, each with a small
+icon: a chip for simulated or computed (simulated voters, model), a person for real people (SRG
+poll, official result).
 
 Each proposal card starts with the official result: a larger bar on top, set off from the
 estimates by a fine line. Until `results.json` exists it is a dashed placeholder. Below it come the
-simulated voters, the model and the SRG poll (under All), or only the chosen source. A bracket
+simulated voters, the model and the SRG poll. A bracket
 under a prediction shows its 95 percent range; after the vote each estimate says how many points
 it was off.
 
 The canton view ("By canton") is a pixel map: one square per canton, placed roughly where it
 lies, blue for a yes majority and red for a no majority, at full strength 25 points away from 50
-percent. A dropdown chooses the proposal. Under Silicon, Statistical or Actual it shows that
-source; under All each square is split along its diagonal to compare two sources (upper left and
-lower right), chosen in a second dropdown. Actual stays empty until the canton results are in.
+percent. Three dropdowns: the proposal, the source in the upper left half and the source in the
+lower right half of each square (Silicon, Statistical, after the vote Actual). The same source
+twice shows it on its own, whole squares.
 
 `web/data/frozen.json`, a byte-for-byte copy of `predictions/frozen_2026-11-27.json`. Values are
 in percent yes. `lo`, `hi` and `cantons` are optional: without a range a bar has no bracket,

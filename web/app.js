@@ -8,7 +8,6 @@ const LOCALE = { de: "de-CH", fr: "fr-FR", it: "it-IT", en: "en-GB" }; // fr-CH 
 const TIME_ZONE = "Europe/Zurich";
 const ROWS = ["silicon", "model", "poll"]; // order of the estimates under the official result
 const SOURCES = ["silicon", "model", "result"]; // what the canton map can show
-const FILTERS = ["all", "silicon", "model", "result"]; // the global filter at the top
 
 // Canton pixel map: [column, row] of each canton, placed roughly where it lies
 const CANTON_GRID = {
@@ -24,10 +23,8 @@ let meta = null;
 let frozen = null;
 let frozenHash = null;
 let results = null;
-let filter = "all";
 let mapProposal = null;
-let mapPair = null;
-let shown = null; // language and texts currently on screen, so the filter can redraw
+let mapPair = null; // [upper left, lower right]; the same source twice shows it on its own
 
 async function getText(path) {
   try {
@@ -108,13 +105,28 @@ function splitBar(yes, t, fmt, decision) {
   return bar;
 }
 
+// Small icons in front of each label: a chip for simulated or computed, a person for real people
+const ICONS = {
+  ai: "M6 4.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 10V6A1.5 1.5 0 0 1 6 4.5zM6.5 1.5v3M9.5 1.5v3M6.5 11.5v3M9.5 11.5v3M1.5 6.5h3M1.5 9.5h3M11.5 6.5h3M11.5 9.5h3",
+  human: "M8 7.5a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5zM2.5 14.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5",
+};
+const KIND = { silicon: "ai", model: "ai", poll: "human", result: "human" };
+
+function sourceLabel(key, label) {
+  const box = el("span", "source");
+  const icon = svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" });
+  icon.append(svg("path", { d: ICONS[KIND[key]] }));
+  box.append(icon, el("span", "", label));
+  return box;
+}
+
 // Label on the left, the decision (yes, no, accepted, rejected) centred above the 50 percent line,
 // range and error on the right
-function barHead(label, decision, metaBox) {
+function barHead(key, label, decision, metaBox) {
   const head = el("div", "bar-head");
   const mid = el("span", "decision", decision ?? "");
   mid.setAttribute("aria-hidden", "true"); // the bar's own label says it
-  head.append(el("span", "", label), mid, metaBox ?? el("span"));
+  head.append(sourceLabel(key, label), mid, metaBox ?? el("span"));
   return head;
 }
 
@@ -144,7 +156,7 @@ function barRow(key, label, entry, result, needsCantons, t, fmt) {
   }
   if (result !== null) metaBox.append(el("span", "", fill(t.off_by, { n: fmt.dec(Math.abs(entry.yes - result)) })));
   const decision = decide(accepted(entry.yes, entry.cantons, needsCantons), t);
-  row.append(barHead(label, decision, metaBox), splitBar(entry.yes, t, fmt, decision));
+  row.append(barHead(key, label, decision, metaBox), splitBar(entry.yes, t, fmt, decision));
 
   if (hasRange) {
     const whisker = el("div", "whisker");
@@ -170,7 +182,7 @@ function bars(prediction, result, official, needsCantons, t, fmt, dates) {
   const real = el("li", "k-result is-real");
   const decision = result === null ? null
     : decide(typeof official?.accepted === "boolean" ? official.accepted : accepted(result, official?.cantons, needsCantons), t);
-  real.append(barHead(t.legend_result, decision));
+  real.append(barHead("result", t.legend_result, decision));
   if (result !== null) real.append(splitBar(result, t, fmt, decision));
   else {
     const empty = el("div", "empty-bar");
@@ -180,7 +192,6 @@ function bars(prediction, result, official, needsCantons, t, fmt, dates) {
   list.append(real);
 
   for (const key of ROWS) {
-    if (filter !== "all" && filter !== key) continue; // "result" shows the official result alone
     const entry = prediction[key];
     if (entry && Number.isFinite(entry.yes)) list.append(barRow(key, t[`legend_${key}`], entry, result, needsCantons, t, fmt));
   }
@@ -219,48 +230,37 @@ const triangle = (points) => {
   return icon;
 };
 
-// The canton map follows the global filter: one source on its own, or with "all" two sources
-// side by side, each canton square split along its diagonal
-function drawMap(lang, t, fmt, dates) {
+// The canton map compares two sources: each canton square is split along its diagonal, the first
+// source upper left, the second lower right. Picking the same source twice shows it on its own.
+function drawMap(lang, t, fmt) {
   const section = document.getElementById("cantons-section");
   const available = meta.proposals.filter((p) => SOURCES.some((s) => cantonValues(p.id, s)));
   section.hidden = !frozen || available.length === 0;
   if (section.hidden) return;
   if (!available.some((p) => p.id === mapProposal)) mapProposal = available[0].id;
-  const redraw = () => drawMap(lang, t, fmt, dates);
+  const redraw = () => drawMap(lang, t, fmt);
 
   document.getElementById("canton-proposal-label").textContent = t.cantons_proposal_label;
   fillSelect("canton-proposal", available.map((p) => [p.id, p.short[lang] || p.title[lang]]), mapProposal,
     (v) => { mapProposal = v; redraw(); });
 
   const sources = SOURCES.filter((s) => cantonValues(mapProposal, s));
-  const pairs = [];
-  for (let i = 0; i < sources.length; i++) for (let j = i + 1; j < sources.length; j++) pairs.push([sources[i], sources[j]]);
-  const compare = filter === "all" && pairs.length > 0;
-  document.getElementById("canton-pair-field").hidden = !compare;
-  if (compare) {
-    const key = (pair) => pair.join("|");
-    if (!mapPair || !pairs.some((pair) => key(pair) === key(mapPair))) mapPair = pairs.find((pair) => pair.includes("result")) ?? pairs[0];
-    document.getElementById("canton-pair-label").textContent = t.map_compare_label;
-    fillSelect("canton-pair", pairs.map((pair) => [key(pair), fill(t.map_pair, { a: t[`filter_${pair[0]}`], b: t[`filter_${pair[1]}`] })]),
-      key(mapPair), (v) => { mapPair = v.split("|"); redraw(); });
-  }
+  if (!mapPair) mapPair = [sources[0], sources.includes("result") ? "result" : sources[1] ?? sources[0]];
+  mapPair = mapPair.map((s, i) => (sources.includes(s) ? s : sources[Math.min(i, sources.length - 1)]));
+  const options = sources.map((s) => [s, t[`short_${s}`]]);
+  document.getElementById("canton-a-label").textContent = t.map_upper_left;
+  document.getElementById("canton-b-label").textContent = t.map_lower_right;
+  fillSelect("canton-a", options, mapPair[0], (v) => { mapPair = [v, mapPair[1]]; redraw(); });
+  fillSelect("canton-b", options, mapPair[1], (v) => { mapPair = [mapPair[0], v]; redraw(); });
 
-  const [a, b] = compare ? mapPair : [filter === "all" ? sources[0] : filter, null];
+  const compare = mapPair[0] !== mapPair[1];
+  const [a, b] = compare ? mapPair : [mapPair[0], null];
   const va = cantonValues(mapProposal, a), vb = b ? cantonValues(mapProposal, b) : null;
   const box = document.getElementById("pixel-map");
-  const note = document.getElementById("map-note");
   const legend = document.getElementById("map-legend");
   document.getElementById("scale-lo").textContent = t.scale_more_no;
   document.getElementById("scale-hi").textContent = t.scale_more_yes;
   legend.hidden = !compare;
-  document.getElementById("scale-key").hidden = !va;
-  if (!va) { // "Actual" before the vote: there is no canton result yet
-    box.replaceChildren();
-    note.textContent = fill(t.map_result_pending, dates);
-    return;
-  }
-  note.textContent = "";
 
   const size = 40, gap = 3, step = size + gap;
   const map = svg("svg", { viewBox: `0 0 ${9 * step - gap} ${5 * step - gap}`, role: "img" });
@@ -312,24 +312,7 @@ function drawMap(lang, t, fmt, dates) {
   }
 }
 
-function drawFilter(lang, t) {
-  const bar = document.getElementById("filter-bar");
-  bar.hidden = !frozen;
-  if (bar.hidden) return;
-  document.getElementById("filter-label").textContent = t.filter_label;
-  const seg = document.getElementById("filter");
-  seg.setAttribute("aria-label", t.filter_label);
-  seg.replaceChildren(...FILTERS.map((f) => {
-    const button = el("button", "", t[`filter_${f}`]);
-    button.type = "button";
-    button.setAttribute("aria-pressed", String(f === filter));
-    button.addEventListener("click", () => { filter = f; render(shown.lang, shown.t); });
-    return button;
-  }));
-}
-
 function render(lang, t) {
-  shown = { lang, t };
   const num = (digits) => new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const fmt = { // percent with a non-breaking space in every language, as on the pending scale
     pct: (v) => `${num(1).format(v)} %`,
@@ -410,8 +393,7 @@ function render(lang, t) {
     list.append(item);
   }
 
-  drawFilter(lang, t);
-  drawMap(lang, t, fmt, dates);
+  drawMap(lang, t, fmt);
 }
 
 async function setLanguage(lang, remember) {
