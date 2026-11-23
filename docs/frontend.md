@@ -30,9 +30,11 @@ class poll. The fallback for the class poll is a hosted poll tool.
 
 - Calm and native-feeling: generous whitespace, clear type hierarchy, neutral background, rounded
   cards, restrained motion.
-- Colour roles, defined in `web/styles.css`: `--silicon` (deep blue), `--model` (light blue),
-  `--poll` (light red, polls of real people) and `--accent` (Swiss red, only the official result
-  and the project name).
+- Colour roles, defined in `web/styles.css`: blue for AI, red for real people. `--silicon`
+  (deep blue) and `--model` (a lighter blue) for the two predictions, `--poll` (coral, the SRG
+  poll and the live class vote) and `--accent` (Swiss red, only the official result and the
+  project name). Every bar sets the strong shade for yes against a pale shade of the same colour
+  for no (`--ai-no`, `--human-no`).
 - System font stack only (`--sans`: Helvetica Neue, Helvetica, Arial). Do not bundle Apple's
   fonts, icons or logos. They are licensed for Apple platforms only.
 - Day mode is the standard on every page. Night mode only through the sun and moon switch
@@ -54,9 +56,10 @@ class poll. The fallback for the class poll is a hosted poll tool.
 
 ### What the dashboard reads
 
-Colours carry meaning everywhere on the site: deep blue for the simulated voters, light blue for
-the model trained on past votes, light red for polls of real people (SRG poll, live class vote)
-and Swiss red only for the official result. Fonts are the system Helvetica stack.
+Colours carry meaning everywhere on the site: blue for AI, red for real people. Deep blue for
+the simulated voters, a lighter blue for the model trained on past votes, coral for polls of real
+people (SRG poll, live class vote) and Swiss red only for the official result. Yes is the strong
+shade, no a pale shade of the same colour. Fonts are the system Helvetica stack.
 
 Each proposal card has one split bar per source: yes fills from the left, no from the right, and
 a dark line marks 50 percent. A bracket under a prediction shows its 95 percent range. The

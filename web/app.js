@@ -217,13 +217,13 @@ function drawMap(lang, t, fmt) {
   for (const k of shown) {
     const [col, row] = CANTON_GRID[k], v = values[k];
     const strength = Math.round(clamp((v - MAP_LOW) / (MAP_HIGH - MAP_LOW) * 100));
-    const shade = Math.max(6, strength);
-    const ink = shade >= 55 ? "var(--on-yes)" : "var(--text)";
+    const shade = Math.max(0, strength);
+    const ink = shade >= 55 ? "var(--on-yes)" : "var(--on-no)";
     const x = col * step, y = row * step;
     const g = svg("g", {});
     g.append(
       svg("title", {}, `${k.toUpperCase()} ${fmt.pct(v)}`),
-      svg("rect", { x, y, width: size, height: size, rx: 7, style: `fill: color-mix(in srgb, var(--yes) ${shade}%, var(--track))` }),
+      svg("rect", { x, y, width: size, height: size, rx: 7, style: `fill: color-mix(in srgb, var(--yes) ${shade}%, var(--no))` }),
       svg("text", { x: x + size / 2, y: y + size / 2 - 6, style: `fill: ${ink}` }, k.toUpperCase()),
       svg("text", { x: x + size / 2, y: y + size / 2 + 8, class: "v", style: `fill: ${ink}` }, fmt.int(v)),
     );

@@ -12,7 +12,7 @@
   "status_result_detail": "The official result from the Federal Statistical Office next to both predictions, fixed before the polls closed on {close_date} at {close_time}.",
   "proposals_heading": "The four proposals",
   "proposals_hint": "Each bar runs from 0 to 100 percent yes. A proposal needs more than 50 percent. The predictions appear on the bars once they are frozen.",
-  "proposals_hint_frozen": "Each bar runs from 0 to 100 percent. Yes fills from the left, no from the right, and the dark line marks the 50 percent a proposal needs. The bracket under a prediction is its 95 percent range.",
+  "proposals_hint_frozen": "Each bar runs from 0 to 100 percent. Yes fills from the left, no from the right, and the dark line marks the 50 percent a proposal needs. The bracket under a prediction is its 95 percent range. Blue bars come from AI, red bars from real people.",
   "no_prediction": "No prediction yet.",
   "scale_label": "Scale from 0 to 100 percent yes with the 50 percent line. No prediction yet.",
   "legend_label": "What will appear on the bars",

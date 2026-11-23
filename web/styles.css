@@ -1,6 +1,7 @@
 /* Silicon Switzerland. System fonts only (Helvetica on Apple devices). Day mode is the standard, night is optional.
-   Colours carry meaning: blue for predictions, light red for polls of real people,
-   Swiss red only for the official result. */
+   Colours carry meaning: blue for AI (simulated voters, model), red for real people (polls,
+   official result). Each bar sets a strong shade for yes against a pale shade of the same colour
+   for no. Swiss red is kept for the official result. */
 :root {
   --bg: #f2f2f7;
   --card: #ffffff;
@@ -12,11 +13,15 @@
   --accent-soft: rgba(213, 43, 30, 0.1);
   --silicon: #0a64e0;           /* simulated voters */
   --on-silicon: #ffffff;
-  --model: #8cbcff;             /* model trained on past votes */
-  --on-model: #072a5c;
-  --poll: #f2a39b;              /* SRG poll and the live class vote */
-  --on-poll: #5c140f;
+  --model: #3a82ec;             /* model trained on past votes */
+  --on-model: #ffffff;
+  --ai-no: #d6e4fa;             /* the no side of every AI bar */
+  --on-ai-no: #0b2a5c;
+  --poll: #ec7a70;              /* SRG poll and the live class vote */
+  --on-poll: #4a0f0a;
   --on-result: #ffffff;
+  --human-no: #fbdfdb;          /* the no side of every bar of real people */
+  --on-human-no: #5c140f;
   --green: #34c759;
   --radius-lg: 22px;
   --radius-sm: 12px;
@@ -34,10 +39,14 @@
   --accent: #ff453a;
   --accent-soft: rgba(255, 69, 58, 0.16);
   --silicon: #3a8dff;
-  --model: #a9cdff;
+  --model: #78acff;
   --on-model: #0b1f44;
-  --poll: #ff9d94;
+  --ai-no: #1d2d4a;
+  --on-ai-no: #cfe0ff;
+  --poll: #ff8a80;
   --on-poll: #3b0c08;
+  --human-no: #3d211f;
+  --on-human-no: #ffd6d2;
   --green: #30d158;
   color-scheme: dark;
 }
@@ -150,10 +159,10 @@ h2 {
 
 /* Split bars: yes fills from the left, no from the right, the dark line marks 50 percent.
    The kind classes set the colour of the yes part. */
-.k-silicon { --yes: var(--silicon); --on-yes: var(--on-silicon); }
-.k-model { --yes: var(--model); --on-yes: var(--on-model); }
-.k-poll { --yes: var(--poll); --on-yes: var(--on-poll); }
-.k-result { --yes: var(--accent); --on-yes: var(--on-result); }
+.k-silicon { --yes: var(--silicon); --on-yes: var(--on-silicon); --no: var(--ai-no); --on-no: var(--on-ai-no); }
+.k-model { --yes: var(--model); --on-yes: var(--on-model); --no: var(--ai-no); --on-no: var(--on-ai-no); }
+.k-poll { --yes: var(--poll); --on-yes: var(--on-poll); --no: var(--human-no); --on-no: var(--on-human-no); }
+.k-result { --yes: var(--accent); --on-yes: var(--on-result); --no: var(--human-no); --on-no: var(--on-human-no); }
 .bars { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; }
 .bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--muted); }
 .bar-head > span:first-child { flex: 1 1 auto; min-width: 0; }
@@ -165,7 +174,7 @@ h2 {
 }
 .split .y, .split .n { white-space: nowrap; overflow: hidden; }
 .split .y { background: var(--yes); color: var(--on-yes); border-radius: 8px 0 0 8px; padding-left: 9px; }
-.split .n { flex: 1; background: var(--track); color: var(--text); border-radius: 0 8px 8px 0; padding-right: 9px; text-align: right; }
+.split .n { flex: 1; background: var(--no, var(--track)); color: var(--on-no, var(--text)); border-radius: 0 8px 8px 0; padding-right: 9px; text-align: right; }
 .split::after {
   content: "";
   position: absolute; left: 50%; top: -5px; bottom: -5px;
@@ -226,7 +235,7 @@ h2 {
 .pixel-map text { font: 700 11px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .pixel-map .v { font-weight: 400; font-size: 10px; }
 .scale-key { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 13px; }
-.scale-key .ramp { flex: 1; max-width: 360px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--yes) 6%, var(--track)), var(--yes)); }
+.scale-key .ramp { flex: 1; max-width: 360px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--no, var(--track)), var(--yes)); }
 .map-note { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 
 /* Proof */
