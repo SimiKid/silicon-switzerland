@@ -116,10 +116,22 @@ function barHead(label, decision, metaBox) {
   return head;
 }
 
-const majority = (yes, t) => (yes > 50 ? t.yes_word : t.no_word);
+// Half cantons count half in the canton majority, 23 canton votes in all
+const HALF_CANTONS = new Set(["ow", "nw", "bs", "bl", "ar", "ai"]);
+
+// Accepted needs a majority of the voters and, where the proposal needs it, of the cantons.
+// Without canton values (the SRG poll) only the voters can be judged.
+function accepted(yes, cantons, needsCantons) {
+  if (!(yes > 50)) return false;
+  if (!needsCantons || !cantons) return true;
+  let votes = 0;
+  for (const [k, v] of Object.entries(cantons)) if (v > 50) votes += HALF_CANTONS.has(k) ? 0.5 : 1;
+  return votes > 11.5;
+}
+const decide = (isAccepted, t) => (isAccepted ? t.accepted : t.rejected);
 
 // One bar of a proposal card: label, range and error on top, then the bar, then the range bracket
-function barRow(key, label, entry, result, t, fmt) {
+function barRow(key, label, entry, result, needsCantons, t, fmt) {
   const row = el("li", `k-${key}`);
   const metaBox = el("span", "bar-meta");
   const hasRange = Number.isFinite(entry.lo) && Number.isFinite(entry.hi);
@@ -129,7 +141,8 @@ function barRow(key, label, entry, result, t, fmt) {
     metaBox.append(range, el("span", "sr", fill(t.range_label, { lo: fmt.int(entry.lo), hi: fmt.int(entry.hi) })));
   }
   if (result !== null) metaBox.append(el("span", "", fill(t.off_by, { n: fmt.dec(Math.abs(entry.yes - result)) })));
-  row.append(barHead(label, majority(entry.yes, t), metaBox), splitBar(entry.yes, t, fmt, majority(entry.yes, t)));
+  const decision = decide(accepted(entry.yes, entry.cantons, needsCantons), t);
+  row.append(barHead(label, decision, metaBox), splitBar(entry.yes, t, fmt, decision));
 
   if (hasRange) {
     const whisker = el("div", "whisker");
@@ -148,22 +161,22 @@ function barRow(key, label, entry, result, t, fmt) {
   return row;
 }
 
-function bars(prediction, result, accepted, t, fmt, dates) {
+function bars(prediction, result, official, needsCantons, t, fmt, dates) {
   const box = el("div");
   const list = el("ul", "bars");
   for (const key of ROWS) {
     const entry = prediction[key];
-    if (entry && Number.isFinite(entry.yes)) list.append(barRow(key, t[`legend_${key}`], entry, result, t, fmt));
+    if (entry && Number.isFinite(entry.yes)) list.append(barRow(key, t[`legend_${key}`], entry, result, needsCantons, t, fmt));
   }
   // The official result: a red bar once counted, a dashed placeholder until then
-  const official = el("li", "k-result");
-  // The legal outcome needs the cantons too, so it is shown only when results.json states it
-  const outcome = typeof accepted === "boolean" ? (accepted ? t.accepted : t.rejected) : null;
-  const decision = result !== null ? outcome ?? majority(result, t) : null;
-  official.append(barHead(t.legend_result, decision));
-  if (result !== null) official.append(splitBar(result, t, fmt, decision));
-  else official.append(el("div", "empty-bar", fill(t.result_pending_bar, dates)));
-  list.append(official);
+  const row = el("li", "k-result");
+  // The official outcome from results.json wins; otherwise it is worked out like the predictions
+  const decision = result === null ? null
+    : decide(typeof official?.accepted === "boolean" ? official.accepted : accepted(result, official?.cantons, needsCantons), t);
+  row.append(barHead(t.legend_result, decision));
+  if (result !== null) row.append(splitBar(result, t, fmt, decision));
+  else row.append(el("div", "empty-bar", fill(t.result_pending_bar, dates)));
+  list.append(row);
   box.append(list);
   return box;
 }
@@ -295,9 +308,9 @@ function render(lang, t) {
 
     const prediction = frozen?.proposals?.[p.id];
     if (prediction) {
-      const result = results?.proposals?.[p.id]?.yes;
-      const accepted = results?.proposals?.[p.id]?.accepted;
-      item.append(bars(prediction, Number.isFinite(result) ? result : null, accepted, t, fmt, dates));
+      const official = results?.proposals?.[p.id];
+      const result = Number.isFinite(official?.yes) ? official.yes : null;
+      item.append(bars(prediction, result, official, p.double_majority, t, fmt, dates));
       list.append(item);
       continue;
     }

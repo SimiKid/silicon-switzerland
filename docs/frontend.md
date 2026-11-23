@@ -109,8 +109,11 @@ without it, the pill only shows the popular majority.
 { "proposals": { "ahv_vat": { "yes": 49.1, "accepted": false, "cantons": { "zh": 51.3, "be": 48.2 } } } }
 ```
 
-Every bar says Yes and No in words, and the decision (yes or no, for the official result accepted
-or rejected) stands above the bar, centred on the 50 percent line, as plain bold text.
+Every bar says Yes and No in words, and the decision, accepted or rejected, stands above the bar,
+centred on the 50 percent line, as plain bold text. Accepted needs more than 50 percent yes and,
+for proposals with `double_majority`, a majority of the 23 canton votes (half cantons count
+half), worked out from the canton values of that source. The SRG poll has no canton values, so
+its decision rests on the voters alone. For the official result `accepted` from results.json wins.
 
 ## Live class poll
 
