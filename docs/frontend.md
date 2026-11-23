@@ -35,8 +35,7 @@ class poll. The fallback for the class poll is a hosted poll tool.
   name.
 - System font stack only (`--sans`: Helvetica Neue, Helvetica, Arial). Do not bundle Apple's
   fonts, icons or logos. They are licensed for Apple platforms only.
-- Day mode is the standard on every page. Night mode only through the sun and moon switch
-  (`web/theme.js`, remembered per device). Both are defined through the variables in `styles.css`.
+- Day mode only, on every page. The colours are the variables at the top of `styles.css`.
 - Everything works on a phone and on a projector. The poll is designed for the phone first.
 - Before a view counts as done: open it at phone and desktop width, in light and dark mode, and
   check for horizontal scrolling.
