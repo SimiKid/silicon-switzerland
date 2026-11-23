@@ -58,8 +58,8 @@ icon: a chip for simulated or computed (simulated voters, model), a person for r
 poll, official result).
 
 Each proposal card starts with the official result: a larger bar on top. Until `results.json`
-exists it is the same bar, empty, with the counting date under it. Below it, in a grey panel
-titled Predictions and dated with the freeze, come the simulated voters, the model and the SRG
+exists it is the same bar, empty, with the counting date under it. Below it, after a fine line,
+under the title Predictions and the freeze date, come the simulated voters, the model and the SRG
 poll. The 95 percent range of a prediction is a lighter zone inside its bar; after the vote each
 estimate says how many points it was off.
 

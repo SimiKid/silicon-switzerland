@@ -182,9 +182,8 @@ h2 {
 /* The official result leads each card, a little larger, set off from the estimates by a fine line */
 .bars > .is-real { padding-bottom: 6px; }
 .is-real .bar-head { color: var(--text); font-weight: 700; }
-.predictions { margin: 0 -10px; padding: 14px 14px 16px; border-radius: 16px; background: var(--bg); }
+.predictions { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--line); }
 .predictions .bars { margin-top: 14px; }
-.predictions .split::after { box-shadow: 0 0 0 2px var(--bg); }
 .group-title { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .group-sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 .is-real .split { height: 40px; line-height: 40px; font-size: 17px; border-radius: 999px; }
