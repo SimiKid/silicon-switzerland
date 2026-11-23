@@ -164,9 +164,16 @@ h2 {
 .k-poll { --yes: var(--poll); --on-yes: var(--on-poll); --no: var(--human-no); --on-no: var(--on-human-no); }
 .k-result { --yes: var(--accent); --on-yes: var(--on-result); --no: var(--human-no); --on-no: var(--on-human-no); }
 .bars { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; }
-.bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--muted); }
-.bar-head > span:first-child { flex: 1 1 auto; min-width: 0; }
-.bar-meta { flex: 0 1 auto; max-width: 62%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; font-variant-numeric: tabular-nums; text-align: right; }
+/* Three columns: the middle one sits exactly above the 50 percent line of the bar */
+.bar-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 10px;
+  font-size: 14px; color: var(--muted);
+}
+.bar-head .decision {
+  color: var(--text); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.bar-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; font-variant-numeric: tabular-nums; text-align: right; }
 .split {
   position: relative; display: flex;
   height: 26px; margin-top: 6px; border-radius: 8px;
@@ -207,19 +214,6 @@ h2 {
 }
 .bar-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .split b { font-weight: 700; }
-/* The decision sits in the middle of the bar, on the 50 percent line, in neutral bold */
-.split .decision {
-  position: absolute; left: 50%; top: 50%; z-index: 1;
-  transform: translate(-50%, -50%);
-  padding: 0 9px; border-radius: 999px;
-  background: var(--card); color: var(--text);
-  box-shadow: 0 0 0 1.5px var(--text);
-  font-size: 11px; font-weight: 700; line-height: 18px; letter-spacing: 0.06em; text-transform: uppercase;
-  white-space: nowrap;
-}
-.split.big .decision { font-size: 15px; line-height: 26px; padding: 0 14px; box-shadow: 0 0 0 2px var(--text); }
-.split.small .decision { font-size: 10px; line-height: 14px; padding: 0 6px; }
-
 /* Legend */
 .legend {
   list-style: none; margin: 18px 0 0; padding: 0;

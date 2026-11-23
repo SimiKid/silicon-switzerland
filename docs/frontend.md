@@ -110,7 +110,7 @@ without it, the pill only shows the popular majority.
 ```
 
 Every bar says Yes and No in words, and the decision (yes or no, for the official result accepted
-or rejected) sits in the middle of the bar on the 50 percent line, in neutral bold.
+or rejected) stands above the bar, centred on the 50 percent line, as plain bold text.
 
 ## Live class poll
 

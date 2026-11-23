@@ -89,8 +89,7 @@ function svg(tag, attrs, text) {
   return node;
 }
 
-// Yes from the left, no from the right; the colour comes from the kind class of a parent.
-// The decision (yes, no, accepted, rejected) sits in the middle, on the 50 percent line.
+// Yes from the left, no from the right; the colour comes from the kind class of a parent
 function splitBar(yes, t, fmt, decision) {
   const bar = el("div", "split");
   bar.setAttribute("role", "img");
@@ -104,12 +103,17 @@ function splitBar(yes, t, fmt, decision) {
   n.append(`${fmt.pct0(100 - yes)} `, el("b", "", t.no_word));
   n.setAttribute("aria-hidden", "true");
   bar.append(y, n);
-  if (decision) {
-    const mid = el("span", "decision", decision);
-    mid.setAttribute("aria-hidden", "true");
-    bar.append(mid);
-  }
   return bar;
+}
+
+// Label on the left, the decision (yes, no, accepted, rejected) centred above the 50 percent line,
+// range and error on the right
+function barHead(label, decision, metaBox) {
+  const head = el("div", "bar-head");
+  const mid = el("span", "decision", decision ?? "");
+  mid.setAttribute("aria-hidden", "true"); // the bar's own label says it
+  head.append(el("span", "", label), mid, metaBox ?? el("span"));
+  return head;
 }
 
 const majority = (yes, t) => (yes > 50 ? t.yes_word : t.no_word);
@@ -117,7 +121,6 @@ const majority = (yes, t) => (yes > 50 ? t.yes_word : t.no_word);
 // One bar of a proposal card: label, range and error on top, then the bar, then the range bracket
 function barRow(key, label, entry, result, t, fmt) {
   const row = el("li", `k-${key}`);
-  const head = el("div", "bar-head");
   const metaBox = el("span", "bar-meta");
   const hasRange = Number.isFinite(entry.lo) && Number.isFinite(entry.hi);
   if (hasRange) {
@@ -126,8 +129,7 @@ function barRow(key, label, entry, result, t, fmt) {
     metaBox.append(range, el("span", "sr", fill(t.range_label, { lo: fmt.int(entry.lo), hi: fmt.int(entry.hi) })));
   }
   if (result !== null) metaBox.append(el("span", "", fill(t.off_by, { n: fmt.dec(Math.abs(entry.yes - result)) })));
-  head.append(el("span", "", label), metaBox);
-  row.append(head, splitBar(entry.yes, t, fmt, majority(entry.yes, t)));
+  row.append(barHead(label, majority(entry.yes, t), metaBox), splitBar(entry.yes, t, fmt, majority(entry.yes, t)));
 
   if (hasRange) {
     const whisker = el("div", "whisker");
@@ -155,12 +157,11 @@ function bars(prediction, result, accepted, t, fmt, dates) {
   }
   // The official result: a red bar once counted, a dashed placeholder until then
   const official = el("li", "k-result");
-  const head = el("div", "bar-head");
-  head.append(el("span", "", t.legend_result));
-  official.append(head);
   // The legal outcome needs the cantons too, so it is shown only when results.json states it
   const outcome = typeof accepted === "boolean" ? (accepted ? t.accepted : t.rejected) : null;
-  if (result !== null) official.append(splitBar(result, t, fmt, outcome ?? majority(result, t)));
+  const decision = result !== null ? outcome ?? majority(result, t) : null;
+  official.append(barHead(t.legend_result, decision));
+  if (result !== null) official.append(splitBar(result, t, fmt, decision));
   else official.append(el("div", "empty-bar", fill(t.result_pending_bar, dates)));
   list.append(official);
   box.append(list);
