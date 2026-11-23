@@ -6,8 +6,9 @@
 const LANGS = ["de", "fr", "it", "en"];
 const LOCALE = { de: "de-CH", fr: "fr-FR", it: "it-IT", en: "en-GB" }; // fr-CH and it-CH put a comma after the weekday
 const TIME_ZONE = "Europe/Zurich";
-const ROWS = ["silicon", "model", "poll"]; // order of the bars in each proposal card
+const ROWS = ["silicon", "model", "poll"]; // order of the estimates under the official result
 const SOURCES = ["silicon", "model", "result"]; // what the canton map can show
+const FILTERS = ["all", "silicon", "model", "result"]; // the global filter at the top
 
 // Canton pixel map: [column, row] of each canton, placed roughly where it lies
 const CANTON_GRID = {
@@ -17,15 +18,16 @@ const CANTON_GRID = {
   vd: [1, 3], vs: [2, 3], ow: [3, 3], nw: [4, 3], ur: [5, 3], gr: [6, 3],
   ge: [0, 4], ti: [5, 4],
 };
-const MAP_LOW = 25; // the colour runs from this yes share ...
-const MAP_HIGH = 75; // ... to this one, so differences between cantons stay visible
+const MAP_SPAN = 25; // a canton is fully coloured 25 points away from 50 percent
 
 let meta = null;
 let frozen = null;
 let frozenHash = null;
 let results = null;
+let filter = "all";
 let mapProposal = null;
-let mapSource = "silicon";
+let mapPair = null;
+let shown = null; // language and texts currently on screen, so the filter can redraw
 
 async function getText(path) {
   try {
@@ -162,23 +164,23 @@ function barRow(key, label, entry, result, needsCantons, t, fmt) {
 }
 
 function bars(prediction, result, official, needsCantons, t, fmt, dates) {
-  const box = el("div");
   const list = el("ul", "bars");
+  // The official result leads, a little larger: everything else is measured against it.
+  // The official outcome from results.json wins; otherwise it is worked out like the predictions.
+  const real = el("li", "k-result is-real");
+  const decision = result === null ? null
+    : decide(typeof official?.accepted === "boolean" ? official.accepted : accepted(result, official?.cantons, needsCantons), t);
+  real.append(barHead(t.legend_result, decision));
+  if (result !== null) real.append(splitBar(result, t, fmt, decision));
+  else real.append(el("div", "empty-bar", fill(t.result_pending_bar, dates)));
+  list.append(real);
+
   for (const key of ROWS) {
+    if (filter !== "all" && filter !== key) continue; // "result" shows the official result alone
     const entry = prediction[key];
     if (entry && Number.isFinite(entry.yes)) list.append(barRow(key, t[`legend_${key}`], entry, result, needsCantons, t, fmt));
   }
-  // The official result: a red bar once counted, a dashed placeholder until then
-  const row = el("li", "k-result");
-  // The official outcome from results.json wins; otherwise it is worked out like the predictions
-  const decision = result === null ? null
-    : decide(typeof official?.accepted === "boolean" ? official.accepted : accepted(result, official?.cantons, needsCantons), t);
-  row.append(barHead(t.legend_result, decision));
-  if (result !== null) row.append(splitBar(result, t, fmt, decision));
-  else row.append(el("div", "empty-bar", fill(t.result_pending_bar, dates)));
-  list.append(row);
-  box.append(list);
-  return box;
+  return list;
 }
 
 // Values per canton for the chosen proposal and source, or null when that source has none
@@ -187,66 +189,143 @@ function cantonValues(id, source) {
   return frozen?.proposals?.[id]?.[source]?.cantons ?? null;
 }
 
-function drawMap(lang, t, fmt) {
+// Blue for a yes majority, red for a no majority, the stronger the clearer
+function tileColour(v) {
+  const strength = Math.round(8 + Math.min(1, Math.abs(v - 50) / MAP_SPAN) * 92);
+  return {
+    fill: `color-mix(in srgb, var(${v >= 50 ? "--yes" : "--no"}) ${strength}%, var(--track))`,
+    ink: strength >= 55 ? "#ffffff" : "var(--text)",
+  };
+}
+
+function fillSelect(id, options, value, onChange) {
+  const box = document.getElementById(id);
+  box.replaceChildren(...options.map(([v, label]) => {
+    const option = el("option", "", label);
+    option.value = v;
+    option.selected = v === value;
+    return option;
+  }));
+  box.onchange = () => onChange(box.value);
+}
+
+const triangle = (points) => {
+  const icon = svg("svg", { viewBox: "0 0 14 14", "aria-hidden": "true" });
+  icon.append(svg("polygon", { points }));
+  return icon;
+};
+
+// The canton map follows the global filter: one source on its own, or with "all" two sources
+// side by side, each canton square split along its diagonal
+function drawMap(lang, t, fmt, dates) {
   const section = document.getElementById("cantons-section");
   const available = meta.proposals.filter((p) => SOURCES.some((s) => cantonValues(p.id, s)));
   section.hidden = !frozen || available.length === 0;
   if (section.hidden) return;
   if (!available.some((p) => p.id === mapProposal)) mapProposal = available[0].id;
+  const redraw = () => drawMap(lang, t, fmt, dates);
+
+  document.getElementById("canton-proposal-label").textContent = t.cantons_proposal_label;
+  fillSelect("canton-proposal", available.map((p) => [p.id, p.short[lang] || p.title[lang]]), mapProposal,
+    (v) => { mapProposal = v; redraw(); });
+
   const sources = SOURCES.filter((s) => cantonValues(mapProposal, s));
-  if (!sources.includes(mapSource)) mapSource = sources[0];
+  const pairs = [];
+  for (let i = 0; i < sources.length; i++) for (let j = i + 1; j < sources.length; j++) pairs.push([sources[i], sources[j]]);
+  const compare = filter === "all" && pairs.length > 0;
+  document.getElementById("canton-pair-field").hidden = !compare;
+  if (compare) {
+    const key = (pair) => pair.join("|");
+    if (!mapPair || !pairs.some((pair) => key(pair) === key(mapPair))) mapPair = pairs.find((pair) => pair.includes("result")) ?? pairs[0];
+    document.getElementById("canton-pair-label").textContent = t.map_compare_label;
+    fillSelect("canton-pair", pairs.map((pair) => [key(pair), fill(t.map_pair, { a: t[`filter_${pair[0]}`], b: t[`filter_${pair[1]}`] })]),
+      key(mapPair), (v) => { mapPair = v.split("|"); redraw(); });
+  }
 
-  const tabs = document.getElementById("canton-proposals");
-  tabs.setAttribute("aria-label", t.cantons_proposal_label);
-  tabs.replaceChildren(...available.map((p) => {
-    const b = el("button", "", p.short[lang] || p.title[lang]);
-    b.type = "button";
-    b.setAttribute("aria-pressed", String(p.id === mapProposal));
-    b.addEventListener("click", () => { mapProposal = p.id; drawMap(lang, t, fmt); });
-    return b;
-  }));
-  const switcher = document.getElementById("canton-source");
-  switcher.setAttribute("aria-label", t.cantons_source_label);
-  switcher.replaceChildren(...sources.map((s) => {
-    const b = el("button", "", t[`legend_${s}`]);
-    b.type = "button";
-    b.setAttribute("aria-pressed", String(s === mapSource));
-    b.addEventListener("click", () => { mapSource = s; drawMap(lang, t, fmt); });
-    return b;
-  }));
-
-  const values = cantonValues(mapProposal, mapSource);
+  const [a, b] = compare ? mapPair : [filter === "all" ? sources[0] : filter, null];
+  const va = cantonValues(mapProposal, a), vb = b ? cantonValues(mapProposal, b) : null;
   const box = document.getElementById("pixel-map");
-  box.className = `pixel-map k-${mapSource}`;
-  document.getElementById("scale-key").className = `scale-key k-${mapSource}`;
-  const size = 34, gap = 3, step = size + gap;
+  const note = document.getElementById("map-note");
+  const legend = document.getElementById("map-legend");
+  document.getElementById("scale-lo").textContent = t.scale_more_no;
+  document.getElementById("scale-hi").textContent = t.scale_more_yes;
+  legend.hidden = !compare;
+  document.getElementById("scale-key").hidden = !va;
+  if (!va) { // "Actual" before the vote: there is no canton result yet
+    box.replaceChildren();
+    note.textContent = fill(t.map_result_pending, dates);
+    return;
+  }
+  note.textContent = "";
+
+  const size = 40, gap = 3, step = size + gap;
   const map = svg("svg", { viewBox: `0 0 ${9 * step - gap} ${5 * step - gap}`, role: "img" });
-  const shown = Object.keys(CANTON_GRID).filter((k) => Number.isFinite(values[k]));
-  const lo = Math.min(...shown.map((k) => values[k])), hi = Math.max(...shown.map((k) => values[k]));
-  map.setAttribute("aria-label", fill(t.canton_map_label, {
-    source: t[`legend_${mapSource}`], lo: fmt.pct0(lo), hi: fmt.pct0(hi),
-  }));
-  for (const k of shown) {
-    const [col, row] = CANTON_GRID[k], v = values[k];
-    const strength = Math.round(clamp((v - MAP_LOW) / (MAP_HIGH - MAP_LOW) * 100));
-    const shade = Math.max(0, strength);
-    const ink = shade >= 55 ? "var(--on-yes)" : "var(--on-no)";
-    const x = col * step, y = row * step;
+  const keys = Object.keys(CANTON_GRID).filter((k) => Number.isFinite(va[k]) && (!vb || Number.isFinite(vb[k])));
+  map.setAttribute("aria-label", compare
+    ? fill(t.canton_map_compare_label, { a: t[`legend_${a}`], b: t[`legend_${b}`] })
+    : fill(t.canton_map_label, { source: t[`legend_${a}`], lo: fmt.pct0(Math.min(...keys.map((k) => va[k]))), hi: fmt.pct0(Math.max(...keys.map((k) => va[k]))) }));
+  const defs = svg("defs", {});
+  map.append(defs);
+  for (const k of keys) {
+    const [col, row] = CANTON_GRID[k], x = col * step, y = row * step;
     const g = svg("g", {});
-    g.append(
-      svg("title", {}, `${k.toUpperCase()} ${fmt.pct(v)}`),
-      svg("rect", { x, y, width: size, height: size, rx: 7, style: `fill: color-mix(in srgb, var(--yes) ${shade}%, var(--no))` }),
-      svg("text", { x: x + size / 2, y: y + size / 2 - 6, style: `fill: ${ink}` }, k.toUpperCase()),
-      svg("text", { x: x + size / 2, y: y + size / 2 + 8, class: "v", style: `fill: ${ink}` }, fmt.int(v)),
-    );
+    const ca = tileColour(va[k]);
+    if (!compare) {
+      g.append(
+        svg("title", {}, `${k.toUpperCase()} ${fmt.pct(va[k])}`),
+        svg("rect", { x, y, width: size, height: size, rx: 8, style: `fill: ${ca.fill}` }),
+        svg("text", { x: x + size / 2, y: y + size / 2 - 7, style: `fill: ${ca.ink}` }, k.toUpperCase()),
+        svg("text", { x: x + size / 2, y: y + size / 2 + 8, class: "v", style: `fill: ${ca.ink}` }, fmt.int(va[k])),
+      );
+    } else {
+      const cb = tileColour(vb[k]);
+      const clip = svg("clipPath", { id: `tile-${k}` });
+      clip.append(svg("rect", { x, y, width: size, height: size, rx: 8 }));
+      defs.append(clip);
+      const tile = svg("g", { "clip-path": `url(#tile-${k})` });
+      tile.append(
+        svg("polygon", { points: `${x},${y} ${x + size},${y} ${x},${y + size}`, style: `fill: ${ca.fill}` }),
+        svg("polygon", { points: `${x + size},${y} ${x + size},${y + size} ${x},${y + size}`, style: `fill: ${cb.fill}` }),
+        svg("line", { x1: x + size, y1: y, x2: x, y2: y + size, style: "stroke: var(--card); stroke-width: 1.5" }),
+      );
+      g.append(
+        svg("title", {}, `${k.toUpperCase()}: ${t[`legend_${a}`]} ${fmt.pct(va[k])}, ${t[`legend_${b}`]} ${fmt.pct(vb[k])}`),
+        tile,
+        svg("text", { x: x + 4, y: y + 9, class: "corner", style: `fill: ${ca.ink}; text-anchor: start` }, fmt.int(va[k])),
+        svg("text", { x: x + size - 4, y: y + size - 8, class: "corner", style: `fill: ${cb.ink}; text-anchor: end` }, fmt.int(vb[k])),
+        svg("text", { x: x + size / 2, y: y + size / 2, class: "halo" }, k.toUpperCase()),
+      );
+    }
     map.append(g);
   }
   box.replaceChildren(map);
-  document.getElementById("scale-lo").textContent = fill(t.scale_low, { v: fmt.pct0(MAP_LOW) });
-  document.getElementById("scale-hi").textContent = fill(t.scale_high, { v: fmt.pct0(MAP_HIGH) });
+
+  if (compare) {
+    const first = el("span"), second = el("span");
+    first.append(triangle("0,0 14,0 0,14"), fill(t.map_top_left, { source: t[`legend_${a}`] }));
+    second.append(triangle("14,0 14,14 0,14"), fill(t.map_bottom_right, { source: t[`legend_${b}`] }));
+    legend.replaceChildren(first, second);
+  }
+}
+
+function drawFilter(lang, t) {
+  const bar = document.getElementById("filter-bar");
+  bar.hidden = !frozen;
+  if (bar.hidden) return;
+  document.getElementById("filter-label").textContent = t.filter_label;
+  const seg = document.getElementById("filter");
+  seg.setAttribute("aria-label", t.filter_label);
+  seg.replaceChildren(...FILTERS.map((f) => {
+    const button = el("button", "", t[`filter_${f}`]);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(f === filter));
+    button.addEventListener("click", () => { filter = f; render(shown.lang, shown.t); });
+    return button;
+  }));
 }
 
 function render(lang, t) {
+  shown = { lang, t };
   const num = (digits) => new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const fmt = { // percent with a non-breaking space in every language, as on the pending scale
     pct: (v) => `${num(1).format(v)} %`,
@@ -327,7 +406,8 @@ function render(lang, t) {
     list.append(item);
   }
 
-  drawMap(lang, t, fmt);
+  drawFilter(lang, t);
+  drawMap(lang, t, fmt, dates);
 }
 
 async function setLanguage(lang, remember) {

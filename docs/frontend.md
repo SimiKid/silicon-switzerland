@@ -30,11 +30,9 @@ class poll. The fallback for the class poll is a hosted poll tool.
 
 - Calm and native-feeling: generous whitespace, clear type hierarchy, neutral background, rounded
   cards, restrained motion.
-- Colour roles, defined in `web/styles.css`: blue for AI, red for real people. `--silicon`
-  (deep blue) and `--model` (a lighter blue) for the two predictions, `--poll` (coral, the SRG
-  poll and the live class vote) and `--accent` (Swiss red, only the official result and the
-  project name). Every bar sets the strong shade for yes against a pale shade of the same colour
-  for no (`--ai-no`, `--human-no`).
+- Colours: every bar is blue for yes (`--yes`) and red for no (`--no`), in `web/styles.css`. The
+  sources are told apart by their labels. Swiss red (`--accent`) is otherwise only the project
+  name.
 - System font stack only (`--sans`: Helvetica Neue, Helvetica, Arial). Do not bundle Apple's
   fonts, icons or logos. They are licensed for Apple platforms only.
 - Day mode is the standard on every page. Night mode only through the sun and moon switch
@@ -56,21 +54,21 @@ class poll. The fallback for the class poll is a hosted poll tool.
 
 ### What the dashboard reads
 
-Colours carry meaning everywhere on the site: blue for AI, red for real people. Deep blue for
-the simulated voters, a lighter blue for the model trained on past votes, coral for polls of real
-people (SRG poll, live class vote) and Swiss red only for the official result. Yes is the strong
-shade, no a pale shade of the same colour. Fonts are the system Helvetica stack.
+Every bar is blue for yes and red for no; the labels tell the sources apart. A filter at the top
+(All, Silicon, Statistical, Actual) chooses what the cards and the canton map show. It appears
+once the predictions are frozen and stays in reach while scrolling.
 
-Each proposal card has one split bar per source: yes fills from the left, no from the right, and
-a dark line marks 50 percent. A bracket under a prediction shows its 95 percent range. The
-official result is a dashed placeholder until `results.json` exists; then it is a Swiss red bar
-and each prediction says how many points it was off. Until `frozen.json` exists the cards show
-the pending scale.
+Each proposal card starts with the official result: a larger bar on top, set off from the
+estimates by a fine line. Until `results.json` exists it is a dashed placeholder. Below it come the
+simulated voters, the model and the SRG poll (under All), or only the chosen source. A bracket
+under a prediction shows its 95 percent range; after the vote each estimate says how many points
+it was off.
 
 The canton view ("By canton") is a pixel map: one square per canton, placed roughly where it
-lies, coloured from 25 to 75 percent yes. It appears once the frozen file holds canton values,
-with tabs for the proposal and the source (simulated voters, model, and after the vote the
-official result).
+lies, blue for a yes majority and red for a no majority, at full strength 25 points away from 50
+percent. A dropdown chooses the proposal. Under Silicon, Statistical or Actual it shows that
+source; under All each square is split along its diagonal to compare two sources (upper left and
+lower right), chosen in a second dropdown. Actual stays empty until the canton results are in.
 
 `web/data/frozen.json`, a byte-for-byte copy of `predictions/frozen_2026-11-27.json`. Values are
 in percent yes. `lo`, `hi` and `cantons` are optional: without a range a bar has no bracket,

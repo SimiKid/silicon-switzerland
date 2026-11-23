@@ -40,15 +40,19 @@
       </div>
     </section>
 
+    <div class="filter-bar" id="filter-bar" hidden>
+      <span class="filter-label" id="filter-label"></span>
+      <div class="seg" id="filter"></div>
+    </div>
+
     <section aria-labelledby="proposals-heading">
       <h2 id="proposals-heading" data-i18n="proposals_heading"></h2>
       <p class="hint" data-i18n="proposals_hint"></p>
       <ol class="proposals" id="proposals"></ol>
       <ul class="legend" id="legend">
-        <li><span class="mark k-silicon" aria-hidden="true"></span><span data-i18n="legend_silicon"></span></li>
-        <li><span class="mark k-model" aria-hidden="true"></span><span data-i18n="legend_model"></span></li>
-        <li><span class="mark k-poll" aria-hidden="true"></span><span data-i18n="legend_poll"></span></li>
-        <li><span class="mark k-result" aria-hidden="true"></span><span data-i18n="legend_result"></span></li>
+        <li><span class="mark" aria-hidden="true"></span><span data-i18n="legend_yes"></span></li>
+        <li><span class="mark is-no" aria-hidden="true"></span><span data-i18n="legend_no"></span></li>
+        <li><span class="mark is-real" aria-hidden="true"></span><span data-i18n="legend_real"></span></li>
       </ul>
       <p class="more" id="explorer-link" hidden><a href="personas.html" data-i18n="explorer_link"></a></p>
     </section>
@@ -58,10 +62,12 @@
       <p class="hint" data-i18n="cantons_hint"></p>
       <div class="card">
         <div class="canton-controls">
-          <div class="seg" id="canton-proposals"></div>
-          <div class="seg" id="canton-source"></div>
+          <label class="field"><span id="canton-proposal-label"></span><select id="canton-proposal"></select></label>
+          <label class="field" id="canton-pair-field" hidden><span id="canton-pair-label"></span><select id="canton-pair"></select></label>
         </div>
         <div class="pixel-map" id="pixel-map"></div>
+        <p class="map-note" id="map-note"></p>
+        <div class="map-legend" id="map-legend" hidden></div>
         <div class="scale-key" id="scale-key" aria-hidden="true"><span id="scale-lo"></span><span class="ramp"></span><span id="scale-hi"></span></div>
       </div>
     </section>

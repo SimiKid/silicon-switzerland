@@ -1,7 +1,6 @@
 /* Silicon Switzerland. System fonts only (Helvetica on Apple devices). Day mode is the standard, night is optional.
-   Colours carry meaning: blue for AI (simulated voters, model), red for real people (polls,
-   official result). Each bar sets a strong shade for yes against a pale shade of the same colour
-   for no. Swiss red is kept for the official result. */
+   Colours carry meaning: every bar is blue for yes and red for no. The sources are told apart by
+   their labels, and the official result is the larger bar on top. */
 :root {
   --bg: #f2f2f7;
   --card: #ffffff;
@@ -22,6 +21,10 @@
   --on-result: #ffffff;
   --human-no: #fbdfdb;          /* the no side of every bar of real people */
   --on-human-no: #5c140f;
+  --yes: #0a64e0;               /* the yes side of every bar and of the canton map */
+  --on-yes: #ffffff;
+  --no: #d52b1e;                /* the no side */
+  --on-no: #ffffff;
   --green: #34c759;
   --radius-lg: 22px;
   --radius-sm: 12px;
@@ -47,6 +50,8 @@
   --on-poll: #3b0c08;
   --human-no: #3d211f;
   --on-human-no: #ffd6d2;
+  --yes: #3a8dff;
+  --no: #ff453a;
   --green: #30d158;
   color-scheme: dark;
 }
@@ -126,6 +131,16 @@ h2 {
 .status-detail { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
 .status.is-frozen .dot { background: var(--green); box-shadow: 0 0 0 6px rgba(52, 199, 89, 0.16); }
 
+/* Global filter: which sources the cards and the canton map show. Stays in reach while scrolling. */
+.filter-bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin: 24px calc(-1 * var(--gutter)) 0; padding: 10px var(--gutter);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.filter-label { font-size: 13px; font-weight: 700; color: var(--muted); }
+
 /* Cards */
 .card, .proposal { background: var(--card); border-radius: var(--radius-lg); padding: 22px; min-width: 0; }
 .proposals { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -159,10 +174,6 @@ h2 {
 
 /* Split bars: yes fills from the left, no from the right, the dark line marks 50 percent.
    The kind classes set the colour of the yes part. */
-.k-silicon { --yes: var(--silicon); --on-yes: var(--on-silicon); --no: var(--ai-no); --on-no: var(--on-ai-no); }
-.k-model { --yes: var(--model); --on-yes: var(--on-model); --no: var(--ai-no); --on-no: var(--on-ai-no); }
-.k-poll { --yes: var(--poll); --on-yes: var(--on-poll); --no: var(--human-no); --on-no: var(--on-human-no); }
-.k-result { --yes: var(--accent); --on-yes: var(--on-result); --no: var(--human-no); --on-no: var(--on-human-no); }
 .bars { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; }
 /* Three columns: the middle one sits exactly above the 50 percent line of the bar */
 .bar-head {
@@ -203,15 +214,20 @@ h2 {
 .whisker span::before { left: 0; }
 .whisker span::after { right: 0; }
 /* The official result sits apart from the estimates, and its placeholder is easy to spot */
-.bars > .k-result { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
-.k-result .bar-head { color: var(--text); font-weight: 700; }
+/* The official result leads each card, a little larger, set off from the estimates by a fine line */
+.bars > .is-real:not(:last-child) { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.is-real .bar-head { color: var(--text); font-weight: 700; }
+.is-real .split { height: 36px; line-height: 36px; font-size: 16px; border-radius: 10px; }
+.is-real .split .y { border-radius: 10px 0 0 10px; padding-left: 12px; }
+.is-real .split .n { border-radius: 0 10px 10px 0; padding-right: 12px; }
+.is-real .empty-bar { min-height: 36px; }
 .empty-bar {
   display: flex; align-items: center;
-  height: 26px; margin-top: 6px; padding-left: 10px;
+  min-height: 26px; margin-top: 6px; padding: 3px 10px;
   border: 2px dashed var(--line); border-radius: 8px;
   color: var(--muted); font-size: 13px; font-weight: 700;
 }
-.k-result .empty-bar { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.is-real .empty-bar { border-color: var(--text); color: var(--text); }
 .bar-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .split b { font-weight: 700; }
 /* Legend */
@@ -222,19 +238,36 @@ h2 {
 }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .mark { width: 14px; height: 14px; flex: none; border-radius: 4px; background: var(--yes); }
+.mark.is-no { background: var(--no); }
+.mark.is-real { width: 26px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--yes) 55%, var(--no) 55%); }
 
 .more { margin: 18px 0 0; font-size: 15px; font-weight: 700; }
 .more a { color: var(--silicon); text-decoration: none; }
 .more a:hover { text-decoration: underline; }
 
 /* Canton pixel map */
-.canton-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.canton-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-bottom: 18px; }
+.field { display: grid; gap: 6px; min-width: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.field select {
+  appearance: none; width: 100%; min-height: 44px; padding: 0 40px 0 14px;
+  border: 0; border-radius: 12px; background-color: var(--bg); color: var(--text);
+  font: 500 15px var(--sans);
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 19px, calc(100% - 15px) 19px; background-size: 5px 5px; background-repeat: no-repeat;
+}
 .pixel-map svg { display: block; width: 100%; max-width: 620px; height: auto; }
+.pixel-map .halo { font-size: 9px; fill: var(--text); stroke: var(--card); stroke-width: 2px; paint-order: stroke; stroke-linejoin: round; }
+.pixel-map .corner { font-size: 9px; font-weight: 700; }
 .pixel-map text { font: 700 11px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .pixel-map .v { font-weight: 400; font-size: 10px; }
 .scale-key { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 13px; }
-.scale-key .ramp { flex: 1; max-width: 360px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--no, var(--track)), var(--yes)); }
-.map-note { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.scale-key .ramp { flex: 1; max-width: 360px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--no), var(--track), var(--yes)); }
+.map-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map-legend svg { width: 14px; height: 14px; }
+.map-legend polygon { fill: var(--text); }
+.map-note { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.map-note:empty { display: none; }
 
 /* Proof */
 .proof { margin: 0; background: var(--card); border-radius: var(--radius-lg); padding: 6px 22px; }
