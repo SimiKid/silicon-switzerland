@@ -208,10 +208,10 @@ h2 {
 .empty-bar {
   display: flex; align-items: center;
   height: 26px; margin-top: 6px; padding-left: 10px;
-  border: 2px dashed var(--accent); border-radius: 8px;
-  background: var(--accent-soft);
-  color: var(--accent); font-size: 13px; font-weight: 700;
+  border: 2px dashed var(--line); border-radius: 8px;
+  color: var(--muted); font-size: 13px; font-weight: 700;
 }
+.k-result .empty-bar { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .bar-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .split b { font-weight: 700; }
 /* Legend */
