@@ -97,7 +97,7 @@ h2 {
 
 /* Cards */
 .card, .proposal { background: var(--card); border-radius: var(--radius-lg); padding: 22px; min-width: 0; }
-.proposals { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.proposals { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
 .proposal h3 { margin: 0; font-size: 22px; line-height: 1.08; letter-spacing: -0.025em; font-weight: 700; }
 .proposal .full-title { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 .proposal .needs { margin: 10px 0 0; font-size: 15px; }
