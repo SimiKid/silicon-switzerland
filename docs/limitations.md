@@ -134,3 +134,17 @@ Known weaknesses. Add to this file whenever one is found.
   modelled.
 - Its effect on the backtest is small (0.1 points on the national error, at most 0.7 points on one
   vote), because age and education change the persona answers much less than party and attitudes do.
+
+## Persona explorer (23 November)
+- 234 of the 12,000 reasons of the official run write some accents as two characters, for
+  example "Ă©" for "é" or "ĂȘ" for "ê": the UTF-8 bytes of the letter shown in a single-byte code
+  page. The model wrote them like that, in several code pages, often next to correct accents in the
+  same sentence. The cache stays unchanged. `src/export_web.py` repairs the explorer copy word by
+  word: a reading is used when it gives an accented French, German or Italian letter and the word
+  is known from the clean reasons, or it is the only reading and no known word contradicts it, or
+  the other pairs of the same reason point to its code page. 222 reasons are repaired, 12 keep
+  some pairs as written because no rule decides them (for example "mÃame" for "même").
+- About 20 further reasons contain single-character slips that are not double encoded, for
+  example "trÚs" for "très" or "mˆme" for "même". They are shown as written.
+- The mean yes probability in the explorer is a plain mean of the personas shown. It is not the
+  prediction, which weights cantons by their share of the votes and personas by turnout.
