@@ -68,6 +68,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 .vote input:checked + span { background: var(--yes); color: var(--on-yes); }
+.vote input[value="no"]:checked + span { background: var(--no); color: var(--on-no); }
 
 .thanks { padding-top: 12vh; }
 .thanks-dot {
