@@ -151,12 +151,12 @@ h2 {
 .bar-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; font-variant-numeric: tabular-nums; text-align: right; }
 .split {
   position: relative; display: flex;
-  height: 26px; margin-top: 6px; border-radius: 8px;
-  font: 500 14px/26px var(--sans); font-variant-numeric: tabular-nums;
+  height: 20px; margin-top: 6px; border-radius: 6px;
+  font: 500 13px/20px var(--sans); font-variant-numeric: tabular-nums;
 }
 .split .y, .split .n { white-space: nowrap; overflow: hidden; }
-.split .y { background: var(--yes); color: var(--on-yes); border-radius: 8px 0 0 8px; padding-left: 9px; }
-.split .n { flex: 1; background: var(--no, var(--track)); color: var(--on-no, var(--text)); border-radius: 0 8px 8px 0; padding-right: 9px; text-align: right; }
+.split .y { background: var(--yes); color: var(--on-yes); border-radius: 6px 0 0 6px; padding-left: 8px; }
+.split .n { flex: 1; background: var(--no, var(--track)); color: var(--on-no, var(--text)); border-radius: 0 6px 6px 0; padding-right: 8px; text-align: right; }
 .split::after {
   content: "";
   position: absolute; left: 50%; top: -5px; bottom: -5px;
@@ -181,17 +181,27 @@ h2 {
 /* The official result leads each card, a little larger, set off from the estimates by a fine line */
 .bars > .is-real:not(:last-child) { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .is-real .bar-head { color: var(--text); font-weight: 700; }
-.is-real .split { height: 36px; line-height: 36px; font-size: 16px; border-radius: 10px; }
+.is-real .split { height: 40px; line-height: 40px; font-size: 17px; border-radius: 10px; }
 .is-real .split .y { border-radius: 10px 0 0 10px; padding-left: 12px; }
 .is-real .split .n { border-radius: 0 10px 10px 0; padding-right: 12px; }
-.is-real .empty-bar { min-height: 36px; }
 .empty-bar {
   display: flex; align-items: center;
   min-height: 26px; margin-top: 6px; padding: 3px 10px;
   border: 2px dashed var(--line); border-radius: 8px;
   color: var(--muted); font-size: 13px; font-weight: 700;
 }
-.is-real .empty-bar { border-color: var(--text); color: var(--text); }
+/* Until the vote the official result is an empty bar: hatched, outlined and with its 50 percent line */
+.is-real .empty-bar {
+  position: relative; min-height: 40px; padding: 4px 12px;
+  border: 2px dashed var(--text); border-radius: 10px;
+  background: repeating-linear-gradient(-45deg, var(--track) 0 6px, var(--card) 6px 12px);
+  color: var(--text); font-size: 14px;
+}
+.is-real .empty-bar span { position: relative; z-index: 1; padding: 2px 8px; border-radius: 6px; background: var(--card); }
+.is-real .empty-bar::after {
+  content: ""; position: absolute; left: 50%; top: -7px; bottom: -7px;
+  width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text);
+}
 .bar-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .split b { font-weight: 700; }
 /* Legend */

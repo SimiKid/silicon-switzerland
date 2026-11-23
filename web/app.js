@@ -172,7 +172,11 @@ function bars(prediction, result, official, needsCantons, t, fmt, dates) {
     : decide(typeof official?.accepted === "boolean" ? official.accepted : accepted(result, official?.cantons, needsCantons), t);
   real.append(barHead(t.legend_result, decision));
   if (result !== null) real.append(splitBar(result, t, fmt, decision));
-  else real.append(el("div", "empty-bar", fill(t.result_pending_bar, dates)));
+  else {
+    const empty = el("div", "empty-bar");
+    empty.append(el("span", "", fill(t.result_pending_bar, dates)));
+    real.append(empty);
+  }
   list.append(real);
 
   for (const key of ROWS) {
