@@ -109,8 +109,8 @@ without it, the pill only shows the popular majority.
 { "proposals": { "ahv_vat": { "yes": 49.1, "accepted": false, "cantons": { "zh": 51.3, "be": 48.2 } } } }
 ```
 
-Every bar says Yes and No in words, and a pill next to each label shows the side with the
-majority: filled in the row's colour for yes, outlined for no.
+Every bar says Yes and No in words, and the decision (yes or no, for the official result accepted
+or rejected) sits in the middle of the bar on the 50 percent line, in neutral bold.
 
 ## Live class poll
 
