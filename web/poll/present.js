@@ -92,7 +92,6 @@ function entryFor(id) {
   return summary.proposals?.[id] ?? null;
 }
 
-// The decision (yes, no, accepted, rejected) sits in the middle, on the 50 percent line
 function split(yes, digits, decision) {
   const box = el("div", "split big");
   box.setAttribute("role", "img");
@@ -108,21 +107,19 @@ function split(yes, digits, decision) {
   if (yes <= 0) n.classList.add("whole");
   if (yes >= 100) y.classList.add("whole");
   box.append(y, n);
-  if (decision) {
-    const mid = el("span", "decision", decision);
-    mid.setAttribute("aria-hidden", "true");
-    box.append(mid);
-  }
   return box;
 }
 
 const majority = (yes) => (yes > 50 ? t.yes : t.no);
 
-function row(kind, label, body, metaText) {
+// Label on the left, the decision (yes, no, accepted, rejected) centred above the 50 percent line,
+// counts on the right
+function row(kind, label, body, metaText, decision) {
   const item = el("div", `stage-row ${kind}`);
   const head = el("div", "bar-head");
-  head.append(el("span", "", label));
-  if (metaText) head.append(el("span", "bar-meta", metaText));
+  const mid = el("span", "decision", decision ?? "");
+  mid.setAttribute("aria-hidden", "true"); // the bar's own label says it
+  head.append(el("span", "", label), mid, el("span", "bar-meta", metaText ?? ""));
   item.append(head, body);
   return item;
 }
@@ -166,27 +163,31 @@ function proposalView(i, phase) {
   let predicted;
   if (!entry) predicted = empty(tooFew);
   else if (!Number.isFinite(entry.predicted_yes)) predicted = empty(t.prediction_missing);
-  else predicted = split(entry.predicted_yes, 0, majority(entry.predicted_yes));
-  bars.append(row("k-silicon", t.row_predicted, predicted));
+  const predictedDecision = entry && Number.isFinite(entry.predicted_yes) ? majority(entry.predicted_yes) : null;
+  if (predictedDecision) predicted = split(entry.predicted_yes, 0, predictedDecision);
+  bars.append(row("k-silicon", t.row_predicted, predicted, "", predictedDecision));
 
   let live = empty(t.not_revealed);
   let liveMeta = "";
+  let liveDecision = null;
   if (phase >= 1 && !entry) live = empty(tooFew);
   else if (phase >= 1) {
     const total = entry.yes + entry.no;
     const share = total > 0 ? (100 * entry.yes) / total : null;
-    live = share !== null ? split(share, 0, majority(share)) : empty(tooFew);
+    if (share !== null) liveDecision = majority(share);
+    live = share !== null ? split(share, 0, liveDecision) : empty(tooFew);
     liveMeta = fill(t.class_counts, { yes: num(0).format(entry.yes), no: num(0).format(entry.no) });
   }
-  bars.append(row("k-poll", t.row_class, live, liveMeta));
+  bars.append(row("k-poll", t.row_class, live, liveMeta, liveDecision));
 
   const result = results?.proposals?.[p.id]?.yes;
   const accepted = results?.proposals?.[p.id]?.accepted;
   // The legal outcome needs the cantons too, so it is shown only when results.json states it
   const outcome = typeof accepted === "boolean" ? (accepted ? t.accepted : t.rejected) : null;
+  const officialDecision = phase >= 2 && Number.isFinite(result) ? outcome ?? majority(result) : null;
   let official = empty(t.not_revealed);
-  if (phase >= 2) official = Number.isFinite(result) ? split(result, 1, outcome ?? majority(result)) : empty(t.result_pending);
-  bars.append(row("k-result", t.row_result, official));
+  if (phase >= 2) official = officialDecision ? split(result, 1, officialDecision) : empty(t.result_pending);
+  bars.append(row("k-result", t.row_result, official, "", officialDecision));
 
   const notes = el("div", "stage-notes");
   notes.append(el("p", "stage-note", `${t.question_note} ${t.prediction_note}`));
