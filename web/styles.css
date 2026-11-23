@@ -182,11 +182,15 @@ h2 {
 }
 .whisker span::before { left: 0; }
 .whisker span::after { right: 0; }
+/* The official result sits apart from the estimates, and its placeholder is easy to spot */
+.bars > .k-result { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.k-result .bar-head { color: var(--text); font-weight: 700; }
 .empty-bar {
   display: flex; align-items: center;
   height: 26px; margin-top: 6px; padding-left: 10px;
-  border: 1.5px dashed var(--line); border-radius: 8px;
-  color: var(--muted); font-size: 13px;
+  border: 2px dashed var(--accent); border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent); font-size: 13px; font-weight: 700;
 }
 .bar-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .yes-no { display: flex; justify-content: space-between; margin-top: 14px; color: var(--muted); font-size: 13px; }
