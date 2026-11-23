@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import FunctionTransformer, StandardScaler
+from sklearn.preprocessing import StandardScaler
 
 from src.aggregate import canton_weights, national_from_cantons
 
@@ -25,10 +25,6 @@ P = Path("data/processed")
 OUT = Path("outputs")
 LEGAL = ["mandatory_referendum", "optional_referendum", "popular_initiative", "counter_proposal"]
 CANTON_FEATS = ["lang_french", "lang_italian", "urb_urban", "urb_rural", "age_65plus"]
-# Legal-form dummies are multiplied by this after standardising. Ridge then penalises them
-# LF_SCALE**2 = 100 times less, so the model can keep the large level differences between
-# legal forms instead of pulling every vote toward the overall mean (route G, docs/decisions.md).
-LF_SCALE = 10.0
 
 
 def logit(p: np.ndarray | pd.Series) -> np.ndarray:
@@ -65,11 +61,7 @@ def design(votes: pd.DataFrame, vc: pd.DataFrame) -> pd.DataFrame:
         d[f"pa_{a}_x_french"] = d[f"pa_{a}"] * d["lang_french"]
         d[f"pa_{a}_x_urban"] = d[f"pa_{a}"] * d["urb_urban"]
     d["camp_diff_canton"] = d["yes_camp_canton"] - d["no_camp_canton"]
-    # Each legal form gets its own slope on the two main elite signals: voters follow the
-    # National Council and the party camps very differently for initiatives and referendums.
-    for lf in LEGAL:
-        d[f"camp_diff_x_{lf}"] = d["camp_diff_canton"] * d[f"lf_{lf}"]
-        d[f"nr_x_{lf}"] = d["nr_yes_share"] * d[f"lf_{lf}"]
+    d["camp_diff_x_initiative"] = d["camp_diff_canton"] * d["lf_popular_initiative"]
     return d
 
 
@@ -78,19 +70,12 @@ def feature_columns(d: pd.DataFrame, feature_set: str = "full") -> list[str]:
         return ["yes_camp_canton"]
     cols = [c for c in d.columns if c.startswith(("lf_", "pa_"))]
     cols += ["fc_yes", "parl_yes", "nr_yes_share", "nr_missing", "yes_camp_canton", "no_camp_canton",
-             "camp_diff_canton", "yes_camp_national"] + CANTON_FEATS
-    cols += [f"camp_diff_x_{lf}" for lf in LEGAL] + [f"nr_x_{lf}" for lf in LEGAL]
+             "camp_diff_canton", "camp_diff_x_initiative", "yes_camp_national"] + CANTON_FEATS
     return cols
 
 
-def penalty_weights(cols: list[str]) -> np.ndarray:
-    """Column multipliers applied after standardising: LF_SCALE for legal-form dummies, else 1."""
-    return np.array([LF_SCALE if c.startswith("lf_") else 1.0 for c in cols])
-
-
 def fit(train: pd.DataFrame, cols: list[str], alpha: float):
-    weights = penalty_weights(cols)
-    model = make_pipeline(StandardScaler(), FunctionTransformer(lambda x: x * weights), Ridge(alpha=alpha))
+    model = make_pipeline(StandardScaler(), Ridge(alpha=alpha))
     model.fit(train[cols].to_numpy(), logit(train["yes_share"]))
     return model
 
