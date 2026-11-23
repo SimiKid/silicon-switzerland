@@ -92,10 +92,12 @@ function entryFor(id) {
   return summary.proposals?.[id] ?? null;
 }
 
-function split(yes, digits) {
+// The decision (yes, no, accepted, rejected) sits in the middle, on the 50 percent line
+function split(yes, digits, decision) {
   const box = el("div", "split big");
   box.setAttribute("role", "img");
-  box.setAttribute("aria-label", fill(t.split_label, { yes: pct(yes, digits), no: pct(100 - yes, digits) }));
+  const label = fill(t.split_label, { yes: pct(yes, digits), no: pct(100 - yes, digits) });
+  box.setAttribute("aria-label", decision ? `${label}. ${decision}` : label);
   const y = el("span", "y");
   if (yes >= 10) y.append(el("b", "", t.yes), ` ${pct(yes, digits)}`);
   const n = el("span", "n");
@@ -106,21 +108,20 @@ function split(yes, digits) {
   if (yes <= 0) n.classList.add("whole");
   if (yes >= 100) y.classList.add("whole");
   box.append(y, n);
+  if (decision) {
+    const mid = el("span", "decision", decision);
+    mid.setAttribute("aria-hidden", "true");
+    box.append(mid);
+  }
   return box;
 }
 
-// A pill with the side that has the majority: filled for yes, outlined for no
-function verdict(isYes, text) {
-  return el("span", `verdict ${isYes ? "is-yes" : "is-no"}`, text);
-}
-const majority = (yes) => verdict(yes > 50, yes > 50 ? t.yes : t.no);
+const majority = (yes) => (yes > 50 ? t.yes : t.no);
 
-function row(kind, label, body, metaText, pill) {
+function row(kind, label, body, metaText) {
   const item = el("div", `stage-row ${kind}`);
   const head = el("div", "bar-head");
-  const name = el("span", "", label);
-  if (pill) name.append(" ", pill);
-  head.append(name);
+  head.append(el("span", "", label));
   if (metaText) head.append(el("span", "bar-meta", metaText));
   item.append(head, body);
   return item;
@@ -165,32 +166,27 @@ function proposalView(i, phase) {
   let predicted;
   if (!entry) predicted = empty(tooFew);
   else if (!Number.isFinite(entry.predicted_yes)) predicted = empty(t.prediction_missing);
-  else predicted = split(entry.predicted_yes, 0);
-  const predictedPill = entry && Number.isFinite(entry.predicted_yes) ? majority(entry.predicted_yes) : null;
-  bars.append(row("k-silicon", t.row_predicted, predicted, "", predictedPill));
+  else predicted = split(entry.predicted_yes, 0, majority(entry.predicted_yes));
+  bars.append(row("k-silicon", t.row_predicted, predicted));
 
   let live = empty(t.not_revealed);
   let liveMeta = "";
-  let livePill = null;
   if (phase >= 1 && !entry) live = empty(tooFew);
   else if (phase >= 1) {
     const total = entry.yes + entry.no;
-    live = total > 0 ? split((100 * entry.yes) / total, 0) : empty(tooFew);
-    if (total > 0) livePill = majority((100 * entry.yes) / total);
+    const share = total > 0 ? (100 * entry.yes) / total : null;
+    live = share !== null ? split(share, 0, majority(share)) : empty(tooFew);
     liveMeta = fill(t.class_counts, { yes: num(0).format(entry.yes), no: num(0).format(entry.no) });
   }
-  bars.append(row("k-poll", t.row_class, live, liveMeta, livePill));
+  bars.append(row("k-poll", t.row_class, live, liveMeta));
 
   const result = results?.proposals?.[p.id]?.yes;
   const accepted = results?.proposals?.[p.id]?.accepted;
-  let official = empty(t.not_revealed);
-  let officialPill = null;
-  if (phase >= 2) official = Number.isFinite(result) ? split(result, 1) : empty(t.result_pending);
   // The legal outcome needs the cantons too, so it is shown only when results.json states it
-  if (phase >= 2 && Number.isFinite(result)) {
-    officialPill = typeof accepted === "boolean" ? verdict(accepted, accepted ? t.accepted : t.rejected) : majority(result);
-  }
-  bars.append(row("k-result", t.row_result, official, "", officialPill));
+  const outcome = typeof accepted === "boolean" ? (accepted ? t.accepted : t.rejected) : null;
+  let official = empty(t.not_revealed);
+  if (phase >= 2) official = Number.isFinite(result) ? split(result, 1, outcome ?? majority(result)) : empty(t.result_pending);
+  bars.append(row("k-result", t.row_result, official));
 
   const notes = el("div", "stage-notes");
   notes.append(el("p", "stage-note", `${t.question_note} ${t.prediction_note}`));
