@@ -110,7 +110,8 @@ function split(yes, digits, decision) {
   return box;
 }
 
-const majority = (yes) => (yes > 50 ? t.yes : t.no);
+// The class has no cantons, so accepted here means a majority of the people who answered
+const majority = (yes) => (yes > 50 ? t.accepted : t.rejected);
 
 // Label on the left, the decision (yes, no, accepted, rejected) centred above the 50 percent line,
 // counts on the right
