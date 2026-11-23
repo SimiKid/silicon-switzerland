@@ -37,6 +37,24 @@ def inv_logit(x: np.ndarray) -> np.ndarray:
     return 100.0 / (1.0 + np.exp(-np.asarray(x, dtype=float)))
 
 
+def logit_interval(pred: float, q_lo: float, q_hi: float) -> tuple[float, float]:
+    """Interval around a forecast in percent from error quantiles on the logit scale (route E).
+
+    Errors are logit(actual) - logit(forecast). Adding their quantiles on the logit scale and
+    transforming back keeps the interval inside 0 to 100 and makes it narrower near the edges.
+
+    Args:
+        pred: Forecast yes share in percent.
+        q_lo: Lower quantile of past logit errors (for example the 2.5 percent quantile).
+        q_hi: Upper quantile of past logit errors.
+
+    Returns:
+        Lower and upper bound in percent.
+    """
+    centre = logit(pred)
+    return float(inv_logit(centre + q_lo)), float(inv_logit(centre + q_hi))
+
+
 def load() -> tuple[pd.DataFrame, pd.DataFrame]:
     votes = pd.read_csv(P / "votes.csv", dtype={"anr": str}, parse_dates=["date"])
     vc = pd.read_csv(P / "vote_canton.csv", dtype={"anr": str}, parse_dates=["date"])
@@ -212,6 +230,7 @@ def main() -> None:
         r.to_csv(OUT / "statmodel_forward.csv", index=False)
         test = r[r["date"] >= "2018-01-01"]
         resid = (r["pred"] - r["actual"])
+        resid_logit = pd.Series(logit(r["actual"]) - logit(r["pred"]))  # actual minus forecast
         out = {
             "window_start": start, "alpha": alpha,
             "bias_shift_pp": bias_shift_now,
@@ -224,6 +243,9 @@ def main() -> None:
                                "canton_mae": float(test["canton_mae"].mean())},
             "residual_quantiles_pp_2005_2026": {"q025": float(resid.quantile(0.025)), "q975": float(resid.quantile(0.975)),
                                                 "q10": float(resid.quantile(0.10)), "q90": float(resid.quantile(0.90))},
+            # route E: the interval used by --predict, actual minus forecast on the logit scale
+            "logit_error_quantiles_2005_2026": {f"q{k}": float(resid_logit.quantile(v)) for k, v in
+                                                (("025", 0.025), ("10", 0.10), ("90", 0.90), ("975", 0.975))},
         }
         cfg_path.write_text(json.dumps(out, indent=2))
         print(json.dumps(out, indent=2))
@@ -237,15 +259,17 @@ def main() -> None:
     model = fit(train, cols, sel["alpha"])
     new = d[(d["date"] == "2026-11-29")]
     w = canton_weights(vc, before="2026-11-29")
-    q = sel["residual_quantiles_pp_2005_2026"]
+    q = sel["logit_error_quantiles_2005_2026"]
     rows = []
     for anr, g in new.groupby("anr"):
         # route B: subtract the mean error of all earlier forward forecasts, in every canton
         pred = pd.Series(inv_logit(model.predict(g[cols].to_numpy())) - sel["bias_shift_pp"], index=g["canton"]).clip(0, 100)
         nat = national_from_cantons(pred, w)
-        rows.append({"anr": anr, "national": nat, "lo": nat - q["q975"], "hi": nat - q["q025"],
+        lo80, hi80 = logit_interval(nat, q["q10"], q["q90"])
+        lo95, hi95 = logit_interval(nat, q["q025"], q["q975"])
+        rows.append({"anr": anr, "national": nat, "lo80": lo80, "hi80": hi80, "lo95": lo95, "hi95": hi95,
                      **{f"kt_{k}": v for k, v in pred.items()}})
-    print(pd.DataFrame(rows)[["anr", "national", "lo", "hi"]].round(1).to_string(index=False))
+    print(pd.DataFrame(rows)[["anr", "national", "lo80", "hi80", "lo95", "hi95"]].round(1).to_string(index=False))
     print("NOT a frozen prediction. Model trained on", train["anr"].nunique(), "votes.")
 
 

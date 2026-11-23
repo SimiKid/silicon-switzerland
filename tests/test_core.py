@@ -292,3 +292,13 @@ def test_coalition_flags_compare_parties_with_the_federal_council():
     assert f["svp_against"].tolist() == [0.0, 1.0, 0.0, 0.0]  # free vote is not against
     assert f["sps_against"].tolist() == [0.0, 0.0, 1.0, 0.0]
     assert f["fdp_svp_against"].tolist() == [0.0, 1.0, 0.0, 0.0]
+
+
+def test_logit_interval_stays_inside_0_100_and_contains_the_forecast():
+    from src.statmodel import logit_interval
+    lo, hi = logit_interval(50.0, -1.0, 1.0)
+    assert lo < 50.0 < hi
+    assert lo == pytest.approx(100 - hi)  # symmetric errors give a symmetric interval at 50
+    lo, hi = logit_interval(95.0, -2.0, 2.0)
+    assert 0.0 < lo < 95.0 < hi < 100.0
+    assert hi - 95.0 < 95.0 - lo  # near the edge the interval is narrower on the edge side
