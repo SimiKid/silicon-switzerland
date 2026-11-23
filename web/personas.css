@@ -1,0 +1,83 @@
+/* Persona explorer. Loaded after styles.css and uses its colour tokens, cards and split bars.
+   The kind class k-silicon colours the bars and tags in the blue of the simulated voters. */
+main.explorer { max-width: 1040px; }
+a.project { text-decoration: none; }
+a.project:hover { text-decoration: underline; }
+
+.simulated { margin: 18px 0 0; color: var(--muted); font-size: 15px; max-width: 62ch; }
+.tag {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px; font-weight: 700; line-height: 1.4;
+  color: var(--yes);
+  background: var(--track);
+  background: color-mix(in srgb, var(--yes) 12%, transparent);
+}
+
+/* Filters */
+.filters {
+  margin-top: 40px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  align-items: end;
+}
+.field { position: relative; display: grid; gap: 6px; min-width: 0; }
+.field > span { color: var(--muted); font-size: 13px; font-weight: 700; }
+.field-wide { grid-column: 1 / -1; }
+.field select {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; min-width: 0; min-height: 44px;
+  padding: 0 38px 0 14px;
+  border: 0; border-radius: var(--radius-sm);
+  background: var(--card); color: var(--text);
+  font: inherit; font-size: 15px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.field:not(.field-reset)::after { /* chevron of the select */
+  content: "";
+  position: absolute; right: 17px; bottom: 19px;
+  width: 7px; height: 7px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.reset, .more button {
+  appearance: none; border: 0; cursor: pointer;
+  min-height: 44px;
+  font: inherit; font-size: 15px; font-weight: 700;
+  color: var(--silicon);
+}
+.reset { justify-self: start; padding: 0; background: transparent; text-align: left; line-height: 1.2; }
+.more button { padding: 0 22px; border-radius: 999px; background: var(--card); }
+
+/* Summary */
+.summary { margin-top: 16px; }
+.summary-line { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; }
+#summary-bar { margin-top: 14px; }
+.summary-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; max-width: 70ch; }
+
+/* Split bar parts too narrow for their number, or empty at 0 and 100 percent */
+.split .y.is-narrow { padding-left: 0; }
+.split .n.is-narrow { padding-right: 0; }
+.split .is-empty { display: none; }
+.split .y.is-full, .split .n.is-full { border-radius: inherit; }
+
+/* Persona cards */
+.people {
+  list-style: none; margin: 12px 0 0; padding: 0;
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}
+.person .who { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.person .pid { font-variant-numeric: tabular-nums; }
+.person .split { margin-top: 14px; }
+.person .facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.person .facts li { padding: 3px 10px; border-radius: 999px; background: var(--bg); font-size: 13px; }
+.person blockquote { margin: 14px 0 0; font-size: 15px; line-height: 1.45; overflow-wrap: break-word; }
+
+.more { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px; }
+.shown { margin: 0; color: var(--muted); font-size: 13px; }
+.reasons-note { margin: 32px 0 0; color: var(--muted); font-size: 13px; max-width: 62ch; }
