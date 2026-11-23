@@ -122,9 +122,11 @@ function sourceLabel(key, label) {
 
 // Label on the left, the decision (yes, no, accepted, rejected) centred above the 50 percent line,
 // range and error on the right
-function barHead(key, label, decision, metaBox) {
+// isAccepted colours the decision: blue when accepted, red when rejected, neutral when still open
+function barHead(key, label, decision, metaBox, isAccepted) {
   const head = el("div", "bar-head");
-  const mid = el("span", "decision", decision ?? "");
+  const tone = isAccepted === true ? " is-yes" : isAccepted === false ? " is-no" : "";
+  const mid = el("span", `decision${tone}`, decision ?? "");
   mid.setAttribute("aria-hidden", "true"); // the bar's own label says it
   head.append(sourceLabel(key, label), mid, metaBox ?? el("span"));
   return head;
@@ -155,8 +157,9 @@ function barRow(key, label, entry, result, needsCantons, t, fmt) {
     metaBox.append(range, el("span", "sr", fill(t.range_label, { lo: fmt.int(entry.lo), hi: fmt.int(entry.hi) })));
   }
   if (result !== null) metaBox.append(el("span", "", fill(t.off_by, { n: fmt.dec(Math.abs(entry.yes - result)) })));
-  const decision = decide(accepted(entry.yes, entry.cantons, needsCantons), t);
-  row.append(barHead(key, label, decision, metaBox), splitBar(entry.yes, t, fmt, decision));
+  const isAccepted = accepted(entry.yes, entry.cantons, needsCantons);
+  const decision = decide(isAccepted, t);
+  row.append(barHead(key, label, decision, metaBox, isAccepted), splitBar(entry.yes, t, fmt, decision));
 
   if (hasRange) {
     const whisker = el("div", "whisker");
@@ -180,9 +183,10 @@ function bars(prediction, result, official, needsCantons, t, fmt, dates) {
   // The official result leads, a little larger: everything else is measured against it.
   // The official outcome from results.json wins; otherwise it is worked out like the predictions.
   const real = el("li", "k-result is-real");
-  const decision = result === null ? null
-    : decide(typeof official?.accepted === "boolean" ? official.accepted : accepted(result, official?.cantons, needsCantons), t);
-  real.append(barHead("result", t.legend_result, decision));
+  const isAccepted = result === null ? null
+    : typeof official?.accepted === "boolean" ? official.accepted : accepted(result, official?.cantons, needsCantons);
+  const decision = isAccepted === null ? t.open : decide(isAccepted, t);
+  real.append(barHead("result", t.legend_result, decision, null, isAccepted));
   if (result !== null) real.append(splitBar(result, t, fmt, decision));
   else {
     const empty = el("div", "empty-bar");

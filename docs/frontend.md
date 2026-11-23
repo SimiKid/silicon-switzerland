@@ -107,7 +107,8 @@ without it, the pill only shows the popular majority.
 ```
 
 Every bar says Yes and No in words, and the decision, accepted or rejected, stands above the bar,
-centred on the 50 percent line, as plain bold text. Accepted needs more than 50 percent yes and,
+centred on the 50 percent line, as bold text: blue when accepted, red when rejected, and Open
+above the official result until it is known. Accepted needs more than 50 percent yes and,
 for proposals with `double_majority`, a majority of the 23 canton votes (half cantons count
 half), worked out from the canton values of that source. The SRG poll has no canton values, so
 its decision rests on the voters alone. For the official result `accepted` from results.json wins.

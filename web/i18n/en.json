@@ -39,6 +39,7 @@
   "no_word": "No",
   "accepted": "Accepted",
   "rejected": "Rejected",
+  "open": "Open",
   "cantons_heading": "By canton",
   "cantons_hint": "Each square is a canton, placed roughly where it lies. Blue cantons lean yes, red cantons lean no, and the stronger the colour, the clearer. Each square is split along its diagonal to compare two sources; pick the same one twice to see it on its own.",
   "cantons_proposal_label": "Proposal",

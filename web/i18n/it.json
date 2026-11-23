@@ -39,6 +39,7 @@
   "no_word": "No",
   "accepted": "Accettato",
   "rejected": "Respinto",
+  "open": "Aperto",
   "cantons_heading": "Per cantone",
   "cantons_hint": "Ogni quadrato è un cantone, collocato più o meno dove si trova. I cantoni blu tendono al sì, quelli rossi al no, e più il colore è intenso, più è netto. Ogni quadrato è diviso in diagonale per confrontare due fonti. Scegli due volte la stessa per vederla da sola.",
   "cantons_proposal_label": "Oggetto",

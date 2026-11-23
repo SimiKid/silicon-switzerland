@@ -142,6 +142,8 @@ h2 {
   color: var(--text); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   white-space: nowrap;
 }
+.bar-head .decision.is-yes { color: var(--yes); }
+.bar-head .decision.is-no { color: var(--no); }
 .bar-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; font-variant-numeric: tabular-nums; text-align: right; }
 .split {
   position: relative; display: flex;

@@ -39,6 +39,7 @@
   "no_word": "Nein",
   "accepted": "Angenommen",
   "rejected": "Abgelehnt",
+  "open": "Offen",
   "cantons_heading": "Nach Kanton",
   "cantons_hint": "Jedes Quadrat ist ein Kanton, ungefähr dort, wo er liegt. Blaue Kantone neigen zu Ja, rote zu Nein, und je kräftiger die Farbe, desto deutlicher. Jedes Quadrat ist diagonal geteilt, um zwei Quellen zu vergleichen. Wähle zweimal dieselbe, um sie allein zu sehen.",
   "cantons_proposal_label": "Vorlage",

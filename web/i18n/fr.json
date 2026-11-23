@@ -39,6 +39,7 @@
   "no_word": "Non",
   "accepted": "Accepté",
   "rejected": "Rejeté",
+  "open": "Ouvert",
   "cantons_heading": "Par canton",
   "cantons_hint": "Chaque carré est un canton, placé à peu près là où il se trouve. Les cantons bleus penchent pour le oui, les rouges pour le non, et plus la couleur est intense, plus c’est net. Chaque carré est coupé en diagonale pour comparer deux sources. Choisis deux fois la même pour la voir seule.",
   "cantons_proposal_label": "Objet",
