@@ -14,6 +14,33 @@ services:
       - "traefik.http.routers.siliconswitzerland.tls.certresolver=cloudflare"
       - "traefik.http.services.siliconswitzerland-web.loadbalancer.server.port=80"
 
+  # Class poll backend (api/server.py). Same host, every path under /api goes here.
+  # PRESENTER_KEY comes from the stack's environment in Dockhand, never from a file in git.
+  # Without it the API runs but the reset is switched off.
+  siliconswitzerland-api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    environment:
+      PRESENTER_KEY: ${PRESENTER_KEY:-}
+    volumes:
+      - poll-data:/app/api/data
+    networks:
+      - servarr_simi
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.siliconswitzerland-api.entrypoints=https"
+      - "traefik.http.routers.siliconswitzerland-api.rule=Host(`siliconswitzerland.simimartinecz.ch`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.siliconswitzerland-api.priority=100"
+      - "traefik.http.routers.siliconswitzerland-api.service=siliconswitzerland-api"
+      - "traefik.http.routers.siliconswitzerland-api.tls=true"
+      - "traefik.http.routers.siliconswitzerland-api.tls.certresolver=cloudflare"
+      - "traefik.http.services.siliconswitzerland-api.loadbalancer.server.port=8000"
+
+volumes:
+  poll-data:
+
 networks:
   servarr_simi:
     external: true

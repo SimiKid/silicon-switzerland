@@ -60,3 +60,13 @@ What was checked, against what, with what result.
 | 2026-11-22 | Final comparison runs parse | silicon.parse_answer on final_v1_haiku and final_v3_haiku | 24,000 answers, none unparseable, all stop reasons end_turn. |
 | 2026-11-22 | Official Sonnet run on the four proposals | silicon.parse_answer, cost log | 12,000 answers, none unparseable; USD 10.58, cumulative USD 21.63. All four proposals present in the prediction file. |
 | 2026-11-23 | Persona explorer data | `export_web --personas-preview` on the official run, page in a browser | 3,000 personas, 12,000 answers, 0 unparseable, 0 missing. Accent repair: 234 reasons with double-encoded accents, 222 repaired, 12 left partly as written; no reason without broken pairs changed. Three repaired French reasons found on the page by persona id and shown with correct accents. Files 250 kB and 600 to 630 kB. Checked at 390 and 1280 px, light and dark, all four languages: no horizontal scroll, no console errors, filters, show more, reset and the closed state before the freeze work. |
+
+## 23 November, class poll
+
+| Date | What | Checked against | Result |
+|---|---|---|---|
+| 2026-11-23 | Poll API rules | `uv run pytest -q tests/test_poll_api.py` | 16 pass. Invalid categories, missing or extra fields, wrong content type and oversized bodies rejected and not counted; under 5 answers the summary is only the count; prediction weighted by cell counts and dropped for an incomplete table; the file holds aggregates only and survives a restart; reset needs the header key, a key in the URL is refused. |
+| 2026-11-23 | End to end in Chromium (Playwright) | `api/server.py --static web`, answers sent through the phone page | Six answers through the real page in English, German and French. With 4 answers the API returned `{"count": 4}` and the presenter showed no class vote; after 6 it updated live to 4 yes, 2 no without a reload. Offline it showed the stored snapshot and said so. A wrong key was refused, the right one deleted everything and the stored snapshot. A phone that had answered could answer again after the reset. |
+| 2026-11-23 | QR code | jsQR decoding of the rendered code | Decodes to the phone page address. |
+| 2026-11-23 | Layout | Phone 390 px, projector 1280x720 and 1920x1080, light and dark | No horizontal scroll, the presenter views fit without vertical scroll, no console errors apart from the expected 404 for the missing `results.json`. |
+| 2026-11-23 | Container layout | `api/server.py` run under Python 3.12 from a copy of the image's folder layout | Starts with the default paths, serves no static files, reset off without `PRESENTER_KEY` (503), exits cleanly on SIGTERM. The Docker image itself was not built (no Docker on the build machine). |
