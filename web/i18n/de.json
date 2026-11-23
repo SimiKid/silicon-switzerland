@@ -21,6 +21,7 @@
   "legend_model": "Mit früheren Abstimmungen trainiertes Modell",
   "legend_poll": "SRG-Umfrage",
   "legend_result": "Offizielles Resultat",
+  "explorer_link": "Die simulierten Stimmberechtigten ansehen →",
   "range_label": "95-Prozent-Bereich von {lo} bis {hi} Prozent",
   "off_by": "{n} Punkte daneben",
   "poll_raw": "Ohne Unentschlossene. Die Umfrage ergab {yes} Ja, {no} Nein und {undecided} Unentschlossene.",

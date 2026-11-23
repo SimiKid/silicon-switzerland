@@ -21,6 +21,7 @@
   "legend_model": "Modèle entraîné sur les votations passées",
   "legend_poll": "Sondage SSR",
   "legend_result": "Résultat officiel",
+  "explorer_link": "Parcourir les électeurs simulés →",
   "range_label": "intervalle à 95 pour cent de {lo} à {hi} pour cent",
   "off_by": "écart de {n} points",
   "poll_raw": "Sans les indécis. Le sondage donnait {yes} de oui, {no} de non et {undecided} d’indécis.",

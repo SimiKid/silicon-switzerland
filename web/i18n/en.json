@@ -21,6 +21,7 @@
   "legend_model": "Model trained on past votes",
   "legend_poll": "SRG poll",
   "legend_result": "Official result",
+  "explorer_link": "Browse the simulated voters →",
   "range_label": "95 percent range from {lo} to {hi} percent",
   "off_by": "{n} points off",
   "poll_raw": "Without the undecided. The poll reported {yes} yes, {no} no and {undecided} undecided.",

@@ -262,6 +262,7 @@ function render(lang, t) {
   document.getElementById("status-detail").textContent = fill(t[`status_${stage}_detail`], dates);
   document.querySelector("[data-i18n='proposals_hint']").textContent = frozen ? t.proposals_hint_frozen : t.proposals_hint;
 
+  document.getElementById("explorer-link").hidden = !frozen; // the explorer opens with the freeze
   if (frozen) {
     document.getElementById("proof-file").textContent = frozen.file ?? t.not_created;
     document.getElementById("proof-tag").textContent = frozen.git_tag ?? t.not_created;
