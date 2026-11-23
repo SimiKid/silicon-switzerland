@@ -136,7 +136,9 @@ function sourceLabel(kind, label) {
 function row(kind, label, body, metaText, decision) {
   const item = el("div", `stage-row ${kind}`);
   const head = el("div", "bar-head");
-  const mid = el("span", "decision", decision ?? "");
+  // Blue when accepted, red when rejected, neutral while open
+  const tone = decision === t.accepted ? " is-yes" : decision === t.rejected ? " is-no" : "";
+  const mid = el("span", `decision${tone}`, decision ?? "");
   mid.setAttribute("aria-hidden", "true"); // the bar's own label says it
   head.append(sourceLabel(kind, label), mid, el("span", "bar-meta", metaText ?? ""));
   item.append(head, body);
@@ -203,9 +205,9 @@ function proposalView(i, phase) {
   const accepted = results?.proposals?.[p.id]?.accepted;
   // The legal outcome needs the cantons too, so it is shown only when results.json states it
   const outcome = typeof accepted === "boolean" ? (accepted ? t.accepted : t.rejected) : null;
-  const officialDecision = phase >= 2 && Number.isFinite(result) ? outcome ?? majority(result) : null;
+  const officialDecision = phase < 2 ? null : Number.isFinite(result) ? outcome ?? majority(result) : t.open;
   let official = empty(t.not_revealed);
-  if (phase >= 2) official = officialDecision ? split(result, 1, officialDecision) : empty(t.result_pending);
+  if (phase >= 2) official = Number.isFinite(result) ? split(result, 1, officialDecision) : empty(t.result_pending);
   bars.append(row("k-result", t.row_result, official, "", officialDecision));
 
   const notes = el("div", "stage-notes");
