@@ -116,6 +116,10 @@ Not in git: the raw file is 83 MB, and the derived respondent table `data/proces
 holds survey answers. Each teammate downloads the file and runs `uv run python -m src.ess`. The
 persona files of prompt v4 hold only the ESS respondent id (`ess_idno`), not the answers.
 
+In git: `data/processed/turnout_propensity.csv`, 12 rows of aggregated turnout chances by age band
+and education (no respondent rows), so the official turnout-weighted numbers can be rebuilt
+without the ESS download. Derived from ESS11 edition 4.2 (ESS ERIC), licence CC BY-NC-SA 4.0.
+
 ## SRG poll, second wave
 
 Copyright SRF. Used as quoted figures with source.
