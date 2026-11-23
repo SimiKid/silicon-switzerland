@@ -43,8 +43,10 @@ class poll. The fallback for the class poll is a hosted poll tool.
 ## Dashboard
 
 - Reads only the frozen predictions and, after the vote, the output of `evaluate.py`.
-- Shows the git tag and the SHA-256 of the frozen file.
-- Per proposal: simulated voters, statistical model, SRG poll (converted and raw), intervals, and
+- Shows the git tag and the SHA-256 of the frozen file. The freeze date is said once, in the status
+  box at the top.
+- Per proposal: simulated voters, statistical model, SRG poll (converted share; the raw shares stay
+  in frozen.json), likely ranges, and
   after the vote the official result and the errors.
 - Before the vote it shows "predictions frozen, result pending".
 - Canton view: the simplest readable form, for example a tile grid of the 26 cantons. No
@@ -59,7 +61,7 @@ poll, official result).
 
 Each proposal card starts with the official result: a larger bar on top. Until `results.json`
 exists it is the same bar, empty, with the counting date under it. Below it, after a fine line,
-under the title Predictions and the freeze date, come the simulated voters, the model and the SRG
+under the title Predictions, come the simulated voters, the model and the SRG
 poll. The 95 percent range of a prediction is a lighter zone inside its bar; after the vote each
 estimate says how many points it was off.
 

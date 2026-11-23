@@ -182,11 +182,6 @@ function barRow(key, label, entry, result, needsCantons, t, fmt) {
   const decision = decide(isAccepted, t);
   row.append(barHead(key, label, decision, metaBox, isAccepted),
     splitBar(entry.yes, t, fmt, decision, hasRange ? entry.lo : null, hasRange ? entry.hi : null));
-  if (key === "poll" && Number.isFinite(entry.yes_pct)) {
-    row.append(el("p", "bar-note", fill(t.poll_raw, {
-      yes: fmt.pct0(entry.yes_pct), no: fmt.pct0(entry.no_pct), undecided: fmt.pct0(entry.undecided_pct),
-    })));
-  }
   return row;
 }
 
@@ -203,10 +198,10 @@ function bars(prediction, result, official, needsCantons, t, fmt, dates) {
   else real.append(emptyBar(t), el("p", "bar-note", fill(t.result_pending_bar, dates)));
   list.append(real);
 
-  // The estimates sit together in their own panel, titled and dated, so they read as predictions
+  // The estimates sit together under their own title, so they read as predictions
   const group = el("li", "predictions");
   const head = el("div", "group-head");
-  head.append(el("p", "group-title", t.predictions_title), el("p", "group-sub", fill(t.predictions_sub, dates)));
+  head.append(el("p", "group-title", t.predictions_title));
   const estimates = el("ul", "bars");
   for (const key of ROWS) {
     const entry = prediction[key];
