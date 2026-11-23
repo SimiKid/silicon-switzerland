@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>Class poll, presenter view · Silicon Switzerland</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23d52b1e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="poll.css">
+</head>
+<body class="poll-present">
+  <main>
+    <div class="topbar">
+      <p class="project">Silicon Switzerland <span class="project-sub" data-i18n="present_title"></span></p>
+      <nav class="languages" id="languages" aria-label="Language" data-i18n-label="language_label">
+        <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
+        <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
+        <button type="button" data-lang="it" lang="it" aria-label="Italiano">IT</button>
+        <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+      </nav>
+    </div>
+
+    <section class="view" id="view"></section>
+
+    <nav class="controls" aria-label="Presenter controls" data-i18n-label="controls_label">
+      <button type="button" class="button secondary" id="prev" data-i18n="prev"></button>
+      <button type="button" class="button primary" id="next" data-i18n="next"></button>
+      <span class="step-info" id="step-info"></span>
+      <span class="keys-hint" data-i18n="keys_hint"></span>
+      <span class="live" id="live" aria-live="polite"></span>
+      <button type="button" class="button ghost" id="open-admin" data-i18n="admin_open"></button>
+    </nav>
+  </main>
+
+  <dialog class="admin" id="admin" aria-labelledby="admin-title">
+    <form method="dialog">
+      <h2 id="admin-title" data-i18n="admin_title"></h2>
+      <p class="hint" data-i18n="admin_hint"></p>
+      <label class="field">
+        <span data-i18n="key_label"></span>
+        <input type="password" id="key" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="form-msg" id="admin-msg" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="button primary" id="reset" data-i18n="reset"></button>
+        <button type="submit" class="button secondary" value="close" data-i18n="close"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p style="padding:20px">This page needs JavaScript.</p></noscript>
+  <script src="../vendor/qrcode-generator-2.0.4.js" defer></script>
+  <script type="module" src="present.js"></script>
+</body>
+</html>
