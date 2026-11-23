@@ -196,6 +196,19 @@ def past_bias_shift(res: pd.DataFrame, min_past: int = 20) -> pd.Series:
     return pd.Series(shift, index=res.index)
 
 
+def shifted_forward(d: pd.DataFrame, vc: pd.DataFrame, start: int, alpha: float) -> pd.DataFrame:
+    """Forward forecasts from 1995 with the past-error shift applied (route B).
+
+    Forecasts start in 1995 so that the shift has earlier errors to learn from. Columns:
+    pred_raw (model), shift, and pred (pred_raw minus shift, clipped to 0 to 100).
+    """
+    r = forward_validation(d, vc, start, alpha, "1995-01-01")
+    r["pred_raw"] = r["pred"]
+    r["shift"] = past_bias_shift(r)
+    r["pred"] = (r["pred_raw"] - r["shift"]).clip(0, 100)
+    return r
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--predict", action="store_true")
@@ -207,22 +220,19 @@ def main() -> None:
     if not a.predict:
         # Selection period 2005-2017 chooses window and penalty. Test period 2018-2026 is
         # reported once with the chosen setting.
+        # The grid judges the forecast we report: shifted by the past mean error (route B).
         grid = []
         for start in (1971, 1981, 1990, 2000):
-            for alpha in (10.0, 100.0, 1000.0, 3000.0, 10000.0):
-                r = forward_validation(d, vc, start, alpha, "2005-01-01")
-                sel = r[r["date"] < "2018-01-01"]
+            for alpha in (10.0, 100.0, 1000.0, 2000.0, 3000.0, 5000.0, 10000.0, 20000.0):
+                r = shifted_forward(d, vc, start, alpha)
+                sel = r[(r["date"] >= "2005-01-01") & (r["date"] < "2018-01-01")]
                 grid.append({"start": start, "alpha": alpha, **{f"sel_{k}": v for k, v in summarise(sel).items()}})
         g = pd.DataFrame(grid).sort_values("sel_mae")
         g.to_csv(OUT / "statmodel_grid.csv", index=False)
         best = g.iloc[0]
         start, alpha = int(best["start"]), float(best["alpha"])
-        # Forecasts start in 1995 so that the shift (route B) has earlier errors to learn from.
-        # Every reported number below still covers 2005 to 2026 only.
-        r = forward_validation(d, vc, start, alpha, "1995-01-01")
-        r["pred_raw"] = r["pred"]
-        r["shift"] = past_bias_shift(r)
-        r["pred"] = (r["pred_raw"] - r["shift"]).clip(0, 100)
+        # Every reported number below covers 2005 to 2026 only.
+        r = shifted_forward(d, vc, start, alpha)
         bias_shift_now = float((r["pred_raw"] - r["actual"]).mean())  # shift for the next vote date
         r = r[r["date"] >= "2005-01-01"]
         camp = forward_validation(d, vc, start, 1.0, "2005-01-01", feature_set="camp_only")
