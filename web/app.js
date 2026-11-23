@@ -94,14 +94,22 @@ function splitBar(yes, t, fmt) {
   const bar = el("div", "split");
   bar.setAttribute("role", "img");
   bar.setAttribute("aria-label", fill(t.split_label, { yes: fmt.pct(yes), no: fmt.pct(100 - yes) }));
-  const y = el("span", "y", fmt.pct0(yes));
+  const y = el("span", "y");
+  y.append(el("b", "", t.yes_word), ` ${fmt.pct0(yes)}`);
   y.style.width = `${clamp(yes)}%`;
   y.setAttribute("aria-hidden", "true");
-  const n = el("span", "n", fmt.pct0(100 - yes));
+  const n = el("span", "n");
+  n.append(`${fmt.pct0(100 - yes)} `, el("b", "", t.no_word));
   n.setAttribute("aria-hidden", "true");
   bar.append(y, n);
   return bar;
 }
+
+// A pill with the side that has the majority: filled for yes, outlined for no
+function verdict(isYes, text) {
+  return el("span", `verdict ${isYes ? "is-yes" : "is-no"}`, text);
+}
+const majority = (yes, t) => verdict(yes > 50, yes > 50 ? t.yes_word : t.no_word);
 
 // One bar of a proposal card: label, range and error on top, then the bar, then the range bracket
 function barRow(key, label, entry, result, t, fmt) {
@@ -115,7 +123,9 @@ function barRow(key, label, entry, result, t, fmt) {
     metaBox.append(range, el("span", "sr", fill(t.range_label, { lo: fmt.int(entry.lo), hi: fmt.int(entry.hi) })));
   }
   if (result !== null) metaBox.append(el("span", "", fill(t.off_by, { n: fmt.dec(Math.abs(entry.yes - result)) })));
-  head.append(el("span", "", label), metaBox);
+  const name = el("span");
+  name.append(label, " ", majority(entry.yes, t));
+  head.append(name, metaBox);
   row.append(head, splitBar(entry.yes, t, fmt));
 
   if (hasRange) {
@@ -135,7 +145,7 @@ function barRow(key, label, entry, result, t, fmt) {
   return row;
 }
 
-function bars(prediction, result, t, fmt, dates) {
+function bars(prediction, result, accepted, t, fmt, dates) {
   const box = el("div");
   const list = el("ul", "bars");
   for (const key of ROWS) {
@@ -145,16 +155,17 @@ function bars(prediction, result, t, fmt, dates) {
   // The official result: a red bar once counted, a dashed placeholder until then
   const official = el("li", "k-result");
   const head = el("div", "bar-head");
-  head.append(el("span", "", t.legend_result));
+  const name = el("span");
+  name.append(t.legend_result);
+  // The legal outcome needs the cantons too, so it is shown only when results.json states it
+  if (result !== null && typeof accepted === "boolean") name.append(" ", verdict(accepted, accepted ? t.accepted : t.rejected));
+  else if (result !== null) name.append(" ", majority(result, t));
+  head.append(name);
   official.append(head);
   if (result !== null) official.append(splitBar(result, t, fmt));
   else official.append(el("div", "empty-bar", fill(t.result_pending_bar, dates)));
   list.append(official);
-
-  const ends = el("div", "yes-no");
-  ends.setAttribute("aria-hidden", "true");
-  ends.append(el("span", "", t.yes_left), el("span", "", fmt.pct0(50)), el("span", "", t.no_right));
-  box.append(list, ends);
+  box.append(list);
   return box;
 }
 
@@ -286,7 +297,8 @@ function render(lang, t) {
     const prediction = frozen?.proposals?.[p.id];
     if (prediction) {
       const result = results?.proposals?.[p.id]?.yes;
-      item.append(bars(prediction, Number.isFinite(result) ? result : null, t, fmt, dates));
+      const accepted = results?.proposals?.[p.id]?.accepted;
+      item.append(bars(prediction, Number.isFinite(result) ? result : null, accepted, t, fmt, dates));
       list.append(item);
       continue;
     }

@@ -98,11 +98,16 @@ without cantons that source is missing from the map. Proposal keys are the ids f
   `git_tag`. Anyone can compare it with `sha256sum predictions/frozen_2026-11-27.json` at the tag.
 
 `web/data/results.json`, written by `evaluate.py` after the vote. The national yes share in
-percent, and optionally the canton yes shares for the map.
+percent, optionally the canton yes shares for the map, and optionally `accepted`, the legal
+outcome with the canton majority. With `accepted` the result row says Accepted or Rejected;
+without it, the pill only shows the popular majority.
 
 ```json
-{ "proposals": { "ahv_vat": { "yes": 49.1, "cantons": { "zh": 51.3, "be": 48.2 } } } }
+{ "proposals": { "ahv_vat": { "yes": 49.1, "accepted": false, "cantons": { "zh": 51.3, "be": 48.2 } } } }
 ```
+
+Every bar says Yes and No in words, and a pill next to each label shows the side with the
+majority: filled in the row's colour for yes, outlined for no.
 
 ## Live class poll
 
