@@ -170,7 +170,14 @@ def main() -> None:
         g.to_csv(OUT / "statmodel_grid.csv", index=False)
         best = g.iloc[0]
         start, alpha = int(best["start"]), float(best["alpha"])
-        r = forward_validation(d, vc, start, alpha, "2005-01-01")
+        # Forecasts start in 1995 so that the shift (route B) has earlier errors to learn from.
+        # Every reported number below still covers 2005 to 2026 only.
+        r = forward_validation(d, vc, start, alpha, "1995-01-01")
+        r["pred_raw"] = r["pred"]
+        r["shift"] = past_bias_shift(r)
+        r["pred"] = (r["pred_raw"] - r["shift"]).clip(0, 100)
+        bias_shift_now = float((r["pred_raw"] - r["actual"]).mean())  # shift for the next vote date
+        r = r[r["date"] >= "2005-01-01"]
         camp = forward_validation(d, vc, start, 1.0, "2005-01-01", feature_set="camp_only")
         r = r.merge(camp[["anr", "pred"]].rename(columns={"pred": "baseline_camp"}), on="anr")
         r.to_csv(OUT / "statmodel_forward.csv", index=False)
@@ -178,8 +185,11 @@ def main() -> None:
         resid = (r["pred"] - r["actual"])
         out = {
             "window_start": start, "alpha": alpha,
+            "bias_shift_pp": bias_shift_now,
+            "selection_2005_2017_without_shift": summarise(r[r["date"] < "2018-01-01"], "pred_raw"),
             "selection_2005_2017": summarise(r[r["date"] < "2018-01-01"]),
             "test_2018_2026": {"model": summarise(test),
+                               "model_without_shift": summarise(test, "pred_raw"),
                                "baseline_legal_form": summarise(test, "baseline_legal_form"),
                                "baseline_camp": summarise(test, "baseline_camp"),
                                "canton_mae": float(test["canton_mae"].mean())},
@@ -201,7 +211,8 @@ def main() -> None:
     q = sel["residual_quantiles_pp_2005_2026"]
     rows = []
     for anr, g in new.groupby("anr"):
-        pred = pd.Series(inv_logit(model.predict(g[cols].to_numpy())), index=g["canton"])
+        # route B: subtract the mean error of all earlier forward forecasts, in every canton
+        pred = pd.Series(inv_logit(model.predict(g[cols].to_numpy())) - sel["bias_shift_pp"], index=g["canton"]).clip(0, 100)
         nat = national_from_cantons(pred, w)
         rows.append({"anr": anr, "national": nat, "lo": nat - q["q975"], "hi": nat - q["q025"],
                      **{f"kt_{k}": v for k, v in pred.items()}})
