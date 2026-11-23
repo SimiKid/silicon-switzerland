@@ -144,6 +144,7 @@ h2 {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 10px;
   font-size: 14px; color: var(--muted);
 }
+.bar-head > span:first-child { color: var(--text); font-size: 15px; font-weight: 700; } /* which source it is */
 .bar-head .decision {
   color: var(--text); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   white-space: nowrap;
@@ -152,7 +153,7 @@ h2 {
 .split {
   position: relative; display: flex;
   height: 20px; margin-top: 6px; border-radius: 6px;
-  font: 500 13px/20px var(--sans); font-variant-numeric: tabular-nums;
+  font: 600 13px/20px var(--sans); font-variant-numeric: tabular-nums;
 }
 .split .y, .split .n { white-space: nowrap; overflow: hidden; }
 .split .y { background: var(--yes); color: var(--on-yes); border-radius: 6px 0 0 6px; padding-left: 8px; }
