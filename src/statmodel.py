@@ -117,7 +117,8 @@ def feature_columns(d: pd.DataFrame, feature_set: str = "full") -> list[str]:
     cols = [c for c in d.columns if c.startswith(("lf_", "pa_"))]
     cols += ["fc_yes", "parl_yes", "nr_yes_share", "nr_missing", "yes_camp_canton", "no_camp_canton",
              "camp_diff_canton", "camp_diff_x_initiative", "yes_camp_national"] + CANTON_FEATS
-    cols += COALITION_FLAGS
+    if feature_set == "full_flags":
+        cols += COALITION_FLAGS
     return cols
 
 
@@ -196,15 +197,25 @@ def past_bias_shift(res: pd.DataFrame, min_past: int = 20) -> pd.Series:
     return pd.Series(shift, index=res.index)
 
 
-def shifted_forward(d: pd.DataFrame, vc: pd.DataFrame, start: int, alpha: float) -> pd.DataFrame:
-    """Forward forecasts from 1995 with the past-error shift applied (route B).
+# official: the simple model. flags_shift: sensitivity variant with the coalition flags (route H)
+# and the past-error shift (route B); both were tried on 23 November 2026 and gave no
+# measurable gain (docs/decisions.md, docs/model_handover.md).
+VARIANTS = {
+    "official": {"feature_set": "full", "shift": False, "prefix": "statmodel"},
+    "flags_shift": {"feature_set": "full_flags", "shift": True, "prefix": "statmodel_variant_flags_shift"},
+}
 
-    Forecasts start in 1995 so that the shift has earlier errors to learn from. Columns:
-    pred_raw (model), shift, and pred (pred_raw minus shift, clipped to 0 to 100).
+
+def variant_forward(d: pd.DataFrame, vc: pd.DataFrame, start: int, alpha: float, variant: str) -> pd.DataFrame:
+    """Forward forecasts from 1995 for one variant, with columns pred_raw, shift and pred.
+
+    Forecasts start in 1995 so that the shift has earlier errors to learn from. For the
+    official variant the shift is 0 and pred equals pred_raw.
     """
-    r = forward_validation(d, vc, start, alpha, "1995-01-01")
+    cfg = VARIANTS[variant]
+    r = forward_validation(d, vc, start, alpha, "1995-01-01", feature_set=cfg["feature_set"])
     r["pred_raw"] = r["pred"]
-    r["shift"] = past_bias_shift(r)
+    r["shift"] = past_bias_shift(r) if cfg["shift"] else 0.0
     r["pred"] = (r["pred_raw"] - r["shift"]).clip(0, 100)
     return r
 
@@ -212,37 +223,40 @@ def shifted_forward(d: pd.DataFrame, vc: pd.DataFrame, start: int, alpha: float)
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--predict", action="store_true")
+    ap.add_argument("--variant", choices=list(VARIANTS), default="official")
     a = ap.parse_args()
+    cfg = VARIANTS[a.variant]
     votes, vc = load()
     d = design(votes, vc)
-    cfg_path = OUT / "statmodel_selection.json"
+    cfg_path = OUT / f"{cfg['prefix']}_selection.json"
 
     if not a.predict:
         # Selection period 2005-2017 chooses window and penalty. Test period 2018-2026 is
         # reported once with the chosen setting.
-        # The grid judges the forecast we report: shifted by the past mean error (route B).
+        # The grid judges the forecast we report (for flags_shift: after the shift).
         grid = []
         for start in (1971, 1981, 1990, 2000):
             for alpha in (10.0, 100.0, 1000.0, 2000.0, 3000.0, 5000.0, 10000.0, 20000.0):
-                r = shifted_forward(d, vc, start, alpha)
+                r = variant_forward(d, vc, start, alpha, a.variant)
                 sel = r[(r["date"] >= "2005-01-01") & (r["date"] < "2018-01-01")]
                 grid.append({"start": start, "alpha": alpha, **{f"sel_{k}": v for k, v in summarise(sel).items()}})
         g = pd.DataFrame(grid).sort_values("sel_mae")
-        g.to_csv(OUT / "statmodel_grid.csv", index=False)
+        g.to_csv(OUT / f"{cfg['prefix']}_grid.csv", index=False)
         best = g.iloc[0]
         start, alpha = int(best["start"]), float(best["alpha"])
         # Every reported number below covers 2005 to 2026 only.
-        r = shifted_forward(d, vc, start, alpha)
-        bias_shift_now = float((r["pred_raw"] - r["actual"]).mean())  # shift for the next vote date
+        r = variant_forward(d, vc, start, alpha, a.variant)
+        # shift for the next vote date: mean error of all earlier forward forecasts (0 if unused)
+        bias_shift_now = float((r["pred_raw"] - r["actual"]).mean()) if cfg["shift"] else 0.0
         r = r[r["date"] >= "2005-01-01"]
         camp = forward_validation(d, vc, start, 1.0, "2005-01-01", feature_set="camp_only")
         r = r.merge(camp[["anr", "pred"]].rename(columns={"pred": "baseline_camp"}), on="anr")
-        r.to_csv(OUT / "statmodel_forward.csv", index=False)
+        r.to_csv(OUT / f"{cfg['prefix']}_forward.csv", index=False)
         test = r[r["date"] >= "2018-01-01"]
         resid = (r["pred"] - r["actual"])
         resid_logit = pd.Series(logit(r["actual"]) - logit(r["pred"]))  # actual minus forecast
         out = {
-            "window_start": start, "alpha": alpha,
+            "variant": a.variant, "window_start": start, "alpha": alpha,
             "bias_shift_pp": bias_shift_now,
             "selection_2005_2017_without_shift": summarise(r[r["date"] < "2018-01-01"], "pred_raw"),
             "selection_2005_2017": summarise(r[r["date"] < "2018-01-01"]),
@@ -263,7 +277,7 @@ def main() -> None:
         return
 
     sel = json.loads(cfg_path.read_text())
-    cols = feature_columns(d)
+    cols = feature_columns(d, cfg["feature_set"])
     train = d.dropna(subset=["yes_share"] + cols)
     train = train[train["date"] >= f"{sel['window_start']}-01-01"]
     model = fit(train, cols, sel["alpha"])
@@ -280,7 +294,7 @@ def main() -> None:
         rows.append({"anr": anr, "national": nat, "lo80": lo80, "hi80": hi80, "lo95": lo95, "hi95": hi95,
                      **{f"kt_{k}": v for k, v in pred.items()}})
     print(pd.DataFrame(rows)[["anr", "national", "lo80", "hi80", "lo95", "hi95"]].round(1).to_string(index=False))
-    print("NOT a frozen prediction. Model trained on", train["anr"].nunique(), "votes.")
+    print(f"Variant {a.variant}. NOT a frozen prediction. Model trained on", train["anr"].nunique(), "votes.")
 
 
 if __name__ == "__main__":
