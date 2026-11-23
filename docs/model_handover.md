@@ -4,6 +4,35 @@ For whoever continues the modelling work. It explains what the backtest found, w
 and which decisions are open. Numbers come from `outputs/backtest_report.md` and
 `outputs/silicon_backtest.csv`. Nothing here is decided yet unless it says so.
 
+## Update, 23 November: a combined forecast (branch `feat/combined-forecast`)
+
+Next to the two approaches we report a third forecast: the plain average of the official
+silicon forecast and the official statistical forecast, 50/50. The weights are fixed in advance;
+nine backtest votes are far too few to estimate them. The two approaches are still reported and
+compared on their own; the combined forecast does not replace either.
+
+| Nine backtest votes | Silicon | Statistical | Combined |
+|---|---|---|---|
+| MAE | 5.97 | 5.64 | 5.52 |
+| Bias | +0.2 | +2.4 | +1.3 |
+| MAE on the 2 clean votes | 7.77 | 3.10 | 5.44 |
+
+The errors of the two approaches correlate 0.74, so they mostly miss together and the average
+gains little. Its interval follows the silicon rule (plus or minus 1.96 times the backtest RMSE,
+13.3 points). It rests on nine votes that were easier than usual for the statistical model
+(MAE 5.6 there against 7.6 on 2018 to 2026), so it is probably too narrow.
+
+`combined_final.csv` also reports the disagreement, the absolute gap between the two forecasts.
+It changes no number; a large gap means the combined forecast is less sure. For 29 November the
+gap is largest for the AHV VAT proposal (690: 8.8 points), the proposal where FDP and SVP oppose
+the Federal Council. Smarter ensembles (learned weights, bias correction per model, weights by
+vote type) were considered and not used: nine shared backtest votes cannot support them.
+
+```bash
+uv run python -m src.statmodel --predict   # writes outputs/statmodel_final.csv
+uv run python -m src.combined              # writes outputs/combined_final.csv
+```
+
 ## Update, 23 November: improving the statistical model (branch `feat/statmodel-legal-form`)
 
 Ben tried five ways to improve the statistical model, chosen from a literature review
