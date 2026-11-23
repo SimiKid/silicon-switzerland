@@ -1,4 +1,4 @@
-/* Silicon Switzerland. System fonts only (Helvetica on Apple devices), light and dark.
+/* Silicon Switzerland. System fonts only (Helvetica on Apple devices). Day mode is the standard, night is optional.
    Colours carry meaning: blue for predictions, light red for polls of real people,
    Swiss red only for the official result. */
 :root {
@@ -23,23 +23,23 @@
   --gutter: 20px;
   --sans: "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000;
-    --card: #1c1c1e;
-    --text: #f5f5f7;
-    --muted: #98989d;
-    --line: #38383a;
-    --track: #2c2c2e;
-    --accent: #ff453a;
-    --accent-soft: rgba(255, 69, 58, 0.16);
-    --silicon: #3a8dff;
-    --model: #a9cdff;
-    --on-model: #0b1f44;
-    --poll: #ff9d94;
-    --on-poll: #3b0c08;
-    --green: #30d158;
-  }
+/* Night mode, only when the reader switches to it (theme.js). Day is the standard. */
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --card: #1c1c1e;
+  --text: #f5f5f7;
+  --muted: #98989d;
+  --line: #38383a;
+  --track: #2c2c2e;
+  --accent: #ff453a;
+  --accent-soft: rgba(255, 69, 58, 0.16);
+  --silicon: #3a8dff;
+  --model: #a9cdff;
+  --on-model: #0b1f44;
+  --poll: #ff9d94;
+  --on-poll: #3b0c08;
+  --green: #30d158;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -58,7 +58,11 @@ main {
            64px max(var(--gutter), env(safe-area-inset-left));
 }
 
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg.theme button { min-width: 40px; display: inline-flex; align-items: center; justify-content: center; }
+.seg.theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.seg.theme svg circle, .seg.theme [data-theme-set="dark"] svg path { fill: currentColor; stroke: none; }
 .project { margin: 0; color: var(--accent); font-weight: 700; font-size: 14px; }
 
 /* Segmented control: language switch, tabs, source switch */
