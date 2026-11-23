@@ -274,3 +274,21 @@ def test_past_bias_shift_uses_only_earlier_dates():
     assert shift[2] == pytest.approx(-3.0)  # mean of -2 and -4
     assert shift[3] == pytest.approx((-2 - 4 + 10) / 3)
     assert past_bias_shift(res, min_past=5).eq(0).all()
+
+
+def test_coalition_flags_compare_parties_with_the_federal_council():
+    from src.statmodel import COALITION_FLAGS, coalition_flags
+    v = pd.DataFrame({
+        "fc_pos":    ["yes", "yes", "no", "yes"],
+        "rec_svp":   ["yes", "no", "no", "free"],
+        "rec_sps":   ["yes", "yes", "yes", "yes"],
+        "rec_fdp":   ["yes", "no", "no", "yes"],
+        "rec_mitte": [None, None, "no", "no"],
+        "rec_cvp":   ["yes", "yes", None, None],
+    })
+    f = coalition_flags(v)
+    assert list(f.columns) == COALITION_FLAGS
+    assert f["gov_united"].tolist() == [1.0, 0.0, 0.0, 0.0]  # row 4: Die Mitte against
+    assert f["svp_against"].tolist() == [0.0, 1.0, 0.0, 0.0]  # free vote is not against
+    assert f["sps_against"].tolist() == [0.0, 0.0, 1.0, 0.0]
+    assert f["fdp_svp_against"].tolist() == [0.0, 1.0, 0.0, 0.0]

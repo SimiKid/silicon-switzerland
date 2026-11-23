@@ -25,6 +25,7 @@ P = Path("data/processed")
 OUT = Path("outputs")
 LEGAL = ["mandatory_referendum", "optional_referendum", "popular_initiative", "counter_proposal"]
 CANTON_FEATS = ["lang_french", "lang_italian", "urb_urban", "urb_rural", "age_65plus"]
+COALITION_FLAGS = ["gov_united", "svp_against", "sps_against", "fdp_svp_against"]
 
 
 def logit(p: np.ndarray | pd.Series) -> np.ndarray:
@@ -42,6 +43,31 @@ def load() -> tuple[pd.DataFrame, pd.DataFrame]:
     return votes, vc
 
 
+def coalition_flags(v: pd.DataFrame) -> pd.DataFrame:
+    """Which governing parties break with the Federal Council (route H).
+
+    A party is "against" when it recommends yes or no and that differs from the Federal
+    Council's position; a free vote or no recommendation is not "against". The centre party
+    is the CVP until 2021 and Die Mitte after (never both in one vote).
+
+    Args:
+        v: One row per vote with fc_pos and rec_svp, rec_sps, rec_fdp, rec_mitte, rec_cvp.
+
+    Returns:
+        The columns of COALITION_FLAGS as 0/1 floats, aligned with `v.index`.
+    """
+    def against(rec: pd.Series) -> pd.Series:
+        return (rec.isin(["yes", "no"]) & v["fc_pos"].isin(["yes", "no"]) & (rec != v["fc_pos"])).astype(float)
+    svp, sps, fdp = against(v["rec_svp"]), against(v["rec_sps"]), against(v["rec_fdp"])
+    centre = against(v["rec_mitte"].fillna(v["rec_cvp"]))
+    return pd.DataFrame({
+        "gov_united": ((svp + sps + fdp + centre) == 0).astype(float),
+        "svp_against": svp,
+        "sps_against": sps,
+        "fdp_svp_against": fdp * svp,
+    }, index=v.index)
+
+
 def design(votes: pd.DataFrame, vc: pd.DataFrame) -> pd.DataFrame:
     """Feature table, one row per vote and canton. Tie-break questions are excluded."""
     feats = pd.read_csv(P / "canton_features.csv")
@@ -51,8 +77,10 @@ def design(votes: pd.DataFrame, vc: pd.DataFrame) -> pd.DataFrame:
     nr = v["nr_yes"] / (v["nr_yes"] + v["nr_no"])
     v["nr_missing"] = nr.isna().astype(float)
     v["nr_yes_share"] = nr.fillna(0.5)
+    v = v.join(coalition_flags(v))
     keep = ["anr", "legal_form", "policy_area", "fc_yes", "parl_yes", "nr_yes_share", "nr_missing",
-            "yes_camp_national", "no_camp_national", "yes_national"]
+            "yes_camp_national", "no_camp_national", "yes_national",
+            "gov_united", "svp_against", "sps_against", "fdp_svp_against"]
     d = vc.merge(v[keep], on="anr").merge(feats, on="canton")
     for lf in LEGAL:
         d[f"lf_{lf}"] = (d["legal_form"] == lf).astype(float)
@@ -71,6 +99,7 @@ def feature_columns(d: pd.DataFrame, feature_set: str = "full") -> list[str]:
     cols = [c for c in d.columns if c.startswith(("lf_", "pa_"))]
     cols += ["fc_yes", "parl_yes", "nr_yes_share", "nr_missing", "yes_camp_canton", "no_camp_canton",
              "camp_diff_canton", "camp_diff_x_initiative", "yes_camp_national"] + CANTON_FEATS
+    cols += COALITION_FLAGS
     return cols
 
 
