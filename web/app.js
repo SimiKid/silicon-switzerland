@@ -362,7 +362,7 @@ function render(lang, t) {
   document.querySelector(".status").classList.toggle("is-frozen", Boolean(frozen));
   document.getElementById("status-title").textContent = t[`status_${stage}_title`];
   document.getElementById("status-detail").textContent = fill(t[`status_${stage}_detail`], dates);
-  document.querySelector("[data-i18n='proposals_hint']").textContent = frozen ? t.proposals_hint_frozen : t.proposals_hint;
+  document.querySelector("[data-i18n='proposals_hint']").hidden = Boolean(frozen); // the legend explains the bars once they are there
 
   document.getElementById("explorer-link").hidden = !frozen; // the explorer opens with the freeze
   if (frozen) {

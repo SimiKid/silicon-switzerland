@@ -12,7 +12,6 @@
   "status_result_detail": "Das offizielle Resultat des Bundesamts für Statistik neben beiden Vorhersagen, festgelegt vor Urnenschluss am {close_date} um {close_time} Uhr.",
   "proposals_heading": "Die vier Vorlagen",
   "proposals_hint": "Jeder Balken reicht von 0 bis 100 Prozent Ja. Eine Vorlage braucht mehr als 50 Prozent. Die Vorhersagen erscheinen auf den Balken, sobald sie eingefroren sind.",
-  "proposals_hint_frozen": "Jeder Balken reicht von 0 bis 100 Prozent, blau für Ja und rot für Nein. Die dunkle Linie markiert die 50 Prozent, die eine Vorlage braucht. Der grössere Balken oben ist das offizielle Resultat, darunter folgen die Schätzungen. Die Klammer unter einer Vorhersage ist ihr 95-Prozent-Bereich.",
   "no_prediction": "Noch keine Vorhersage.",
   "scale_label": "Skala von 0 bis 100 Prozent Ja mit der 50-Prozent-Linie. Noch keine Vorhersage.",
   "legend_label": "Was auf den Balken erscheinen wird",
