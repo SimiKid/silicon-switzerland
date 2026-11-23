@@ -57,9 +57,10 @@ Every bar is blue for yes and red for no. The labels tell the sources apart, eac
 icon: a chip for simulated or computed (simulated voters, model), a person for real people (SRG
 poll, official result).
 
-Each proposal card starts with the official result: a larger bar on top, set off from the
-estimates by a fine line. Until `results.json` exists it is a dashed placeholder. Below it come the
-simulated voters, the model and the SRG poll. A bracket
+Each proposal card starts with the official result: a larger bar on top. Until `results.json`
+exists it is the same bar, empty, with the counting date under it. Below it, in a grey panel
+titled Predictions and dated with the freeze, come the simulated voters, the model and the SRG
+poll. A bracket
 under a prediction shows its 95 percent range; after the vote each estimate says how many points
 it was off.
 

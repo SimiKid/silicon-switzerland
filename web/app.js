@@ -201,12 +201,18 @@ function bars(prediction, result, official, needsCantons, t, fmt, dates) {
   if (result !== null) real.append(splitBar(result, t, fmt, decision));
   else real.append(emptyBar(t), el("p", "bar-note", fill(t.result_pending_bar, dates)));
   list.append(real);
-  list.append(el("li", "group-title", t.predictions_title));
 
+  // The estimates sit together in their own panel, titled and dated, so they read as predictions
+  const group = el("li", "predictions");
+  const head = el("div", "group-head");
+  head.append(el("p", "group-title", t.predictions_title), el("p", "group-sub", fill(t.predictions_sub, dates)));
+  const estimates = el("ul", "bars");
   for (const key of ROWS) {
     const entry = prediction[key];
-    if (entry && Number.isFinite(entry.yes)) list.append(barRow(key, t[`legend_${key}`], entry, result, needsCantons, t, fmt));
+    if (entry && Number.isFinite(entry.yes)) estimates.append(barRow(key, t[`legend_${key}`], entry, result, needsCantons, t, fmt));
   }
+  group.append(head, estimates);
+  list.append(group);
   return list;
 }
 

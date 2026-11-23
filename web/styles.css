@@ -144,6 +144,12 @@ h2 {
 }
 .bar-head .decision.is-yes { color: var(--yes); }
 .bar-head .decision.is-no { color: var(--no); }
+@media (max-width: 560px) { /* phones: the label gets its own line, the decision stays above the 50 percent line */
+  .bar-head { row-gap: 2px; }
+  .bar-head > :first-child { grid-column: 1 / -1; }
+  .bar-head > .decision { grid-column: 2; }
+  .bar-head > :nth-child(3) { grid-column: 3; }
+}
 .bar-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; font-variant-numeric: tabular-nums; text-align: right; }
 .split {
   position: relative; display: flex;
@@ -175,9 +181,13 @@ h2 {
 .whisker span::after { right: 0; }
 /* The official result sits apart from the estimates, and its placeholder is easy to spot */
 /* The official result leads each card, a little larger, set off from the estimates by a fine line */
-.bars > .is-real:not(:last-child) { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.bars > .is-real { padding-bottom: 6px; }
 .is-real .bar-head { color: var(--text); font-weight: 700; }
-.group-title { margin-bottom: -6px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.predictions { margin: 0 -10px; padding: 14px 14px 16px; border-radius: 16px; background: var(--bg); }
+.predictions .bars { margin-top: 14px; }
+.predictions .split::after { box-shadow: 0 0 0 2px var(--bg); }
+.group-title { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.group-sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 .is-real .split { height: 40px; line-height: 40px; font-size: 17px; border-radius: 10px; }
 .is-real .split .y { border-radius: 10px 0 0 10px; padding-left: 12px; }
 .is-real .split .n { border-radius: 0 10px 10px 0; padding-right: 12px; }

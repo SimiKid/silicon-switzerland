@@ -24,6 +24,7 @@
   "legend_poll": "SRG-Umfrage",
   "legend_result": "Offizielles Resultat",
   "predictions_title": "Vorhersagen",
+  "predictions_sub": "Festgelegt am {freeze_date} um {freeze_time} Uhr, vor der Abstimmung.",
   "legend_yes": "Ja",
   "legend_no": "Nein",
   "legend_real": "Der grössere Balken oben ist das offizielle Resultat",

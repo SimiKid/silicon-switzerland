@@ -24,6 +24,7 @@
   "legend_poll": "Sondaggio SSR",
   "legend_result": "Risultato ufficiale",
   "predictions_title": "Previsioni",
+  "predictions_sub": "Fissate il {freeze_date} alle {freeze_time}, prima della votazione.",
   "legend_yes": "Sì",
   "legend_no": "No",
   "legend_real": "La barra più grande in alto è il risultato ufficiale",
