@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <meta name="description" content="Can simulated voters predict a Swiss vote? Two predictions for the federal vote of 29 November 2026, fixed before the polls close.">
   <title>Silicon Switzerland</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23d52b1e'/%3E%3C/svg%3E">
@@ -14,12 +14,14 @@
     <header class="intro">
       <div class="topbar">
         <p class="project">Silicon Switzerland</p>
-        <nav class="languages" id="languages" aria-label="Language">
-          <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
-          <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
-          <button type="button" data-lang="it" lang="it" aria-label="Italiano">IT</button>
-          <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
-        </nav>
+        <div class="tools">
+          <nav class="languages" id="languages" aria-label="Language">
+            <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
+            <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
+            <button type="button" data-lang="it" lang="it" aria-label="Italiano">IT</button>
+            <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+          </nav>
+        </div>
       </div>
       <h1 data-i18n="headline"></h1>
       <p class="lede" id="lede"></p>
@@ -37,12 +39,22 @@
       <h2 id="proposals-heading" data-i18n="proposals_heading"></h2>
       <p class="hint" data-i18n="proposals_hint"></p>
       <ol class="proposals" id="proposals"></ol>
-      <ul class="legend" id="legend">
-        <li><span class="mark mark-silicon" aria-hidden="true"></span><span data-i18n="legend_silicon"></span></li>
-        <li><span class="mark mark-model" aria-hidden="true"></span><span data-i18n="legend_model"></span></li>
-        <li><span class="mark mark-poll" aria-hidden="true"></span><span data-i18n="legend_poll"></span></li>
-        <li><span class="mark mark-result" aria-hidden="true"></span><span data-i18n="legend_result"></span></li>
-      </ul>
+      <p class="more" id="explorer-link" hidden><a href="personas.html" data-i18n="explorer_link"></a></p>
+    </section>
+
+    <section id="cantons-section" aria-labelledby="cantons-heading" hidden>
+      <h2 id="cantons-heading" data-i18n="cantons_heading"></h2>
+      <p class="hint" data-i18n="cantons_hint"></p>
+      <div class="card">
+        <div class="canton-controls">
+          <label class="field"><span id="canton-proposal-label"></span><select id="canton-proposal"></select></label>
+          <label class="field"><span id="canton-a-label"></span><select id="canton-a"></select></label>
+          <label class="field"><span id="canton-b-label"></span><select id="canton-b"></select></label>
+        </div>
+        <div class="pixel-map" id="pixel-map"></div>
+        <div class="map-legend" id="map-legend" hidden></div>
+        <div class="scale-key" id="scale-key" aria-hidden="true"><span id="scale-lo"></span><span class="ramp"></span><span id="scale-hi"></span></div>
+      </div>
     </section>
 
     <section aria-labelledby="proof-heading">

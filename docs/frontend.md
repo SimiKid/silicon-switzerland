@@ -19,7 +19,7 @@ For whoever works on `web/`. This file lives in `docs/` and not in `web/`, becau
 
 | Priority | View | Ready by | Status |
 |---|---|---|---|
-| 1 | Dashboard: predictions, later results | Predictions before Sun 29 Nov, noon. Results Mon 30 Nov. | Pending state is live |
+| 1 | Dashboard: predictions, later results | Predictions before Sun 29 Nov, noon. Results Mon 30 Nov. | Pending state is live. Split bars, result bar and canton pixel map built, waiting for `frozen.json` |
 | 2 | Live class poll | Presentation, Thu 10 Dec | Not started |
 | 3 | Persona explorer | Presentation, Thu 10 Dec | Not started |
 
@@ -30,10 +30,12 @@ class poll. The fallback for the class poll is a hosted poll tool.
 
 - Calm and native-feeling: generous whitespace, clear type hierarchy, neutral background, rounded
   cards, restrained motion.
-- One accent colour. It is Swiss red, defined as `--accent` in `web/styles.css`.
-- System font stack only (`-apple-system`, `system-ui`). Do not bundle Apple's fonts, icons or
-  logos. They are licensed for Apple platforms only.
-- Light and dark mode. Both are defined through the CSS variables at the top of `styles.css`.
+- Colours: every bar is blue for yes (`--yes`) and red for no (`--no`), in `web/styles.css`. The
+  sources are told apart by their labels. Swiss red (`--accent`) is otherwise only the project
+  name.
+- System font stack only (`--sans`: Helvetica Neue, Helvetica, Arial). Do not bundle Apple's
+  fonts, icons or logos. They are licensed for Apple platforms only.
+- Day mode only, on every page. The colours are the variables at the top of `styles.css`.
 - Everything works on a phone and on a projector. The poll is designed for the phone first.
 - Before a view counts as done: open it at phone and desktop width, in light and dark mode, and
   check for horizontal scrolling.
@@ -41,13 +43,77 @@ class poll. The fallback for the class poll is a hosted poll tool.
 ## Dashboard
 
 - Reads only the frozen predictions and, after the vote, the output of `evaluate.py`.
-- Shows the git tag and the SHA-256 of the frozen file.
-- Per proposal: simulated voters, statistical model, SRG poll (converted and raw), intervals, and
+- Shows the git tag and the SHA-256 of the frozen file. The freeze date is said once, in the status
+  box at the top.
+- Per proposal: simulated voters, statistical model, SRG poll (converted share; the raw shares stay
+  in frozen.json), likely ranges, and
   after the vote the official result and the errors.
 - Before the vote it shows "predictions frozen, result pending".
 - Canton view: the simplest readable form, for example a tile grid of the 26 cantons. No
   geographic map unless it is nearly free.
 - Every summary says that four proposals are a very small sample.
+
+### What the dashboard reads
+
+Every bar is blue for yes and red for no. The labels tell the sources apart, each with a small
+icon: a chip for simulated or computed (simulated voters, model), a person for real people (SRG
+poll, official result).
+
+Each proposal card starts with the official result: a larger bar on top. Until `results.json`
+exists it is the same bar, empty, with the counting date under it. Below it, after a fine line,
+under the title Predictions, come the simulated voters, the model and the SRG
+poll. The 95 percent range of a prediction is a lighter zone inside its bar; after the vote each
+estimate says how many points it was off.
+
+The canton view ("By canton") is a pixel map: one square per canton, placed roughly where it
+lies, blue for a yes majority and red for a no majority, at full strength 25 points away from 50
+percent. Three dropdowns: the proposal, the source in the upper left half and the source in the
+lower right half of each square (Silicon, Statistical, after the vote Actual). The same source
+twice shows it on its own, whole squares.
+
+`web/data/frozen.json`, a byte-for-byte copy of `predictions/frozen_2026-11-27.json`. Values are
+in percent yes. `lo`, `hi` and `cantons` are optional: without a range a bar has no lighter zone,
+without cantons that source is missing from the map. Proposal keys are the ids from
+`config/proposals.yaml`, canton keys the lower-case abbreviations used in `outputs/`.
+
+```json
+{
+  "file": "predictions/frozen_2026-11-27.json",
+  "git_tag": "freeze-2026-11-27",
+  "frozen_at": "2026-11-27T18:00:00+01:00",
+  "proposals": {
+    "ahv_vat": {
+      "silicon": { "yes": 65.31, "lo": 50.01, "hi": 80.61, "cantons": { "zh": 66.2, "be": 66.1 } },
+      "model":   { "yes": 56.5,  "lo": 39.3,  "hi": 80.1,  "cantons": { "zh": 57.9, "be": 56.0 } },
+      "poll":    { "yes": 47.42, "yes_pct": 46, "no_pct": 51, "undecided_pct": 3 }
+    }
+  }
+}
+```
+
+- `silicon`: the official silicon run, `silicon` and `interval_lo`, `interval_hi` from
+  `outputs/silicon_final_v4_sonnet.csv`, cantons from `outputs/silicon_final_v4_sonnet_cantons.csv`.
+- `model`: the statistical model, `national`, `lo`, `hi` and the `kt_<canton>` values from
+  `src/statmodel.py --predict`.
+- `poll`: `poll_yes_share` (converted) and the raw shares from `data/benchmarks/srg_wave2.yaml`.
+- The page computes the SHA-256 of the file in the reader's browser and shows it with `file` and
+  `git_tag`. Anyone can compare it with `sha256sum predictions/frozen_2026-11-27.json` at the tag.
+
+`web/data/results.json`, written by `evaluate.py` after the vote. The national yes share in
+percent, optionally the canton yes shares for the map, and optionally `accepted`, the legal
+outcome with the canton majority. With `accepted` the result row says Accepted or Rejected;
+without it, the pill only shows the popular majority.
+
+```json
+{ "proposals": { "ahv_vat": { "yes": 49.1, "accepted": false, "cantons": { "zh": 51.3, "be": 48.2 } } } }
+```
+
+Every bar says Yes and No in words, and the decision, accepted or rejected, stands above the bar,
+centred on the 50 percent line, as bold text: blue when accepted, red when rejected, and Open
+above the official result until it is known. Accepted needs more than 50 percent yes and,
+for proposals with `double_majority`, a majority of the 23 canton votes (half cantons count
+half), worked out from the canton values of that source. The SRG poll has no canton values, so
+its decision rests on the voters alone. For the official result `accepted` from results.json wins.
 
 ## Live class poll
 
