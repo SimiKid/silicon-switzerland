@@ -19,7 +19,7 @@ For whoever works on `web/`. This file lives in `docs/` and not in `web/`, becau
 
 | Priority | View | Ready by | Status |
 |---|---|---|---|
-| 1 | Dashboard: predictions, later results | Predictions before Sun 29 Nov, noon. Results Mon 30 Nov. | Pending state is live. Markers and result line built, waiting for `frozen.json` |
+| 1 | Dashboard: predictions, later results | Predictions before Sun 29 Nov, noon. Results Mon 30 Nov. | Pending state is live. Split bars, result bar and canton pixel map built, waiting for `frozen.json` |
 | 2 | Live class poll | Presentation, Thu 10 Dec | Not started |
 | 3 | Persona explorer | Presentation, Thu 10 Dec | Not started |
 
@@ -30,9 +30,11 @@ class poll. The fallback for the class poll is a hosted poll tool.
 
 - Calm and native-feeling: generous whitespace, clear type hierarchy, neutral background, rounded
   cards, restrained motion.
-- One accent colour. It is Swiss red, defined as `--accent` in `web/styles.css`.
-- System font stack only (`-apple-system`, `system-ui`). Do not bundle Apple's fonts, icons or
-  logos. They are licensed for Apple platforms only.
+- Colour roles, defined in `web/styles.css`: `--silicon` (deep blue), `--model` (light blue),
+  `--poll` (light red, polls of real people) and `--accent` (Swiss red, only the official result
+  and the project name).
+- System font stack only (`--sans`: Helvetica Neue, Helvetica, Arial). Do not bundle Apple's
+  fonts, icons or logos. They are licensed for Apple platforms only.
 - Light and dark mode. Both are defined through the CSS variables at the top of `styles.css`.
 - Everything works on a phone and on a projector. The poll is designed for the phone first.
 - Before a view counts as done: open it at phone and desktop width, in light and dark mode, and
@@ -51,14 +53,25 @@ class poll. The fallback for the class poll is a hosted poll tool.
 
 ### What the dashboard reads
 
-Each proposal card has one row per approach on a shared 0 to 100 axis: the marker is the
-prediction, the shaded band its 95 percent range, the line at 50 percent the threshold. Once
-`results.json` exists, a green line marks the official result in every row and each row says how
-many points it was off. Until `frozen.json` exists the cards show the pending scale.
+Colours carry meaning everywhere on the site: deep blue for the simulated voters, light blue for
+the model trained on past votes, light red for polls of real people (SRG poll, live class vote)
+and Swiss red only for the official result. Fonts are the system Helvetica stack.
+
+Each proposal card has one split bar per source: yes fills from the left, no from the right, and
+a dark line marks 50 percent. A bracket under a prediction shows its 95 percent range. The
+official result is a dashed placeholder until `results.json` exists; then it is a Swiss red bar
+and each prediction says how many points it was off. Until `frozen.json` exists the cards show
+the pending scale.
+
+The canton view ("By canton") is a pixel map: one square per canton, placed roughly where it
+lies, coloured from 25 to 75 percent yes. It appears once the frozen file holds canton values,
+with tabs for the proposal and the source (simulated voters, model, and after the vote the
+official result).
 
 `web/data/frozen.json`, a byte-for-byte copy of `predictions/frozen_2026-11-27.json`. Values are
-in percent yes. `lo` and `hi` are optional: without them a row has no band. Proposal keys are the
-ids from `config/proposals.yaml`.
+in percent yes. `lo`, `hi` and `cantons` are optional: without a range a bar has no bracket,
+without cantons that source is missing from the map. Proposal keys are the ids from
+`config/proposals.yaml`, canton keys the lower-case abbreviations used in `outputs/`.
 
 ```json
 {
@@ -67,8 +80,8 @@ ids from `config/proposals.yaml`.
   "frozen_at": "2026-11-27T18:00:00+01:00",
   "proposals": {
     "ahv_vat": {
-      "silicon": { "yes": 65.31, "lo": 50.01, "hi": 80.61 },
-      "model":   { "yes": 56.5,  "lo": 39.3,  "hi": 80.1 },
+      "silicon": { "yes": 65.31, "lo": 50.01, "hi": 80.61, "cantons": { "zh": 66.2, "be": 66.1 } },
+      "model":   { "yes": 56.5,  "lo": 39.3,  "hi": 80.1,  "cantons": { "zh": 57.9, "be": 56.0 } },
       "poll":    { "yes": 47.42, "yes_pct": 46, "no_pct": 51, "undecided_pct": 3 }
     }
   }
@@ -76,17 +89,18 @@ ids from `config/proposals.yaml`.
 ```
 
 - `silicon`: the official silicon run, `silicon` and `interval_lo`, `interval_hi` from
-  `outputs/silicon_final_v4_sonnet.csv`.
-- `model`: the statistical model, `national`, `lo`, `hi` from `src/statmodel.py --predict`.
+  `outputs/silicon_final_v4_sonnet.csv`, cantons from `outputs/silicon_final_v4_sonnet_cantons.csv`.
+- `model`: the statistical model, `national`, `lo`, `hi` and the `kt_<canton>` values from
+  `src/statmodel.py --predict`.
 - `poll`: `poll_yes_share` (converted) and the raw shares from `data/benchmarks/srg_wave2.yaml`.
 - The page computes the SHA-256 of the file in the reader's browser and shows it with `file` and
   `git_tag`. Anyone can compare it with `sha256sum predictions/frozen_2026-11-27.json` at the tag.
 
-`web/data/results.json`, written by `evaluate.py` after the vote. Only the national yes share in
-percent is read so far.
+`web/data/results.json`, written by `evaluate.py` after the vote. The national yes share in
+percent, and optionally the canton yes shares for the map.
 
 ```json
-{ "proposals": { "ahv_vat": { "yes": 49.1 } } }
+{ "proposals": { "ahv_vat": { "yes": 49.1, "cantons": { "zh": 51.3, "be": 48.2 } } } }
 ```
 
 ## Live class poll

@@ -152,8 +152,8 @@ h2 {
 .k-result { --yes: var(--accent); --on-yes: var(--on-result); }
 .bars { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; }
 .bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--muted); }
-.bar-head > span:first-child { min-width: 0; }
-.bar-meta { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; font-variant-numeric: tabular-nums; text-align: right; }
+.bar-head > span:first-child { flex: 1 1 auto; min-width: 0; }
+.bar-meta { flex: 0 1 auto; max-width: 62%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; font-variant-numeric: tabular-nums; text-align: right; }
 .split {
   position: relative; display: flex;
   height: 26px; margin-top: 6px; border-radius: 8px;
