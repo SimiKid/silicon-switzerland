@@ -147,6 +147,17 @@ function row(kind, label, body, metaText, decision) {
 
 const empty = (text) => el("div", "empty-bar", text);
 
+// The official result before it is known: the same bar, empty, with its 50 percent line
+function emptySplit() {
+  const bar = el("div", "split big is-empty");
+  bar.setAttribute("aria-hidden", "true"); // the row says the result is pending
+  const yes = el("span"), no = el("span");
+  yes.append(el("b", "", t.yes), " –\u00a0%");
+  no.append("–\u00a0% ", el("b", "", t.no));
+  bar.append(yes, no);
+  return bar;
+}
+
 function joinView() {
   const wrap = el("div", "join");
   const text = el("div", "join-text");
@@ -207,8 +218,9 @@ function proposalView(i, phase) {
   const outcome = typeof accepted === "boolean" ? (accepted ? t.accepted : t.rejected) : null;
   const officialDecision = phase < 2 ? null : Number.isFinite(result) ? outcome ?? majority(result) : t.open;
   let official = empty(t.not_revealed);
-  if (phase >= 2) official = Number.isFinite(result) ? split(result, 1, officialDecision) : empty(t.result_pending);
-  bars.append(row("k-result", t.row_result, official, "", officialDecision));
+  if (phase >= 2) official = Number.isFinite(result) ? split(result, 1, officialDecision) : emptySplit();
+  const officialMeta = phase >= 2 && !Number.isFinite(result) ? t.result_pending : "";
+  bars.append(row("k-result", t.row_result, official, officialMeta, officialDecision));
 
   const notes = el("div", "stage-notes");
   notes.append(el("p", "stage-note", `${t.question_note} ${t.prediction_note}`));
