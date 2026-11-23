@@ -134,3 +134,15 @@ Known weaknesses. Add to this file whenever one is found.
   modelled.
 - Its effect on the backtest is small (0.1 points on the national error, at most 0.7 points on one
   vote), because age and education change the persona answers much less than party and attitudes do.
+
+## Added on 23 November (statistical model)
+- Five improvements were tried and none beat the simple model measurably (docs/model_handover.md).
+  The average miss of about 8 points is close to what published poll-free models achieve.
+- The downward bias (-2.3 points on 2018 to 2026) stays in the official model. A shift learned
+  from past errors removes most of it but flips several close calls to the wrong side, so it is
+  reported only as a sensitivity variant.
+- For proposals where FDP and SVP both oppose the Federal Council (as for the AHV VAT proposal,
+  690), the simple model was too high on 19 earlier votes (bias +3.7). The variant with coalition
+  flags corrects this; it gives 54.9 instead of 56.5 for 690.
+- With 75 to 100 validation votes, a difference in mean absolute error below about 0.5 points
+  cannot be told apart from noise.
