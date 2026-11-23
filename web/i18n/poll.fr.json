@@ -9,14 +9,24 @@
   "q_region": "Où as-tu grandi ?",
   "q_leaning": "Orientation politique",
   "options": {
-    "age": { "18-29": "18–29", "30-44": "30–44", "45-64": "45–64", "65+": "65+" },
+    "age": {
+      "18-29": "18–29",
+      "30-44": "30–44",
+      "45-64": "45–64",
+      "65+": "65+"
+    },
     "region": {
       "german": "Suisse alémanique",
       "french": "Suisse romande",
       "italian": "Suisse italienne",
       "abroad": "À l’étranger"
     },
-    "leaning": { "left": "Gauche", "centre": "Centre", "right": "Droite", "none": "Je préfère ne pas le dire" }
+    "leaning": {
+      "left": "Gauche",
+      "centre": "Centre",
+      "right": "Droite",
+      "none": "Je préfère ne pas le dire"
+    }
   },
   "privacy": "Anonyme et facultatif, sans nom ni adresse IP, et toutes les réponses sont effacées après la présentation.",
   "next": "Suivant",
@@ -26,6 +36,8 @@
   "step2_hint": "Oui ou non à chacun des quatre objets fédéraux du {date}. Peu importe que tu aies le droit de vote en Suisse ou non.",
   "yes": "Oui",
   "no": "Non",
+  "accepted": "Accepté",
+  "rejected": "Rejeté",
   "back": "Retour",
   "send": "Envoyer",
   "sending": "Envoi…",
@@ -36,7 +48,6 @@
   "thanks_detail": "Ta réponse est enregistrée. Regarde le grand écran.",
   "error_title": "Le sondage n’a pas pu se charger",
   "error_detail": "Recharge la page.",
-
   "present_title": "Sondage de la classe",
   "join_title": "Comment voterais-tu ?",
   "join_lede": "Scanne le code avec ton téléphone. Trois questions générales sur toi, puis oui ou non aux quatre objets.",

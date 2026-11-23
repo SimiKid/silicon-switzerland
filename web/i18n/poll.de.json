@@ -9,14 +9,24 @@
   "q_region": "Wo bist du aufgewachsen?",
   "q_leaning": "Politische Ausrichtung",
   "options": {
-    "age": { "18-29": "18–29", "30-44": "30–44", "45-64": "45–64", "65+": "65+" },
+    "age": {
+      "18-29": "18–29",
+      "30-44": "30–44",
+      "45-64": "45–64",
+      "65+": "65+"
+    },
     "region": {
       "german": "Deutschschweiz",
       "french": "Romandie",
       "italian": "Italienische Schweiz",
       "abroad": "Ausland"
     },
-    "leaning": { "left": "Links", "centre": "Mitte", "right": "Rechts", "none": "Keine Angabe" }
+    "leaning": {
+      "left": "Links",
+      "centre": "Mitte",
+      "right": "Rechts",
+      "none": "Keine Angabe"
+    }
   },
   "privacy": "Anonym und freiwillig, ohne Namen und ohne IP-Adressen, und alle Antworten werden nach der Präsentation gelöscht.",
   "next": "Weiter",
@@ -26,6 +36,8 @@
   "step2_hint": "Ja oder Nein zu jeder der vier eidgenössischen Vorlagen vom {date}. Es spielt keine Rolle, ob du in der Schweiz stimmberechtigt bist.",
   "yes": "Ja",
   "no": "Nein",
+  "accepted": "Angenommen",
+  "rejected": "Abgelehnt",
   "back": "Zurück",
   "send": "Absenden",
   "sending": "Wird gesendet …",
@@ -36,7 +48,6 @@
   "thanks_detail": "Deine Antwort ist angekommen. Schau auf die Leinwand.",
   "error_title": "Die Umfrage konnte nicht geladen werden",
   "error_detail": "Bitte die Seite neu laden.",
-
   "present_title": "Klassenumfrage",
   "join_title": "Wie würdest du abstimmen?",
   "join_lede": "Scanne den Code mit dem Handy. Drei grobe Fragen zu dir, dann Ja oder Nein zu den vier Vorlagen.",

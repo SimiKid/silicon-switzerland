@@ -9,14 +9,24 @@
   "q_region": "Dove hai trascorso l’infanzia?",
   "q_leaning": "Orientamento politico",
   "options": {
-    "age": { "18-29": "18–29", "30-44": "30–44", "45-64": "45–64", "65+": "65+" },
+    "age": {
+      "18-29": "18–29",
+      "30-44": "30–44",
+      "45-64": "45–64",
+      "65+": "65+"
+    },
     "region": {
       "german": "Svizzera tedesca",
       "french": "Svizzera francese",
       "italian": "Svizzera italiana",
       "abroad": "All’estero"
     },
-    "leaning": { "left": "Sinistra", "centre": "Centro", "right": "Destra", "none": "Preferisco non dirlo" }
+    "leaning": {
+      "left": "Sinistra",
+      "centre": "Centro",
+      "right": "Destra",
+      "none": "Preferisco non dirlo"
+    }
   },
   "privacy": "Anonimo e facoltativo, senza nomi né indirizzi IP, e tutte le risposte vengono cancellate dopo la presentazione.",
   "next": "Avanti",
@@ -26,6 +36,8 @@
   "step2_hint": "Sì o no a ciascuno dei quattro oggetti federali del {date}. Non importa se hai il diritto di voto in Svizzera.",
   "yes": "Sì",
   "no": "No",
+  "accepted": "Accettato",
+  "rejected": "Respinto",
   "back": "Indietro",
   "send": "Invia",
   "sending": "Invio…",
@@ -36,7 +48,6 @@
   "thanks_detail": "La tua risposta è arrivata. Guarda lo schermo grande.",
   "error_title": "Il sondaggio non si è potuto caricare",
   "error_detail": "Ricarica la pagina.",
-
   "present_title": "Sondaggio della classe",
   "join_title": "Come voteresti?",
   "join_lede": "Inquadra il codice con il telefono. Tre domande generali su di te, poi sì o no ai quattro oggetti.",

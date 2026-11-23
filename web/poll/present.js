@@ -96,8 +96,10 @@ function split(yes, digits) {
   const box = el("div", "split big");
   box.setAttribute("role", "img");
   box.setAttribute("aria-label", fill(t.split_label, { yes: pct(yes, digits), no: pct(100 - yes, digits) }));
-  const y = el("span", "y", yes >= 10 ? pct(yes, digits) : "");
-  const n = el("span", "n", 100 - yes >= 10 ? pct(100 - yes, digits) : "");
+  const y = el("span", "y");
+  if (yes >= 10) y.append(el("b", "", t.yes), ` ${pct(yes, digits)}`);
+  const n = el("span", "n");
+  if (100 - yes >= 10) n.append(`${pct(100 - yes, digits)} `, el("b", "", t.no));
   y.style.width = `${clamp(yes)}%`;
   if (yes <= 0) y.hidden = true;
   if (yes >= 100) n.hidden = true;
@@ -107,10 +109,18 @@ function split(yes, digits) {
   return box;
 }
 
-function row(kind, label, body, metaText) {
+// A pill with the side that has the majority: filled for yes, outlined for no
+function verdict(isYes, text) {
+  return el("span", `verdict ${isYes ? "is-yes" : "is-no"}`, text);
+}
+const majority = (yes) => verdict(yes > 50, yes > 50 ? t.yes : t.no);
+
+function row(kind, label, body, metaText, pill) {
   const item = el("div", `stage-row ${kind}`);
   const head = el("div", "bar-head");
-  head.append(el("span", "", label));
+  const name = el("span", "", label);
+  if (pill) name.append(" ", pill);
+  head.append(name);
   if (metaText) head.append(el("span", "bar-meta", metaText));
   item.append(head, body);
   return item;
@@ -156,22 +166,31 @@ function proposalView(i, phase) {
   if (!entry) predicted = empty(tooFew);
   else if (!Number.isFinite(entry.predicted_yes)) predicted = empty(t.prediction_missing);
   else predicted = split(entry.predicted_yes, 0);
-  bars.append(row("k-silicon", t.row_predicted, predicted));
+  const predictedPill = entry && Number.isFinite(entry.predicted_yes) ? majority(entry.predicted_yes) : null;
+  bars.append(row("k-silicon", t.row_predicted, predicted, "", predictedPill));
 
   let live = empty(t.not_revealed);
   let liveMeta = "";
+  let livePill = null;
   if (phase >= 1 && !entry) live = empty(tooFew);
   else if (phase >= 1) {
     const total = entry.yes + entry.no;
     live = total > 0 ? split((100 * entry.yes) / total, 0) : empty(tooFew);
+    if (total > 0) livePill = majority((100 * entry.yes) / total);
     liveMeta = fill(t.class_counts, { yes: num(0).format(entry.yes), no: num(0).format(entry.no) });
   }
-  bars.append(row("k-poll", t.row_class, live, liveMeta));
+  bars.append(row("k-poll", t.row_class, live, liveMeta, livePill));
 
   const result = results?.proposals?.[p.id]?.yes;
+  const accepted = results?.proposals?.[p.id]?.accepted;
   let official = empty(t.not_revealed);
+  let officialPill = null;
   if (phase >= 2) official = Number.isFinite(result) ? split(result, 1) : empty(t.result_pending);
-  bars.append(row("k-result", t.row_result, official));
+  // The legal outcome needs the cantons too, so it is shown only when results.json states it
+  if (phase >= 2 && Number.isFinite(result)) {
+    officialPill = typeof accepted === "boolean" ? verdict(accepted, accepted ? t.accepted : t.rejected) : majority(result);
+  }
+  bars.append(row("k-result", t.row_result, official, "", officialPill));
 
   const notes = el("div", "stage-notes");
   notes.append(el("p", "stage-note", `${t.question_note} ${t.prediction_note}`));
