@@ -60,9 +60,8 @@ poll, official result).
 Each proposal card starts with the official result: a larger bar on top. Until `results.json`
 exists it is the same bar, empty, with the counting date under it. Below it, in a grey panel
 titled Predictions and dated with the freeze, come the simulated voters, the model and the SRG
-poll. A bracket
-under a prediction shows its 95 percent range; after the vote each estimate says how many points
-it was off.
+poll. The 95 percent range of a prediction is a lighter zone inside its bar; after the vote each
+estimate says how many points it was off.
 
 The canton view ("By canton") is a pixel map: one square per canton, placed roughly where it
 lies, blue for a yes majority and red for a no majority, at full strength 25 points away from 50
@@ -71,7 +70,7 @@ lower right half of each square (Silicon, Statistical, after the vote Actual). T
 twice shows it on its own, whole squares.
 
 `web/data/frozen.json`, a byte-for-byte copy of `predictions/frozen_2026-11-27.json`. Values are
-in percent yes. `lo`, `hi` and `cantons` are optional: without a range a bar has no bracket,
+in percent yes. `lo`, `hi` and `cantons` are optional: without a range a bar has no lighter zone,
 without cantons that source is missing from the map. Proposal keys are the ids from
 `config/proposals.yaml`, canton keys the lower-case abbreviations used in `outputs/`.
 

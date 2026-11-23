@@ -89,7 +89,8 @@ function svg(tag, attrs, text) {
 }
 
 // Yes from the left, no from the right; the colour comes from the kind class of a parent
-function splitBar(yes, t, fmt, decision) {
+// With lo and hi the likely range is drawn inside the bar as a lighter zone
+function splitBar(yes, t, fmt, decision, lo, hi) {
   const bar = el("div", "split");
   bar.setAttribute("role", "img");
   const label = fill(t.split_label, { yes: fmt.pct(yes), no: fmt.pct(100 - yes) });
@@ -102,6 +103,15 @@ function splitBar(yes, t, fmt, decision) {
   n.append(`${fmt.pct0(100 - yes)} `, el("b", "", t.no_word));
   n.setAttribute("aria-hidden", "true");
   bar.append(y, n);
+  if (Number.isFinite(lo) && Number.isFinite(hi)) {
+    const band = el("span", "band");
+    band.setAttribute("aria-hidden", "true");
+    band.style.left = `${clamp(lo)}%`;
+    band.style.width = `${clamp(hi) - clamp(lo)}%`;
+    if (lo <= 0) band.style.borderRadius = "999px 0 0 999px"; // follow the round end of the bar
+    if (hi >= 100) band.style.borderRadius = lo <= 0 ? "999px" : "0 999px 999px 0";
+    bar.append(band);
+  }
   return bar;
 }
 
@@ -157,7 +167,7 @@ function accepted(yes, cantons, needsCantons) {
 }
 const decide = (isAccepted, t) => (isAccepted ? t.accepted : t.rejected);
 
-// One bar of a proposal card: label, range and error on top, then the bar, then the range bracket
+// One bar of a proposal card: label, likely range and error on top, then the bar with the range inside
 function barRow(key, label, entry, result, needsCantons, t, fmt) {
   const row = el("li", `k-${key}`);
   const metaBox = el("span", "bar-meta");
@@ -170,17 +180,8 @@ function barRow(key, label, entry, result, needsCantons, t, fmt) {
   if (result !== null) metaBox.append(el("span", "", fill(t.off_by, { n: fmt.dec(Math.abs(entry.yes - result)) })));
   const isAccepted = accepted(entry.yes, entry.cantons, needsCantons);
   const decision = decide(isAccepted, t);
-  row.append(barHead(key, label, decision, metaBox, isAccepted), splitBar(entry.yes, t, fmt, decision));
-
-  if (hasRange) {
-    const whisker = el("div", "whisker");
-    whisker.setAttribute("aria-hidden", "true");
-    const span = el("span");
-    span.style.left = `${clamp(entry.lo)}%`;
-    span.style.width = `${clamp(entry.hi) - clamp(entry.lo)}%`;
-    whisker.append(span);
-    row.append(whisker);
-  }
+  row.append(barHead(key, label, decision, metaBox, isAccepted),
+    splitBar(entry.yes, t, fmt, decision, hasRange ? entry.lo : null, hasRange ? entry.hi : null));
   if (key === "poll" && Number.isFinite(entry.yes_pct)) {
     row.append(el("p", "bar-note", fill(t.poll_raw, {
       yes: fmt.pct0(entry.yes_pct), no: fmt.pct0(entry.no_pct), undecided: fmt.pct0(entry.undecided_pct),

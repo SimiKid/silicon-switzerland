@@ -144,21 +144,21 @@ h2 {
 }
 .bar-head .decision.is-yes { color: var(--yes); }
 .bar-head .decision.is-no { color: var(--no); }
-@media (max-width: 560px) { /* phones: the label gets its own line, the decision stays above the 50 percent line */
+@media (max-width: 560px) { /* phones: label and likely range on one line, the decision centred above the 50 percent line */
   .bar-head { row-gap: 2px; }
-  .bar-head > :first-child { grid-column: 1 / -1; }
-  .bar-head > .decision { grid-column: 2; }
-  .bar-head > :nth-child(3) { grid-column: 3; }
+  .bar-head > :first-child { grid-column: 1 / 3; grid-row: 1; }
+  .bar-head > :nth-child(3) { grid-column: 3; grid-row: 1; white-space: nowrap; font-size: 13px; }
+  .bar-head > .decision { grid-column: 2; grid-row: 2; }
 }
 .bar-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; font-variant-numeric: tabular-nums; text-align: right; }
 .split {
   position: relative; display: flex;
-  height: 20px; margin-top: 6px; border-radius: 6px;
+  height: 20px; margin-top: 6px; border-radius: 999px;
   font: 600 13px/20px var(--sans); font-variant-numeric: tabular-nums;
 }
 .split .y, .split .n { white-space: nowrap; overflow: hidden; }
-.split .y { background: var(--yes); color: var(--on-yes); border-radius: 6px 0 0 6px; padding-left: 8px; }
-.split .n { flex: 1; background: var(--no, var(--track)); color: var(--on-no, var(--text)); border-radius: 0 6px 6px 0; padding-right: 8px; text-align: right; }
+.split .y { background: var(--yes); color: var(--on-yes); border-radius: 999px 0 0 999px; padding-left: 10px; }
+.split .n { flex: 1; background: var(--no, var(--track)); color: var(--on-no, var(--text)); border-radius: 0 999px 999px 0; padding-right: 10px; text-align: right; }
 .split::after {
   content: "";
   position: absolute; left: 50%; top: -5px; bottom: -5px;
@@ -166,19 +166,18 @@ h2 {
   background: var(--text);
   box-shadow: 0 0 0 2px var(--card);
 }
-.split.big { height: 38px; font-size: 18px; line-height: 38px; border-radius: 10px; }
-.split.big .y { border-radius: 10px 0 0 10px; padding-left: 12px; }
-.split.big .n { border-radius: 0 10px 10px 0; padding-right: 12px; }
-.split.small { height: 18px; font-size: 12px; line-height: 18px; border-radius: 6px; }
-.split.small .y { border-radius: 6px 0 0 6px; padding-left: 6px; }
-.split.small .n { border-radius: 0 6px 6px 0; padding-right: 6px; }
-.whisker { position: relative; height: 10px; margin-top: 4px; }
-.whisker span { position: absolute; top: 4px; height: 2px; border-radius: 1px; background: var(--muted); }
-.whisker span::before, .whisker span::after {
-  content: ""; position: absolute; top: -3px; width: 2px; height: 8px; border-radius: 1px; background: var(--muted);
+.split.big { height: 38px; font-size: 18px; line-height: 38px; border-radius: 999px; }
+.split.big .y { border-radius: 999px 0 0 999px; padding-left: 12px; }
+.split.big .n { border-radius: 0 999px 999px 0; padding-right: 12px; }
+.split.small { height: 18px; font-size: 12px; line-height: 18px; border-radius: 999px; }
+.split.small .y { border-radius: 999px 0 0 999px; padding-left: 6px; }
+.split.small .n { border-radius: 0 999px 999px 0; padding-right: 6px; }
+/* The likely range of a prediction: a lighter zone inside the bar with white edges */
+.split .band {
+  position: absolute; top: 0; bottom: 0; pointer-events: none;
+  background: rgba(255, 255, 255, 0.42); mix-blend-mode: screen;
+  box-shadow: inset 2px 0 0 #ffffff, inset -2px 0 0 #ffffff;
 }
-.whisker span::before { left: 0; }
-.whisker span::after { right: 0; }
 /* The official result sits apart from the estimates, and its placeholder is easy to spot */
 /* The official result leads each card, a little larger, set off from the estimates by a fine line */
 .bars > .is-real { padding-bottom: 6px; }
@@ -188,9 +187,9 @@ h2 {
 .predictions .split::after { box-shadow: 0 0 0 2px var(--bg); }
 .group-title { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .group-sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-.is-real .split { height: 40px; line-height: 40px; font-size: 17px; border-radius: 10px; }
-.is-real .split .y { border-radius: 10px 0 0 10px; padding-left: 12px; }
-.is-real .split .n { border-radius: 0 10px 10px 0; padding-right: 12px; }
+.is-real .split { height: 40px; line-height: 40px; font-size: 17px; border-radius: 999px; }
+.is-real .split .y { border-radius: 999px 0 0 999px; padding-left: 12px; }
+.is-real .split .n { border-radius: 0 999px 999px 0; padding-right: 12px; }
 .empty-bar {
   display: flex; align-items: center;
   min-height: 26px; margin-top: 6px; padding: 3px 10px;
@@ -210,6 +209,8 @@ h2 {
 .legend li { display: flex; align-items: center; gap: 8px; }
 .mark { width: 14px; height: 14px; flex: none; border-radius: 4px; background: var(--yes); }
 .mark.is-no { background: var(--no); }
+.mark.is-range { width: 26px; height: 12px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--yes) 0 28%, #8fb4ee 28% 52%, #ea8c84 52% 76%, var(--no) 76%); }
 .mark.is-real { width: 26px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--yes) 55%, var(--no) 55%); }
 
 .more { margin: 18px 0 0; font-size: 15px; font-weight: 700; }
