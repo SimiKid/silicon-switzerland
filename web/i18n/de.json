@@ -23,6 +23,7 @@
   "legend_model": "Mit früheren Abstimmungen trainiertes Modell",
   "legend_poll": "SRG-Umfrage",
   "legend_result": "Offizielles Resultat",
+  "predictions_title": "Vorhersagen",
   "legend_yes": "Ja",
   "legend_no": "Nein",
   "legend_real": "Der grössere Balken oben ist das offizielle Resultat",

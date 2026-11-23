@@ -23,6 +23,7 @@
   "legend_model": "Model trained on past votes",
   "legend_poll": "SRG poll",
   "legend_result": "Official result",
+  "predictions_title": "Predictions",
   "legend_yes": "Yes",
   "legend_no": "No",
   "legend_real": "The larger bar on top is the official result",

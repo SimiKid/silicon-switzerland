@@ -201,6 +201,7 @@ function bars(prediction, result, official, needsCantons, t, fmt, dates) {
   if (result !== null) real.append(splitBar(result, t, fmt, decision));
   else real.append(emptyBar(t), el("p", "bar-note", fill(t.result_pending_bar, dates)));
   list.append(real);
+  list.append(el("li", "group-title", t.predictions_title));
 
   for (const key of ROWS) {
     const entry = prediction[key];

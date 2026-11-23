@@ -23,6 +23,7 @@
   "legend_model": "Modèle entraîné sur les votations passées",
   "legend_poll": "Sondage SSR",
   "legend_result": "Résultat officiel",
+  "predictions_title": "Prévisions",
   "legend_yes": "Oui",
   "legend_no": "Non",
   "legend_real": "La barre plus grande en haut est le résultat officiel",
