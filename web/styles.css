@@ -186,12 +186,8 @@ h2 {
   border: 2px dashed var(--line); border-radius: 8px;
   color: var(--muted); font-size: 13px; font-weight: 700;
 }
-/* Until the vote the official result is a plain grey bar of full height with the counting date */
-.is-real .empty-bar {
-  min-height: 40px; padding: 4px 14px;
-  border: 0; border-radius: 10px; background: var(--track);
-  color: var(--text); font-size: 14px;
-}
+/* Until the vote the official result is the same bar, empty: a grey track with its 50 percent line */
+.split.is-empty { justify-content: space-between; padding: 0 12px; background: var(--track); color: var(--muted); }
 .bar-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .split b { font-weight: 700; }
 /* Legend */

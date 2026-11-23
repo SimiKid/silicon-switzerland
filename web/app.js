@@ -120,6 +120,17 @@ function sourceLabel(key, label) {
   return box;
 }
 
+// The same bar before there is a number: an empty track with its 50 percent line
+function emptyBar(t) {
+  const bar = el("div", "split is-empty");
+  bar.setAttribute("aria-hidden", "true"); // the note under it says when the result comes
+  const yes = el("span"), no = el("span");
+  yes.append(el("b", "", t.yes_word), " –\u00a0%");
+  no.append("–\u00a0% ", el("b", "", t.no_word));
+  bar.append(yes, no);
+  return bar;
+}
+
 // Label on the left, the decision (yes, no, accepted, rejected) centred above the 50 percent line,
 // range and error on the right
 // isAccepted colours the decision: blue when accepted, red when rejected, neutral when still open
@@ -188,11 +199,7 @@ function bars(prediction, result, official, needsCantons, t, fmt, dates) {
   const decision = isAccepted === null ? t.open : decide(isAccepted, t);
   real.append(barHead("result", t.legend_result, decision, null, isAccepted));
   if (result !== null) real.append(splitBar(result, t, fmt, decision));
-  else {
-    const empty = el("div", "empty-bar");
-    empty.append(el("span", "", fill(t.result_pending_bar, dates)));
-    real.append(empty);
-  }
+  else real.append(emptyBar(t), el("p", "bar-note", fill(t.result_pending_bar, dates)));
   list.append(real);
 
   for (const key of ROWS) {
