@@ -126,6 +126,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .poll-present .bar-head { color: var(--text); font-size: clamp(15px, 2.4vh, 30px); font-weight: 700; }
 .poll-present .bar-meta { color: var(--muted); font-weight: 400; }
 .poll-present .bar-head .decision { font-size: 0.9em; }
+.poll-present .source svg { width: 0.95em; height: 0.95em; margin-top: 0.15em; }
 .poll-present .split.big { height: var(--bar-h); margin-top: clamp(6px, 1vh, 12px); font-size: var(--bar-font); line-height: var(--bar-h); border-radius: 12px; }
 .poll-present .split.big .y { border-radius: 12px 0 0 12px; padding-left: 0.6em; }
 .poll-present .split.big .n { border-radius: 0 12px 12px 0; padding-right: 0.6em; }

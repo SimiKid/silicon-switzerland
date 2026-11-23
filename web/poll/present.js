@@ -115,12 +115,30 @@ const majority = (yes) => (yes > 50 ? t.accepted : t.rejected);
 
 // Label on the left, the decision (yes, no, accepted, rejected) centred above the 50 percent line,
 // counts on the right
+// The same icons as on the dashboard: a chip for the simulated class, a person for real people
+const ICONS = {
+  ai: "M6 4.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 10V6A1.5 1.5 0 0 1 6 4.5zM6.5 1.5v3M9.5 1.5v3M6.5 11.5v3M9.5 11.5v3M1.5 6.5h3M1.5 9.5h3M11.5 6.5h3M11.5 9.5h3",
+  human: "M8 7.5a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5zM2.5 14.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5",
+};
+
+function sourceLabel(kind, label) {
+  const box = el("span", "source");
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 16 16");
+  icon.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", ICONS[kind === "k-silicon" ? "ai" : "human"]);
+  icon.append(path);
+  box.append(icon, el("span", "", label));
+  return box;
+}
+
 function row(kind, label, body, metaText, decision) {
   const item = el("div", `stage-row ${kind}`);
   const head = el("div", "bar-head");
   const mid = el("span", "decision", decision ?? "");
   mid.setAttribute("aria-hidden", "true"); // the bar's own label says it
-  head.append(el("span", "", label), mid, el("span", "bar-meta", metaText ?? ""));
+  head.append(sourceLabel(kind, label), mid, el("span", "bar-meta", metaText ?? ""));
   item.append(head, body);
   return item;
 }
