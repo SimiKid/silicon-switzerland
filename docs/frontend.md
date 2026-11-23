@@ -19,7 +19,7 @@ For whoever works on `web/`. This file lives in `docs/` and not in `web/`, becau
 
 | Priority | View | Ready by | Status |
 |---|---|---|---|
-| 1 | Dashboard: predictions, later results | Predictions before Sun 29 Nov, noon. Results Mon 30 Nov. | Pending state is live |
+| 1 | Dashboard: predictions, later results | Predictions before Sun 29 Nov, noon. Results Mon 30 Nov. | Pending state is live. Markers and result line built, waiting for `frozen.json` |
 | 2 | Live class poll | Presentation, Thu 10 Dec | Not started |
 | 3 | Persona explorer | Presentation, Thu 10 Dec | Not started |
 
@@ -48,6 +48,46 @@ class poll. The fallback for the class poll is a hosted poll tool.
 - Canton view: the simplest readable form, for example a tile grid of the 26 cantons. No
   geographic map unless it is nearly free.
 - Every summary says that four proposals are a very small sample.
+
+### What the dashboard reads
+
+Each proposal card has one row per approach on a shared 0 to 100 axis: the marker is the
+prediction, the shaded band its 95 percent range, the line at 50 percent the threshold. Once
+`results.json` exists, a green line marks the official result in every row and each row says how
+many points it was off. Until `frozen.json` exists the cards show the pending scale.
+
+`web/data/frozen.json`, a byte-for-byte copy of `predictions/frozen_2026-11-27.json`. Values are
+in percent yes. `lo` and `hi` are optional: without them a row has no band. Proposal keys are the
+ids from `config/proposals.yaml`.
+
+```json
+{
+  "file": "predictions/frozen_2026-11-27.json",
+  "git_tag": "freeze-2026-11-27",
+  "frozen_at": "2026-11-27T18:00:00+01:00",
+  "proposals": {
+    "ahv_vat": {
+      "silicon": { "yes": 65.31, "lo": 50.01, "hi": 80.61 },
+      "model":   { "yes": 56.5,  "lo": 39.3,  "hi": 80.1 },
+      "poll":    { "yes": 47.42, "yes_pct": 46, "no_pct": 51, "undecided_pct": 3 }
+    }
+  }
+}
+```
+
+- `silicon`: the official silicon run, `silicon` and `interval_lo`, `interval_hi` from
+  `outputs/silicon_final_v4_sonnet.csv`.
+- `model`: the statistical model, `national`, `lo`, `hi` from `src/statmodel.py --predict`.
+- `poll`: `poll_yes_share` (converted) and the raw shares from `data/benchmarks/srg_wave2.yaml`.
+- The page computes the SHA-256 of the file in the reader's browser and shows it with `file` and
+  `git_tag`. Anyone can compare it with `sha256sum predictions/frozen_2026-11-27.json` at the tag.
+
+`web/data/results.json`, written by `evaluate.py` after the vote. Only the national yes share in
+percent is read so far.
+
+```json
+{ "proposals": { "ahv_vat": { "yes": 49.1 } } }
+```
 
 ## Live class poll
 

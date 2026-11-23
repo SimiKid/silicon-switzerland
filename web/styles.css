@@ -8,6 +8,9 @@
   --track: #e5e5ea;
   --accent: #d52b1e;
   --accent-soft: rgba(213, 43, 30, 0.1);
+  --accent-soft-strong: rgba(213, 43, 30, 0.28);
+  --text-soft: rgba(29, 29, 31, 0.2);
+  --green: #34c759;
   --radius-lg: 22px;
   --radius-sm: 12px;
   --gutter: 20px;
@@ -22,6 +25,9 @@
     --track: #2c2c2e;
     --accent: #ff453a;
     --accent-soft: rgba(255, 69, 58, 0.16);
+    --accent-soft-strong: rgba(255, 69, 58, 0.36);
+    --text-soft: rgba(245, 245, 247, 0.24);
+    --green: #30d158;
   }
 }
 
@@ -85,7 +91,7 @@ h2 { margin: 56px 0 6px; font-size: 26px; line-height: 1.15; letter-spacing: -0.
 }
 .status-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .status-detail { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
-.status.is-frozen .dot { background: #34c759; box-shadow: 0 0 0 6px rgba(52, 199, 89, 0.16); }
+.status.is-frozen .dot { background: var(--green); box-shadow: 0 0 0 6px rgba(52, 199, 89, 0.16); }
 
 /* Proposals */
 .proposals { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -117,6 +123,62 @@ h2 { margin: 56px 0 6px; font-size: 26px; line-height: 1.15; letter-spacing: -0.
 .ticks span:nth-child(2) { color: var(--text); font-weight: 600; }
 .pending-note { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
 
+/* Frozen predictions: one row per approach on a shared 0 to 100 axis */
+.plot { margin-top: 22px; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; }
+.row-label { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; color: var(--muted); min-width: 0; }
+.row-value {
+  flex: 0 1 auto; max-width: 55%;
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 8px;
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+.row-value strong { font-size: 17px; font-weight: 600; }
+.row-range, .row-error { color: var(--muted); font-size: 13px; }
+.row-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+.lane { position: relative; height: 18px; margin-top: 6px; }
+.lane::before { /* the track */
+  content: "";
+  position: absolute; left: 0; right: 0; top: 6px;
+  height: 6px; border-radius: 3px;
+  background: var(--track);
+}
+.lane::after { /* the 50 percent line a proposal has to cross */
+  content: "";
+  position: absolute; left: 50%; top: 0; bottom: 0;
+  width: 2px; margin-left: -1px; border-radius: 1px;
+  background: var(--text);
+  opacity: 0.35;
+}
+.band {
+  position: absolute; top: 6px; height: 6px; border-radius: 3px;
+  background: var(--band, var(--line));
+}
+.row-silicon { --band: var(--accent-soft-strong); }
+.row-model { --band: var(--text-soft); }
+.marker {
+  position: absolute; top: 50%; z-index: 1;
+  width: 14px; height: 14px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 3px var(--card);
+}
+.marker-silicon { border-radius: 50%; background: var(--accent); }
+.marker-model { border-radius: 4px; background: var(--text); width: 13px; height: 13px; }
+.marker-poll { border-radius: 50%; background: var(--card); border: 2.5px solid var(--muted); }
+.marker-result { width: 4px; height: 22px; border-radius: 2px; background: var(--green); }
+.result-line {
+  position: absolute; top: -3px; bottom: -3px; z-index: 1;
+  width: 2px; margin-left: -1px; border-radius: 1px;
+  background: var(--green);
+}
+.plot .ticks { margin-top: 12px; }
+
+.sr { /* visually hidden, read by screen readers */
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
 /* Legend */
 .legend {
   list-style: none; margin: 18px 0 0; padding: 0;
@@ -128,7 +190,7 @@ h2 { margin: 56px 0 6px; font-size: 26px; line-height: 1.15; letter-spacing: -0.
 .mark-silicon { border-radius: 50%; background: var(--accent); }
 .mark-model { border-radius: 3px; background: var(--text); }
 .mark-poll { border-radius: 50%; border: 2px solid var(--muted); }
-.mark-result { width: 3px; height: 16px; border-radius: 2px; background: #34c759; margin: 0 4px; }
+.mark-result { width: 3px; height: 16px; border-radius: 2px; background: var(--green); margin: 0 4px; }
 
 /* Proof */
 .proof { margin: 0; background: var(--card); border-radius: var(--radius-lg); padding: 6px 22px; }

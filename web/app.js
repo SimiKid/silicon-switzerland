@@ -1,23 +1,43 @@
 // Silicon Switzerland dashboard.
-// Reads data/proposals.json (always), data/frozen.json (exists only after the freeze)
-// and i18n/<language>.json for the interface text.
-// No number is written in this file or in the HTML.
+// Reads data/proposals.json (always), data/frozen.json (exists only after the freeze),
+// data/results.json (exists only after the vote) and i18n/<language>.json for the interface text.
+// No number is written in this file or in the HTML. The file formats are in docs/frontend.md.
 
 const LANGS = ["de", "fr", "it", "en"];
 const LOCALE = { de: "de-CH", fr: "fr-FR", it: "it-IT", en: "en-GB" }; // fr-CH and it-CH put a comma after the weekday
 const TIME_ZONE = "Europe/Zurich";
+const ROWS = ["silicon", "model", "poll"]; // order of the rows in each proposal card
 
 let meta = null;
 let frozen = null;
+let frozenHash = null;
+let results = null;
 
-async function getJson(path) {
+async function getText(path) {
   try {
     const res = await fetch(path, { cache: "no-store" });
     if (!res.ok) return null;
-    return await res.json();
+    return await res.text();
   } catch {
     return null;
   }
+}
+
+async function getJson(path) {
+  const text = await getText(path);
+  if (text === null) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+// SHA-256 of the frozen file exactly as served, computed in the reader's browser
+async function sha256(text) {
+  if (!globalThis.crypto?.subtle) return null; // only available over https and on localhost
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function pickLanguage() {
@@ -45,6 +65,68 @@ function el(tag, className, text) {
   return node;
 }
 
+const clamp = (v) => Math.min(100, Math.max(0, v));
+
+// One row of a proposal card: label and value, then a lane with the marker and its range
+function plotRow(key, label, entry, result, t, fmt) {
+  const row = el("li", `row row-${key}`);
+  const head = el("div", "row-head");
+  const name = el("span", "row-label");
+  name.append(el("span", `mark mark-${key}`), el("span", "", label));
+  const value = el("span", "row-value");
+  value.append(el("strong", "", fmt.pct(entry.yes)));
+  const hasRange = Number.isFinite(entry.lo) && Number.isFinite(entry.hi);
+  if (hasRange) {
+    const range = el("span", "row-range", `${fmt.int(entry.lo)}–${fmt.int(entry.hi)}`);
+    range.setAttribute("aria-hidden", "true");
+    value.append(range, el("span", "sr", fill(t.range_label, { lo: fmt.int(entry.lo), hi: fmt.int(entry.hi) })));
+  }
+  if (result !== null && key !== "result") {
+    value.append(el("span", "row-error", fill(t.off_by, { n: fmt.dec(Math.abs(entry.yes - result)) })));
+  }
+  head.append(name, value);
+
+  const lane = el("div", "lane");
+  lane.setAttribute("aria-hidden", "true");
+  if (hasRange) {
+    const band = el("span", "band");
+    band.style.left = `${clamp(entry.lo)}%`;
+    band.style.width = `${clamp(entry.hi) - clamp(entry.lo)}%`;
+    lane.append(band);
+  }
+  if (result !== null) {
+    const line = el("span", "result-line");
+    line.style.left = `${clamp(result)}%`;
+    lane.append(line);
+  }
+  const marker = el("span", `marker marker-${key}`);
+  marker.style.left = `${clamp(entry.yes)}%`;
+  lane.append(marker);
+  row.append(head, lane);
+
+  if (key === "poll" && Number.isFinite(entry.yes_pct)) {
+    row.append(el("p", "row-note", fill(t.poll_raw, {
+      yes: fmt.pct0(entry.yes_pct), no: fmt.pct0(entry.no_pct), undecided: fmt.pct0(entry.undecided_pct),
+    })));
+  }
+  return row;
+}
+
+function plot(prediction, result, t, fmt) {
+  const box = el("div", "plot");
+  const rows = el("ul", "rows");
+  for (const key of ROWS) {
+    const entry = prediction[key];
+    if (entry && Number.isFinite(entry.yes)) rows.append(plotRow(key, t[`legend_${key}`], entry, result, t, fmt));
+  }
+  if (result !== null) rows.append(plotRow("result", t.legend_result, { yes: result }, result, t, fmt));
+  const ticks = el("div", "ticks");
+  ticks.setAttribute("aria-hidden", "true");
+  ticks.append(el("span", "", fmt.pct0(0)), el("span", "", fmt.pct0(50)), el("span", "", fmt.pct0(100)));
+  box.append(rows, ticks);
+  return box;
+}
+
 function render(lang, t) {
   const fmtDate = new Intl.DateTimeFormat(LOCALE[lang], {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE,
@@ -52,6 +134,13 @@ function render(lang, t) {
   const fmtTime = new Intl.DateTimeFormat(LOCALE[lang], {
     hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TIME_ZONE,
   });
+  const num = (digits) => new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const fmt = { // percent with a non-breaking space in every language, as on the pending scale
+    pct: (v) => `${num(1).format(v)} %`,
+    pct0: (v) => `${num(0).format(v)} %`,
+    dec: (v) => num(1).format(v),
+    int: (v) => num(0).format(v),
+  };
   const freeze = new Date(meta.freeze_at);
   const close = new Date(meta.polls_close_at);
   const dates = {
@@ -65,16 +154,23 @@ function render(lang, t) {
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t[node.dataset.i18n];
   document.getElementById("lede").textContent = fill(t.lede, dates);
   document.getElementById("languages").setAttribute("aria-label", t.language_label);
-  document.getElementById("legend").setAttribute("aria-label", t.legend_label);
+  document.getElementById("legend").setAttribute("aria-label", frozen ? t.legend_label_frozen : t.legend_label);
   for (const button of document.querySelectorAll("#languages button")) {
     const active = button.dataset.lang === lang;
     button.setAttribute("aria-pressed", String(active));
   }
 
+  const stage = results ? "result" : frozen ? "frozen" : "pending";
   document.querySelector(".status").classList.toggle("is-frozen", Boolean(frozen));
-  document.getElementById("status-title").textContent = frozen ? t.status_frozen_title : t.status_pending_title;
-  document.getElementById("status-detail").textContent =
-    fill(frozen ? t.status_frozen_detail : t.status_pending_detail, dates);
+  document.getElementById("status-title").textContent = t[`status_${stage}_title`];
+  document.getElementById("status-detail").textContent = fill(t[`status_${stage}_detail`], dates);
+  document.querySelector("[data-i18n='proposals_hint']").textContent = frozen ? t.proposals_hint_frozen : t.proposals_hint;
+
+  if (frozen) {
+    document.getElementById("proof-file").textContent = frozen.file ?? t.not_created;
+    document.getElementById("proof-tag").textContent = frozen.git_tag ?? t.not_created;
+    document.getElementById("proof-hash").textContent = frozenHash ?? t.not_created;
+  }
 
   const list = document.getElementById("proposals");
   list.replaceChildren();
@@ -89,6 +185,14 @@ function render(lang, t) {
     const shown = `${short || ""} ${title}`.toLowerCase();
     const needs = p.double_majority ? t.needs_voters_cantons : t.needs_voters;
     item.append(el("p", "needs", shown.includes(form.toLowerCase()) ? needs : `${form}. ${needs}`));
+
+    const prediction = frozen?.proposals?.[p.id];
+    if (prediction) {
+      const result = results?.proposals?.[p.id]?.yes;
+      item.append(plot(prediction, Number.isFinite(result) ? result : null, t, fmt));
+      list.append(item);
+      continue;
+    }
 
     const scale = el("div", "scale");
     const track = el("div", "track");
@@ -117,7 +221,17 @@ async function setLanguage(lang, remember) {
 
 async function main() {
   const lang = pickLanguage();
-  [meta, frozen] = await Promise.all([getJson("data/proposals.json"), getJson("data/frozen.json")]);
+  let frozenText;
+  [meta, frozenText, results] = await Promise.all([
+    getJson("data/proposals.json"), getText("data/frozen.json"), getJson("data/results.json"),
+  ]);
+  if (frozenText !== null) {
+    try {
+      frozen = JSON.parse(frozenText);
+      frozenHash = await sha256(frozenText);
+    } catch { /* a broken file is treated as not frozen yet */ }
+  }
+  if (!frozen) results = null; // a result is only shown next to frozen predictions
   if (!meta) {
     const t = (await getJson(`i18n/${lang}.json`)) || {};
     document.getElementById("status-title").textContent = t.error_title || "The page could not load its data";
