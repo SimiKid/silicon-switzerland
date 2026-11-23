@@ -1,32 +1,309 @@
 """Write the JSON files the dashboard reads. No number is typed by hand into the frontend.
 
 Run: uv run python -m src.export_web
+     uv run python -m src.export_web --personas-preview <dir>   explorer preview before the freeze
 
   web/data/proposals.json   titles in German, French, Italian and English, legal form and dates
   web/data/frozen.json      copy of predictions/frozen_2026-11-27.json, only once that file exists
+  web/data/personas/        persona explorer data, only once that file exists (it shows the
+                            answers of the official silicon run, so it gives the prediction away)
+
+--personas-preview copies web/ to <dir> and writes the explorer data into <dir>/data/personas/.
+Use it to test the explorer before the freeze. It never writes into web/, and <dir> must be
+outside web/: every merge to main goes live, and the answers must not be public before the freeze.
 
 Sources of the titles
   full title:  official BFS result file (vorlagenTitel, all four languages)
   short title: the short names used on the admin.ch overview pages in German, French and
                Italian (config/proposals.yaml, short_official). The English admin.ch page has
                no short names, so the English page shows the full title only.
+
+Persona explorer files (formats in docs/frontend.md)
+  personas.json     one row per persona of data/processed/personas_final_v4.csv, same order
+  <proposal>.json   yes probability and reason of every persona for one proposal, in that order,
+                    from outputs/responses/final_v4_sonnet.jsonl (the official run)
 """
 from __future__ import annotations
 
+import argparse
+import collections
+import itertools
 import json
+import re
 import shutil
 from pathlib import Path
 
+import pandas as pd
 import yaml
+
+from src.silicon import parse_answer
 
 WEB = Path("web/data")
 FROZEN = Path("predictions/frozen_2026-11-27.json")
 BFS = Path("data/raw/bfs/sd-t-17-02-20261129-eidgAbstimmung.json")
 LANGS = ["de", "fr", "it", "en"]
 
+# Official silicon run (CLAUDE.md, method rules)
+PERSONAS_FILE = Path("data/processed/personas_final_v4.csv")
+RESPONSES_FILE = Path("outputs/responses/final_v4_sonnet.jsonl")
+PERSONA_FIELDS = ["persona_id", "canton", "age_band", "sex", "urban", "language_region", "education",
+                  "party", "attachment", "second_party"]
+MAX_FILE_BYTES = 1_000_000  # each file the browser loads should stay below this
+
+
+# Accent repair. About 230 of the 12,000 cached reasons write some accented letters as two
+# characters, for example "Ă©" for "é": the two UTF-8 bytes of the letter shown in a single-byte
+# code page. The model wrote them like that (the same answer often has correct accents too, and
+# several code pages occur), so the cache stays as it is and only the explorer copy is repaired,
+# one word at a time:
+#   1. Every broken pair is read in each code page below. Only accented letters of French,
+#      German and Italian count as readings.
+#   2. If a reading of the word occurs in the reasons without broken pairs, the most frequent
+#      one is used.
+#   3. If no reading is a known word and there is only one, it is used, unless a known word
+#      differs from it only in that accent ("aoît" when "août" is known): then it is not used.
+#   4. If several readings are left, the one from the code page that explains the other broken
+#      pairs of the same reason is used.
+# A word that none of these decides is left as written and counted as not repaired.
+CODE_PAGES = ("cp1250", "iso8859_2", "iso8859_16", "cp1252", "cp1253", "iso8859_7", "cp1251",
+              "cp1257", "cp874", "mac_roman", "mac_latin2")
+ACCENTS = frozenset("àâäçèéêëîïôöùûüœÀÂÄÇÈÉÊÎÔÖÙÛÜŒ")
+
+
+def _byte(ch: str, code_page: str) -> int | None:
+    try:
+        b = ch.encode(code_page)
+    except UnicodeEncodeError:
+        return None
+    return b[0] if len(b) == 1 else None
+
+
+# First characters of a broken pair: the UTF-8 lead bytes 0xC3 (à to ÿ) and 0xC5 (œ) in each code
+# page. None of them is a letter of the four national languages or English.
+LEADS = frozenset(bytes([b]).decode(cp) for cp in CODE_PAGES for b in (0xC3, 0xC5)) - ACCENTS
+LEAD_RE = re.compile("[" + re.escape("".join(sorted(LEADS))) + "]")
+WORD_RE = re.compile(f"(?:{LEAD_RE.pattern}.?|[^\\W\\d_])+", re.S)
+
+
+def has_broken_accents(text: str) -> bool:
+    return LEAD_RE.search(text) is not None
+
+
+def _readings(text: str, i: int) -> list[tuple[str, int, frozenset[str]]]:
+    """Readings of the broken pair at text[i]: letter, characters it replaces, code pages."""
+    lead, nxt = text[i], text[i + 1: i + 2]
+    found: dict[tuple[str, int], set[str]] = {}
+    for cp in CODE_PAGES:
+        b1, b2 = _byte(lead, cp), _byte(nxt, cp) if nxt else None
+        if b1 is None or not 0xC2 <= b1 <= 0xDF:
+            continue
+        if b2 is not None and 0x80 <= b2 <= 0xBF:
+            reading = (bytes([b1, b2]).decode("utf-8"), 2)
+        elif b1 == 0xC3 and (not nxt or nxt.isspace() or (nxt.isascii() and not nxt.isalnum())):
+            # "à" is 0xC3 0xA0, and its no-break space was lost or became a plain space:
+            # "Ă  la" (two spaces) is "à la", "déjĂ." is "déjà."
+            reading = ("à", 2 if nxt.isspace() and text[i + 2: i + 3].isspace() else 1)
+        else:
+            continue
+        if reading[0] in ACCENTS:
+            found.setdefault(reading, set()).add(cp)
+    return [(ch, n, frozenset(cps)) for (ch, n), cps in found.items()]
+
+
+def _pairs(text: str, start: int, end: int) -> list[tuple[int, list]]:
+    """Broken pairs between start and end with their readings (empty if none fits)."""
+    out, j = [], start
+    while (m := LEAD_RE.search(text, j, end)) is not None:
+        readings = _readings(text, m.start())
+        out.append((m.start(), readings))
+        j = m.start() + (readings[0][1] if readings and len({r[1] for r in readings}) == 1 else 1)
+    return out
+
+
+def _rebuild(text: str, start: int, end: int, picks: dict[int, tuple]) -> tuple[str, int]:
+    """The word text[start:end] with the picked readings, and where it ends in text."""
+    out, j = [], start
+    while j < end:
+        if j in picks:
+            out.append(picks[j][0])
+            j += picks[j][1]
+        else:
+            out.append(text[j])
+            j += 1
+    return "".join(out), j
+
+
+def _key(word: str) -> str:
+    return "".join(c for c in word if c.isalpha()).lower()
+
+
+def repair_accents(text: str, vocabulary: collections.Counter) -> str:
+    """The text with every broken accent pair replaced that the rules above decide.
+
+    Args:
+        text: One reason as written by the model.
+        vocabulary: Lower-case word counts of the reasons without broken pairs.
+    """
+    if not has_broken_accents(text):
+        return text
+    words = []  # start, end, pairs with their readings, combinations of readings, rebuilt words
+    for m in WORD_RE.finditer(text):
+        start, end = m.span()
+        pairs = _pairs(text, start, end)
+        # an upper-case letter is read only at the start of a word
+        pairs = [(p, [r for r in rs if p == start or not r[0].isupper()]) for p, rs in pairs]
+        if pairs and all(rs for _, rs in pairs):
+            combos = list(itertools.product(*[rs for _, rs in pairs]))
+            built = [_rebuild(text, start, end, dict(zip([p for p, _ in pairs], c))) for c in combos]
+            words.append((start, end, pairs, combos, built))
+
+    choices, votes = {}, collections.Counter()  # votes: code pages of the readings decided so far
+    for k, (start, end, pairs, combos, built) in enumerate(words):
+        known = [vocabulary[_key(w)] for w, _ in built]
+        if max(known) > 0 and known.count(max(known)) == 1:
+            choices[k] = known.index(max(known))
+        elif max(known) == 0 and len(combos) == 1:
+            base = dict(zip([p for p, _ in pairs], combos[0]))
+            others = [_rebuild(text, start, end, {**base, p: (x, *base[p][1:])})[0]
+                      for p in base for x in ACCENTS if x != base[p][0]]
+            if not any(vocabulary[_key(w)] for w in others):
+                choices[k] = 0
+        if k in choices:
+            votes.update(cp for r in combos[choices[k]] for cp in r[2])
+    for k, (start, end, pairs, combos, built) in enumerate(words):
+        known = [vocabulary[_key(w)] for w, _ in built]
+        if k not in choices and len(combos) > 1 and max(known) == 0:
+            score = [sum(max(votes[cp] for cp in r[2]) for r in c) for c in combos]
+            if max(score) > 0 and score.count(max(score)) == 1:
+                choices[k] = score.index(max(score))
+
+    out, last = [], 0
+    for k, (start, end, pairs, combos, built) in enumerate(words):
+        if k in choices:
+            word, stop = built[choices[k]]
+            out.append(text[last:start] + word)
+            last = stop
+    out.append(text[last:])
+    return "".join(out)
+
+
+def vocabulary_of(texts: list[str]) -> collections.Counter:
+    """Lower-case word counts of the texts that have no broken accent pair."""
+    return collections.Counter(w.lower() for t in texts if not has_broken_accents(t)
+                               for w in re.findall(r"[^\W\d_]+", t))
+
+
+# Persona explorer
+def proposal_ids_by_anr(cfg: dict) -> dict[str, str]:
+    """Swissvotes number (as in the response file) to proposal id, from config/proposals.yaml."""
+    out: dict[str, str] = {}
+    for p in cfg["proposals"]:
+        anr = str(p["swissvotes_anr"])
+        if anr in out:
+            raise ValueError(f"swissvotes_anr {anr} is used by {out[anr]} and {p['id']}")
+        out[anr] = p["id"]
+    return out
+
+
+def build_explorer(personas: pd.DataFrame, records: list[dict], ids_by_anr: dict[str, str],
+                   proposal_order: list[str]) -> tuple[dict, dict[str, dict], dict]:
+    """The explorer files: persona attributes and, per proposal, answers in the persona order.
+
+    Args:
+        personas: The persona file, one row per persona_id.
+        records: Lines of the response file (anr, persona_id, raw).
+        ids_by_anr: Swissvotes number to proposal id.
+        proposal_order: Proposal ids in the order of the dashboard.
+
+    Returns:
+        The personas.json content, the content of each <proposal>.json, and counts for the log.
+
+    Raises:
+        ValueError: For a duplicate answer, an unknown persona or a proposal not in the config.
+    """
+    if not personas["persona_id"].is_unique:
+        raise ValueError("persona_id is not unique in the persona file")
+    index = {pid: i for i, pid in enumerate(personas["persona_id"])}
+    n = len(index)
+    answers = {pid: {"yes_probability": [None] * n, "reason": [None] * n} for pid in proposal_order}
+    parsed = []
+    stats = {"answers": 0, "unparseable": 0, "broken": 0, "repaired": 0, "not_repaired": 0}
+    for r in records:
+        anr = str(r["anr"])
+        if ids_by_anr.get(anr) not in answers:
+            raise ValueError(f"answer for unknown proposal anr {anr}")
+        if r["persona_id"] not in index:
+            raise ValueError(f"answer for unknown persona {r['persona_id']}")
+        try:
+            a = parse_answer(r["raw"])
+        except ValueError:
+            stats["unparseable"] += 1
+            continue
+        parsed.append((ids_by_anr[anr], index[r["persona_id"]], a))
+
+    vocabulary = vocabulary_of([a["reason"] for _, _, a in parsed])
+    for pid, i, a in parsed:
+        target = answers[pid]
+        if target["reason"][i] is not None:
+            raise ValueError(f"two answers for persona {personas['persona_id'].iloc[i]} on {pid}")
+        reason = a["reason"]
+        if has_broken_accents(reason):
+            stats["broken"] += 1
+            reason = repair_accents(reason, vocabulary)
+            stats["not_repaired" if has_broken_accents(reason) else "repaired"] += 1
+        p = round(a["p_yes"] * 100, 1)
+        target["yes_probability"][i] = int(p) if p == int(p) else p
+        target["reason"][i] = reason
+        stats["answers"] += 1
+    stats["missing"] = n * len(proposal_order) - stats["answers"]
+
+    attributes = {
+        "personas_file": PERSONAS_FILE.as_posix(),
+        "responses_file": RESPONSES_FILE.as_posix(),
+        "fields": PERSONA_FIELDS,
+        "proposals": [{"id": pid, "file": f"{pid}.json"} for pid in proposal_order],
+        "personas": personas[PERSONA_FIELDS].fillna("").astype(str).values.tolist(),
+    }
+    files = {pid: {"proposal": pid, **answers[pid]} for pid in proposal_order}
+    return attributes, files, stats
+
+
+def write_explorer(out_dir: Path, cfg: dict) -> None:
+    """Build the explorer files of the official run and write them to out_dir."""
+    personas = pd.read_csv(PERSONAS_FILE, dtype=str, keep_default_na=False)
+    records = [json.loads(line) for line in RESPONSES_FILE.open(encoding="utf-8") if line.strip()]
+    order = [p["id"] for p in sorted(cfg["proposals"], key=lambda x: x["order"])]
+    attributes, files, stats = build_explorer(personas, records, proposal_ids_by_anr(cfg), order)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written = {"personas.json": attributes} | {f"{pid}.json": f for pid, f in files.items()}
+    for name, content in written.items():
+        path = out_dir / name
+        path.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        size = path.stat().st_size
+        print(f"wrote {path} ({size / 1000:.0f} kB){'  WARNING: above 1 MB' if size > MAX_FILE_BYTES else ''}")
+    print(f"persona explorer: {len(personas)} personas, {stats['answers']} answers, "
+          f"{stats['unparseable']} unparseable, {stats['missing']} missing")
+    print(f"accent repair: {stats['broken']} reasons with double-encoded accents, {stats['repaired']} repaired, "
+          f"{stats['not_repaired']} not fully repaired (the undecided pairs are left as written)")
+
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Write the JSON files the web pages read.")
+    ap.add_argument("--personas-preview", type=Path, metavar="DIR",
+                    help="copy web/ to DIR and write the persona explorer data there (DIR outside web/)")
+    args = ap.parse_args()
     cfg = yaml.safe_load(Path("config/proposals.yaml").read_text())
+
+    if args.personas_preview:
+        dest, web = args.personas_preview.resolve(), WEB.parent.resolve()
+        if dest == web or web in dest.parents:
+            raise SystemExit("the preview directory must be outside web/: everything in web/ goes live")
+        shutil.copytree(web, dest, dirs_exist_ok=True)
+        write_explorer(dest / "data" / "personas", cfg)
+        print(f"preview: serve {dest} and open personas.html")
+        return
+
     bfs = {v["vorlagenId"]: {t["langKey"]: t["text"] for t in v["vorlagenTitel"]}
            for v in json.loads(BFS.read_text())["schweiz"]["vorlagen"]}
 
@@ -57,8 +334,9 @@ def main() -> None:
     if FROZEN.exists():
         shutil.copyfile(FROZEN, WEB / "frozen.json")
         print(f"copied {FROZEN} -> {WEB / 'frozen.json'}")
+        write_explorer(WEB / "personas", cfg)
     else:
-        print("no frozen predictions yet: the dashboard shows the pending state")
+        print("no frozen predictions yet: the dashboard shows the pending state and the persona explorer stays closed")
 
 
 if __name__ == "__main__":
