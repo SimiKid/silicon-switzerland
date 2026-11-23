@@ -148,3 +148,18 @@ Known weaknesses. Add to this file whenever one is found.
   example "trÚs" for "très" or "mˆme" for "même". They are shown as written.
 - The mean yes probability in the explorer is a plain mean of the personas shown. It is not the
   prediction, which weights cantons by their share of the votes and personas by turnout.
+
+## Class poll (23 November)
+- One answer per phone is enforced only by the browser (`localStorage`). A private window or a
+  second browser can answer again. By design there is no IP or device check.
+- The summary is public. Someone who reads it just before and just after a single new answer
+  learns that person's votes, and from the change in the prediction roughly their cell. Rounding
+  the prediction to whole percent makes this harder but does not prevent it. Closing the poll
+  before the results are revealed would prevent it and is not built.
+- The class is not a sample of Swiss voters, and many classmates cannot vote in Switzerland. The
+  comparison with the national result illustrates the method and measures nothing.
+- The predicted class vote rests on three coarse categories. Everything else about a person is
+  ignored, and the cells `abroad` and "rather not say" have no persona counterpart; what they
+  contain is a modelling choice.
+- Access logs of the reverse proxy (Traefik) on the server are outside the poll code. If they
+  are switched on, they hold IP addresses of the requests to `/api`.

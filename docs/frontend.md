@@ -20,7 +20,7 @@ For whoever works on `web/`. This file lives in `docs/` and not in `web/`, becau
 | Priority | View | Ready by | Status |
 |---|---|---|---|
 | 1 | Dashboard: predictions, later results | Predictions before Sun 29 Nov, noon. Results Mon 30 Nov. | Pending state is live. Split bars, result bar and canton pixel map built, waiting for `frozen.json` |
-| 2 | Live class poll | Presentation, Thu 10 Dec | Not started |
+| 2 | Live class poll | Presentation, Thu 10 Dec | Built (`web/poll/`, `api/`). The prediction waits for `web/data/class_lookup.json` |
 | 3 | Persona explorer | Presentation, Thu 10 Dec | Built (`web/personas.html`), closed until `web/data/personas/` exists after the freeze. Linked from the dashboard once frozen |
 
 If time runs short, drop in this order: persona explorer, canton view of the dashboard, own
@@ -138,6 +138,136 @@ Political views are sensitive personal data under the Swiss Data Protection Act.
 - Results only in aggregate. No breakdown for groups with fewer than five people.
 - A one-sentence notice on the entry screen.
 - All poll data is deleted after the presentation.
+
+### Privacy in the code
+
+- The API stores two sets of counters and nothing else. One counts the people per
+  `age|region|leaning` cell, the other the yes and no answers per proposal. The two are never
+  linked, so no single answer can be rebuilt from the file and no vote can be broken down by group.
+- No IP address, user agent or request is logged. The request log of `http.server` is switched
+  off, and the error handler prints no client address. Access logs of Traefik on the server are
+  outside this code (see `docs/limitations.md`).
+- Below five answers the summary holds the total count and nothing else, not even the prediction.
+- The predicted class vote is computed by the API. The cell counts never leave the server, and the
+  prediction is rounded to whole percent.
+- A phone keeps one value in `localStorage`, the round of the poll it answered, so it shows the
+  thank-you screen again. The presenter browser keeps the last summary (aggregates only) as the
+  offline snapshot. The reset removes it in that browser.
+
+### Files
+
+| File | What it is |
+|---|---|
+| `web/poll/index.html`, `poll.js` | Phone page, served at `/poll/` |
+| `web/poll/present.html`, `present.js` | Presenter view for the projector, `/poll/present.html` |
+| `web/poll/common.js`, `poll.css` | Shared helpers (language, fetch, storage) and styles, loaded after `styles.css` |
+| `web/i18n/poll.{de,fr,it,en}.json` | All poll texts |
+| `web/vendor/qrcode-generator-2.0.4.js` | QR code generator by Kazuhiko Arase, MIT licence (`.LICENSE` next to it) |
+| `api/server.py` | Backend, Python standard library only |
+| `api/Dockerfile`, `compose.yaml` | Second container `siliconswitzerland-api` |
+| `tests/test_poll_api.py` | Validation, the under-5 rule, the prediction, reset and what is stored |
+
+The QR code library is vendored, so the presenter view loads nothing from a CDN at runtime. It was
+downloaded from `https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js` (SHA-256
+`79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c`) with its header unchanged. The
+npm package has no licence file, so the MIT text comes from the project's repository on GitHub.
+
+### Questions and categories
+
+The phone page and the API accept exactly these values. They are coarse on purpose.
+
+| Field | Values | Shown as |
+|---|---|---|
+| `age` | `18-29`, `30-44`, `45-64`, `65+` | The persona age bands |
+| `region` | `german`, `french`, `italian`, `abroad` | Where you grew up, German-, French- or Italian-speaking Switzerland or abroad |
+| `leaning` | `left`, `centre`, `right`, `none` | Political leaning, `none` is "rather not say" |
+| `votes.<proposal id>` | `yes`, `no` | One per proposal in `web/data/proposals.json`, all four required |
+
+### Presenter view
+
+- Step 0 is the join screen with the QR code to `/poll/`, the address as text and the live count.
+- Then three steps per proposal. First the predicted class vote (blue, `k-silicon`), then the live
+  class vote (light red, `k-poll`), then Switzerland's official result (Swiss red, `k-result`) from
+  `web/data/results.json`. Without that file the last step says "result pending".
+- Buttons or arrow keys (also Page Up and Page Down for a clicker) step through the views. The
+  step is kept in the URL hash, so a reload stays on the same view.
+- Every view says that the question was "how would you vote" and that not every classmate is a
+  Swiss voter.
+- The summary is fetched every 3 seconds. Each successful fetch is stored in `localStorage`. If
+  the network fails, the view shows the stored summary and says "Offline, snapshot from HH:MM".
+- The type shrinks until a view fits the window (`fit()` in `present.js`), so the view also works
+  in a browser window smaller than the projector.
+- "Presenter" opens a dialog with the reset. The key is typed into a field and sent in the
+  `X-Presenter-Key` header, never in the URL, and it is not stored.
+
+### Class lookup table (`web/data/class_lookup.json`)
+
+The modellers generate this file with the persona pipeline before the presentation. The
+frontend team does not write it. Until it exists, the presenter shows "prediction not available".
+
+```json
+{
+  "source": "free text: persona file, run and how the cells were built",
+  "proposals": {
+    "ahv_vat": {
+      "18-29|german|left": 61.4,
+      "18-29|german|centre": 52.0
+    }
+  }
+}
+```
+
+- Keys under each proposal id are `<age>|<region>|<leaning>` with the values from the table above.
+  4 x 4 x 4 = 64 cells per proposal, and every one must be there.
+- Each value is the predicted yes share in percent, from 0 to 100, for a person in that cell.
+- A proposal with a missing or invalid cell gets no prediction at all. This keeps the prediction
+  from depending on which cells happen to be covered.
+- The API computes the predicted class vote as the sum of `count(cell) x share(cell)` over the
+  cells of the people who answered, divided by the number of answers, rounded to whole percent.
+- Still open for the modellers is how `left`, `centre` and `right` map onto parties, and what the
+  cells `abroad` and `none` (rather not say) contain, since the personas have no such category.
+  Log the choice in `docs/decisions.md`.
+- The file is public like everything in `web/`. It holds model output only, no poll data.
+- The API reads it from its own image (`COPY web/data/` in `api/Dockerfile`), so a new table needs
+  a rebuild of the API container, which happens with every deployment.
+
+### API
+
+All responses are JSON with `Cache-Control: no-store`. Request bodies are capped at 2 KB.
+
+| Method and path | What it does |
+|---|---|
+| `POST /api/poll/answer` | Body `{"age", "region", "leaning", "votes": {"<id>": "yes" or "no"}}` with exactly these keys and `Content-Type: application/json`. Returns 201 `{"ok": true, "round": "..."}`. Invalid values give 400, other content types 415, larger bodies 413. |
+| `GET /api/poll/summary` | Below 5 answers only `{"count": 4}`. From 5 answers it also holds `prediction` (`ok`, `incomplete`, `missing` or `invalid`) and per proposal `yes`, `no` and `predicted_yes` (whole percent or `null`). |
+| `POST /api/poll/reset` | Header `X-Presenter-Key` must equal `PRESENTER_KEY`. Deletes the counter file and starts a new round. 403 for a wrong or missing key, 503 when `PRESENTER_KEY` is not set. |
+| `GET /api/poll/health` | `{"ok": true, "round": "..."}`. The phone page compares the round with the one it stored, so phones may answer again after a reset. |
+
+The counters are written after every answer to `api/data/poll.json` (gitignored, a named volume
+`poll-data` in production), atomically, so a restart keeps them.
+
+### Run it locally
+
+```bash
+PRESENTER_KEY=some-long-local-key uv run python api/server.py --port 8770 --static web
+```
+
+Then open http://127.0.0.1:8770/poll/ and http://127.0.0.1:8770/poll/present.html.
+`--static web` serves the web folder on the same origin as the API, for local work only (nginx does
+this in production). The other options are `--data` (counter file, default `api/data/poll.json`),
+`--web-data` (folder with `proposals.json` and `class_lookup.json`, default `web/data`) and `--host`
+(`0.0.0.0` to test with phones on the same Wi-Fi). The tests run with
+`uv run pytest -q tests/test_poll_api.py`.
+
+### Deployment and `PRESENTER_KEY`
+
+- `compose.yaml` has a second service `siliconswitzerland-api`. Traefik sends every path under
+  `/api` on the same host to it (router priority 100, above the static site).
+- Set `PRESENTER_KEY` in the stack's environment in Dockhand and never commit it. Use a long random
+  value, for example from `uv run python -c "import secrets; print(secrets.token_urlsafe(24))"`.
+  Without it the poll works and the reset is switched off.
+- After the presentation, open "Presenter" and choose "Delete all answers". This deletes
+  `poll.json` on the volume. Then open the presenter view once in every other browser that showed
+  it, so its stored snapshot is replaced by the empty summary.
 
 ## Persona explorer
 
