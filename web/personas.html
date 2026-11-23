@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Browse the simulated voters behind the Silicon Switzerland prediction. Simulated profiles, not real people.">
+  <title>Persona explorer · Silicon Switzerland</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23d52b1e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="personas.css">
+</head>
+<body>
+  <main class="explorer">
+    <header class="intro">
+      <div class="topbar">
+        <a class="project" id="home" href="index.html">Silicon Switzerland</a>
+        <nav class="languages" id="languages" aria-label="Language">
+          <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
+          <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
+          <button type="button" data-lang="it" lang="it" aria-label="Italiano">IT</button>
+          <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+        </nav>
+      </div>
+      <h1 data-i18n="headline"></h1>
+      <p class="lede" id="lede"></p>
+      <p class="simulated"><span class="tag k-silicon" data-i18n="simulated_tag"></span> <span data-i18n="simulated_note"></span></p>
+    </header>
+
+    <section class="status" id="status" aria-live="polite" hidden>
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        <p class="status-title" id="status-title"></p>
+        <p class="status-detail" id="status-detail"></p>
+      </div>
+    </section>
+
+    <section id="explorer" hidden>
+      <form class="filters" id="filters" role="search">
+        <label class="field field-wide"><span data-i18n="filter_proposal"></span><select id="f-proposal" name="proposal"></select></label>
+        <label class="field"><span data-i18n="filter_canton"></span><select id="f-canton" name="canton"></select></label>
+        <label class="field"><span data-i18n="filter_age"></span><select id="f-age" name="age"></select></label>
+        <label class="field"><span data-i18n="filter_party"></span><select id="f-party" name="party"></select></label>
+        <label class="field"><span data-i18n="filter_lean"></span><select id="f-lean" name="lean"></select></label>
+        <label class="field"><span data-i18n="filter_sort"></span><select id="f-sort" name="sort"></select></label>
+        <div class="field field-reset"><button type="button" class="reset" id="reset" data-i18n="reset"></button></div>
+      </form>
+
+      <div class="summary card k-silicon" aria-live="polite">
+        <p class="summary-line" id="summary-line"></p>
+        <div id="summary-bar">
+          <div class="bar-head"><span data-i18n="mean_label"></span></div>
+          <div id="summary-split"></div>
+        </div>
+        <p class="summary-note" data-i18n="summary_note"></p>
+      </div>
+
+      <ul class="people" id="people"></ul>
+      <div class="more">
+        <p class="shown" id="shown"></p>
+        <button type="button" id="more"></button>
+      </div>
+      <p class="reasons-note" data-i18n="reasons_note"></p>
+    </section>
+
+    <footer>
+      <p id="footer"></p>
+    </footer>
+  </main>
+  <noscript><p style="padding:20px">This page needs JavaScript to show its content.</p></noscript>
+  <script src="personas.js" defer></script>
+</body>
+</html>
