@@ -358,7 +358,6 @@ function render(lang, t) {
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t[node.dataset.i18n];
   document.getElementById("lede").textContent = fill(t.lede, dates);
   document.getElementById("languages").setAttribute("aria-label", t.language_label);
-  document.getElementById("legend").setAttribute("aria-label", frozen ? t.legend_label_frozen : t.legend_label);
   for (const button of document.querySelectorAll("#languages button")) {
     const active = button.dataset.lang === lang;
     button.setAttribute("aria-pressed", String(active));
@@ -368,7 +367,7 @@ function render(lang, t) {
   document.querySelector(".status").classList.toggle("is-frozen", Boolean(frozen));
   document.getElementById("status-title").textContent = t[`status_${stage}_title`];
   document.getElementById("status-detail").textContent = fill(t[`status_${stage}_detail`], dates);
-  document.querySelector("[data-i18n='proposals_hint']").hidden = Boolean(frozen); // the legend explains the bars once they are there
+  document.querySelector("[data-i18n='proposals_hint']").hidden = Boolean(frozen); // the bars speak for themselves once they are there
 
   document.getElementById("explorer-link").hidden = !frozen; // the explorer opens with the freeze
   if (frozen) {
