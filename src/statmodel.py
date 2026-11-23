@@ -293,7 +293,9 @@ def main() -> None:
         lo95, hi95 = logit_interval(nat, q["q025"], q["q975"])
         rows.append({"anr": anr, "national": nat, "lo80": lo80, "hi80": hi80, "lo95": lo95, "hi95": hi95,
                      **{f"kt_{k}": v for k, v in pred.items()}})
-    print(pd.DataFrame(rows)[["anr", "national", "lo80", "hi80", "lo95", "hi95"]].round(1).to_string(index=False))
+    final = pd.DataFrame(rows)
+    final.to_csv(OUT / f"{cfg['prefix']}_final.csv", index=False)  # read by src.combined
+    print(final[["anr", "national", "lo80", "hi80", "lo95", "hi95"]].round(1).to_string(index=False))
     print(f"Variant {a.variant}. NOT a frozen prediction. Model trained on", train["anr"].nunique(), "votes.")
 
 

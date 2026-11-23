@@ -302,3 +302,12 @@ def test_logit_interval_stays_inside_0_100_and_contains_the_forecast():
     lo, hi = logit_interval(95.0, -2.0, 2.0)
     assert 0.0 < lo < 95.0 < hi < 100.0
     assert hi - 95.0 < 95.0 - lo  # near the edge the interval is narrower on the edge side
+
+
+def test_combined_forecast_is_the_weighted_average():
+    from src.combined import W_SILICON, combine
+    assert W_SILICON == 0.5
+    assert combine(60.0, 40.0) == pytest.approx(50.0)
+    assert combine(pd.Series([60.0, 30.0]), pd.Series([40.0, 50.0]), 0.25).tolist() == pytest.approx([45.0, 45.0])
+    with pytest.raises(ValueError):
+        combine(60.0, 40.0, 1.5)
