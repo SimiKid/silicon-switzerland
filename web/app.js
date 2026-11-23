@@ -143,10 +143,10 @@ function emptyBar(t) {
 
 // Label on the left, the decision (yes, no, accepted, rejected) centred above the 50 percent line,
 // range and error on the right
-// isAccepted colours the decision: blue when accepted, red when rejected, neutral when still open
+// isAccepted colours the decision: blue when accepted, red when rejected, grey when still open
 function barHead(key, label, decision, metaBox, isAccepted) {
   const head = el("div", "bar-head");
-  const tone = isAccepted === true ? " is-yes" : isAccepted === false ? " is-no" : "";
+  const tone = isAccepted === true ? " is-yes" : isAccepted === false ? " is-no" : " is-open";
   const mid = el("span", `decision${tone}`, decision ?? "");
   mid.setAttribute("aria-hidden", "true"); // the bar's own label says it
   head.append(sourceLabel(key, label), mid, metaBox ?? el("span"));
