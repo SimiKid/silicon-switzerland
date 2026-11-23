@@ -126,6 +126,29 @@ def summarise(res: pd.DataFrame, col: str = "pred") -> dict:
             "outcome_hit": float(((res[col] > 50) == (res["actual"] > 50)).mean())}
 
 
+def past_bias_shift(res: pd.DataFrame, min_past: int = 20) -> pd.Series:
+    """Mean forward error of all votes before each vote's date (route B).
+
+    Only votes on earlier dates count, so the shift for a vote never uses its own result
+    or a later one. The shifted prediction is `pred - shift`.
+
+    Args:
+        res: Forward-validation results with columns date, pred and actual.
+        min_past: Fewer earlier votes than this give no shift (0), because the mean is too noisy.
+
+    Returns:
+        Shift in percentage points, aligned with `res.index`.
+    """
+    err = (res["pred"] - res["actual"]).to_numpy()
+    dates = res["date"].to_numpy()
+    shift = np.zeros(len(res))
+    for i, day in enumerate(dates):
+        past = dates < day
+        if past.sum() >= min_past:
+            shift[i] = err[past].mean()
+    return pd.Series(shift, index=res.index)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--predict", action="store_true")

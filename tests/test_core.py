@@ -260,3 +260,17 @@ def test_error_interval_is_196_times_rmse():
     assert error_half_width(pd.Series([2.0, float("nan"), -2.0])) == pytest.approx(1.96 * 2.0)
     with pytest.raises(ValueError):
         error_half_width(pd.Series([], dtype=float))
+
+
+def test_past_bias_shift_uses_only_earlier_dates():
+    from src.statmodel import past_bias_shift
+    res = pd.DataFrame({
+        "date": pd.to_datetime(["2020-01-01", "2020-01-01", "2021-01-01", "2022-01-01"]),
+        "pred": [50.0, 50.0, 50.0, 50.0],
+        "actual": [52.0, 54.0, 40.0, 0.0],  # the last result must never reach an earlier shift
+    })
+    shift = past_bias_shift(res, min_past=2)
+    assert list(shift[:2]) == [0.0, 0.0]  # no earlier dates, and the same date does not count
+    assert shift[2] == pytest.approx(-3.0)  # mean of -2 and -4
+    assert shift[3] == pytest.approx((-2 - 4 + 10) / 3)
+    assert past_bias_shift(res, min_past=5).eq(0).all()
