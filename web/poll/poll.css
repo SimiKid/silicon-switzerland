@@ -1,6 +1,6 @@
 /* Class poll: the phone page (index.html) and the presenter view (present.html).
-   Loaded after ../styles.css and uses its colour tokens. Light red (k-poll) marks the answers of
-   real people, blue (k-silicon) the prediction, Swiss red (k-result) only the official result. */
+   Loaded after ../styles.css and uses its colour tokens: blue for yes, red for no, on every bar
+   and on the phone's answer buttons. The row labels tell prediction, class and result apart. */
 
 /* Buttons */
 .button {
