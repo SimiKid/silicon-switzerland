@@ -137,7 +137,7 @@ function row(kind, label, body, metaText, decision) {
   const item = el("div", `stage-row ${kind}`);
   const head = el("div", "bar-head");
   // Blue when accepted, red when rejected, neutral while open
-  const tone = decision === t.accepted ? " is-yes" : decision === t.rejected ? " is-no" : "";
+  const tone = decision === t.accepted ? " is-yes" : decision === t.rejected ? " is-no" : decision === t.open ? " is-open" : "";
   const mid = el("span", `decision${tone}`, decision ?? "");
   mid.setAttribute("aria-hidden", "true"); // the bar's own label says it
   head.append(sourceLabel(kind, label), mid, el("span", "bar-meta", metaText ?? ""));
