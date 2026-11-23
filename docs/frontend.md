@@ -21,7 +21,7 @@ For whoever works on `web/`. This file lives in `docs/` and not in `web/`, becau
 |---|---|---|---|
 | 1 | Dashboard: predictions, later results | Predictions before Sun 29 Nov, noon. Results Mon 30 Nov. | Pending state is live. Split bars, result bar and canton pixel map built, waiting for `frozen.json` |
 | 2 | Live class poll | Presentation, Thu 10 Dec | Not started |
-| 3 | Persona explorer | Presentation, Thu 10 Dec | Built (`web/personas.html`), closed until `web/data/personas/` exists after the freeze. Link from the dashboard still to add |
+| 3 | Persona explorer | Presentation, Thu 10 Dec | Built (`web/personas.html`), closed until `web/data/personas/` exists after the freeze. Linked from the dashboard once frozen |
 
 If time runs short, drop in this order: persona explorer, canton view of the dashboard, own
 class poll. The fallback for the class poll is a hosted poll tool.
