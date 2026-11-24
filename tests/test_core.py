@@ -260,3 +260,45 @@ def test_error_interval_is_196_times_rmse():
     assert error_half_width(pd.Series([2.0, float("nan"), -2.0])) == pytest.approx(1.96 * 2.0)
     with pytest.raises(ValueError):
         error_half_width(pd.Series([], dtype=float))
+
+
+def test_past_bias_shift_uses_only_earlier_dates():
+    from src.statmodel import past_bias_shift
+    res = pd.DataFrame({
+        "date": pd.to_datetime(["2020-01-01", "2020-01-01", "2021-01-01", "2022-01-01"]),
+        "pred": [50.0, 50.0, 50.0, 50.0],
+        "actual": [52.0, 54.0, 40.0, 0.0],  # the last result must never reach an earlier shift
+    })
+    shift = past_bias_shift(res, min_past=2)
+    assert list(shift[:2]) == [0.0, 0.0]  # no earlier dates, and the same date does not count
+    assert shift[2] == pytest.approx(-3.0)  # mean of -2 and -4
+    assert shift[3] == pytest.approx((-2 - 4 + 10) / 3)
+    assert past_bias_shift(res, min_past=5).eq(0).all()
+
+
+def test_coalition_flags_compare_parties_with_the_federal_council():
+    from src.statmodel import COALITION_FLAGS, coalition_flags
+    v = pd.DataFrame({
+        "fc_pos":    ["yes", "yes", "no", "yes"],
+        "rec_svp":   ["yes", "no", "no", "free"],
+        "rec_sps":   ["yes", "yes", "yes", "yes"],
+        "rec_fdp":   ["yes", "no", "no", "yes"],
+        "rec_mitte": [None, None, "no", "no"],
+        "rec_cvp":   ["yes", "yes", None, None],
+    })
+    f = coalition_flags(v)
+    assert list(f.columns) == COALITION_FLAGS
+    assert f["gov_united"].tolist() == [1.0, 0.0, 0.0, 0.0]  # row 4: Die Mitte against
+    assert f["svp_against"].tolist() == [0.0, 1.0, 0.0, 0.0]  # free vote is not against
+    assert f["sps_against"].tolist() == [0.0, 0.0, 1.0, 0.0]
+    assert f["fdp_svp_against"].tolist() == [0.0, 1.0, 0.0, 0.0]
+
+
+def test_logit_interval_stays_inside_0_100_and_contains_the_forecast():
+    from src.statmodel import logit_interval
+    lo, hi = logit_interval(50.0, -1.0, 1.0)
+    assert lo < 50.0 < hi
+    assert lo == pytest.approx(100 - hi)  # symmetric errors give a symmetric interval at 50
+    lo, hi = logit_interval(95.0, -2.0, 2.0)
+    assert 0.0 < lo < 95.0 < hi < 100.0
+    assert hi - 95.0 < 95.0 - lo  # near the edge the interval is narrower on the edge side

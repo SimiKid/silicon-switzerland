@@ -4,6 +4,48 @@ For whoever continues the modelling work. It explains what the backtest found, w
 and which decisions are open. Numbers come from `outputs/backtest_report.md` and
 `outputs/silicon_backtest.csv`. Nothing here is decided yet unless it says so.
 
+## Update, 23 November: improving the statistical model (branch `feat/statmodel-legal-form`)
+
+Ben tried five ways to improve the statistical model, chosen from a literature review
+(`reports/Swiss vote forecasting prior work.md`, not in git). None beat the simple model
+measurably, so the official model stays the simple one. The only change to the official output
+is the interval: it is now computed on the logit scale and reported at 80 and 95 percent.
+
+How each idea was judged: forward validation as before (each vote forecast only from earlier
+votes), on 2005 to 2017 (100 votes) and 2018 to 2026 (75 votes). With this many votes, a
+difference in mean absolute error (MAE) below about 0.5 points is noise.
+
+| Idea | What it does | MAE 2005-2017 | MAE 2018-2026 | Verdict |
+|---|---|---|---|---|
+| Simple model (official) | as on main | 8.62 | 7.63 | kept |
+| G: legal form freed | weaker penalty on the vote type, own slopes per vote type | 8.64 | 7.68 | no gain, removed |
+| B: past-error shift | subtract the mean error of all earlier forecasts | 8.67 | 7.51 | bias -2.3 to -0.8, MAE unchanged, wrong calls up |
+| H: coalition flags (with B) | which governing parties oppose the Federal Council | 8.76 | 7.43 | no overall gain; better on the 19 FDP+SVP votes (MAE 9.8 to 8.1) |
+| A: associations | economiesuisse and farmers' union recommendations | 8.70 | 7.66 | no gain, not in the code |
+| Tuning again | 8 alphas, 4 windows, on the reported forecast | | | same choice (1990, 3000); flat optimum |
+| E: logit interval | interval from past errors on the logit scale, 80 and 95 percent | | | adopted: same coverage, clean bounds, the 80 percent interval is easier to read |
+
+Over all 175 votes: simple model MAE 8.20, correct outcome 80 percent; flags plus shift MAE
+8.19, correct outcome 77 percent. The shift moves every forecast up about 2 points, which flips
+several close optional referendums to the wrong side.
+
+What we learned:
+
+- The model is not limited by its algorithm or its tuning. A poll-free model cannot see the
+  campaign, and published poll-free models also miss by about 8 points.
+- The variant that matters for the four proposals is the FDP+SVP split. On such votes the simple
+  model was too optimistic, and 690 (AHV VAT) has this split. The variant gives 690 at 54.9
+  instead of 56.5; it is reported as a sensitivity result.
+
+Commands:
+
+```bash
+uv run python -m src.statmodel                             # official: forward validation, outputs/statmodel_*
+uv run python -m src.statmodel --predict                   # official forecasts with 80 and 95 percent intervals
+uv run python -m src.statmodel --variant flags_shift       # sensitivity variant, outputs/statmodel_variant_flags_shift_*
+uv run python -m src.statmodel --predict --variant flags_shift
+```
+
 ## Update, evening of 22 November: the silicon sample was improved (branch `feat/silicon-realism`)
 
 Findings 1 and 3 below led to a series of changes. Each version was judged on the same nine
