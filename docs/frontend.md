@@ -99,13 +99,24 @@ without cantons that source is missing from the map. Proposal keys are the ids f
 - The page computes the SHA-256 of the file in the reader's browser and shows it with `file` and
   `git_tag`. Anyone can compare it with `sha256sum predictions/frozen_2026-11-27.json` at the tag.
 
+Optional block `turnout` at the top level of the frozen file: the turnout forecast for the vote
+date (side result of the research round, `docs/model_research.md`). The freeze script takes it
+from `src.research.official_turnout()`. With it the dashboard shows a section "Turnout" between
+the proposals and the canton map: the official turnout on top (empty until `results.json` has a
+top-level number `turnout`), below it the forecast as one neutral bar with its 80 percent range.
+Without the block the section stays hidden.
+
+```json
+"turnout": { "forecast": 47.81, "lo": 40.49, "hi": 55.13, "interval": 80, "model": "structure_media_max" }
+```
+
 `web/data/results.json`, written by `evaluate.py` after the vote. The national yes share in
 percent, optionally the canton yes shares for the map, and optionally `accepted`, the legal
 outcome with the canton majority. With `accepted` the result row says Accepted or Rejected;
 without it, the pill only shows the popular majority.
 
 ```json
-{ "proposals": { "ahv_vat": { "yes": 49.1, "accepted": false, "cantons": { "zh": 51.3, "be": 48.2 } } } }
+{ "turnout": 46.2, "proposals": { "ahv_vat": { "yes": 49.1, "accepted": false, "cantons": { "zh": 51.3, "be": 48.2 } } } }
 ```
 
 Every bar says Yes and No in words, and the decision, accepted or rejected, stands above the bar,

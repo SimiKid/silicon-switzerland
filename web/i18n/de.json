@@ -57,5 +57,11 @@
   "needs_voters_cantons": "Braucht das Volks- und das Ständemehr.",
   "legal_mandatory_referendum": "Obligatorisches Referendum",
   "legal_optional_referendum": "Fakultatives Referendum",
-  "legal_popular_initiative": "Volksinitiative"
+  "legal_popular_initiative": "Volksinitiative",
+  "turnout_heading": "Stimmbeteiligung",
+  "turnout_hint": "Der Anteil der Stimmberechtigten, die teilnehmen. Wir sagen ihn aus der Beteiligung an früheren Abstimmungen voraus und daraus, wie stark die Medien über die meistbeachtete Vorlage berichten. Eine Vorlage mit viel Aufmerksamkeit hebt die Beteiligung für alle vier.",
+  "turnout_official": "Offizielle Stimmbeteiligung",
+  "turnout_model": "Beteiligungsmodell",
+  "turnout_range_label": "{level}-Prozent-Bereich von {lo} bis {hi} Prozent",
+  "turnout_bar_label": "Stimmbeteiligung {value}"
 }

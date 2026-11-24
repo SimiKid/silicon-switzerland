@@ -277,6 +277,21 @@ proposal.
 5. The model cannot see the campaign. Its largest misses are votes where the public left the
    party lines, and pension votes are among them.
 
+### Turnout in the presentation and on the site
+
+Simone decided on 24 November to show the turnout forecast in both places, as a side result.
+
+- **Number to show:** 47.8 percent, likely between 40 and 55 (80 percent of past errors within
+  7.3 points). Model: past turnout, structure of the date and coverage of the most covered proposal.
+- **One slide:** the question (does a hot proposal bring more people to vote?), the backtest
+  (error 6.3 to 4.8 points with media coverage, 22 dates), the forecast for Sunday, and after the
+  vote the real turnout next to it.
+- **What to say with it:** fög reports weak media attention for all four proposals, so we expect
+  an ordinary turnout. The forecast rests on 22 vote dates. It is not an input of the yes-share
+  forecasts.
+- **On the site:** the section "Turnout" appears with the freeze, from the block `turnout` of the
+  frozen file (`docs/frontend.md`). The real turnout is added with the results.
+
 ## Reproduce
 
 ```bash

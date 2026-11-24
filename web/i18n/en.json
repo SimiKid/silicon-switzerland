@@ -57,5 +57,11 @@
   "needs_voters_cantons": "Needs a majority of the voters and of the cantons.",
   "legal_mandatory_referendum": "Mandatory referendum",
   "legal_optional_referendum": "Optional referendum",
-  "legal_popular_initiative": "Popular initiative"
+  "legal_popular_initiative": "Popular initiative",
+  "turnout_heading": "Turnout",
+  "turnout_hint": "The share of eligible voters who take part. We predict it from the turnout of earlier votes and from how much the media cover the most covered proposal. One proposal that gets a lot of attention lifts the turnout for all four.",
+  "turnout_official": "Official turnout",
+  "turnout_model": "Turnout model",
+  "turnout_range_label": "{level} percent range from {lo} to {hi} percent",
+  "turnout_bar_label": "Turnout {value}"
 }

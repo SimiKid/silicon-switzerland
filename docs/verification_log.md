@@ -83,3 +83,4 @@ What was checked, against what, with what result.
 | 2026-11-24 | Swissvotes columns anzahl, sammeltempo, bet, mediares-tot, mediaton-tot | codebook-de.pdf (extracted text) | sammeltempo: 0 for mandatory referendums, "." missing. Media counts comparable only within four sample periods. Tone from -100 to +100. |
 | 2026-11-24 | Tests | uv run pytest -q | 43 pass (2 new). |
 
+| 2026-11-24 | Turnout section on the dashboard | Local preview at 375 px with a temporary preview file built from today's outputs (deleted afterwards), English and German | Section shows the forecast 47.8 percent with the range 40 to 55, the bar fills to 47.8 percent of its width, no horizontal scroll. Hidden without a frozen file. French and Italian text not read by a native speaker. |

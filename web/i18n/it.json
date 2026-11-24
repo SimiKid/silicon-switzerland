@@ -57,5 +57,11 @@
   "needs_voters_cantons": "Richiede la doppia maggioranza di popolo e cantoni.",
   "legal_mandatory_referendum": "Referendum obbligatorio",
   "legal_optional_referendum": "Referendum facoltativo",
-  "legal_popular_initiative": "Iniziativa popolare"
+  "legal_popular_initiative": "Iniziativa popolare",
+  "turnout_heading": "Partecipazione",
+  "turnout_hint": "La quota degli aventi diritto di voto che partecipano. La prevediamo dalla partecipazione alle votazioni passate e da quanto i media parlano dell'oggetto più seguito. Un oggetto che riceve molta attenzione fa salire la partecipazione per tutti e quattro.",
+  "turnout_official": "Partecipazione ufficiale",
+  "turnout_model": "Modello di partecipazione",
+  "turnout_range_label": "Intervallo al {level} per cento da {lo} a {hi} per cento",
+  "turnout_bar_label": "Partecipazione {value}"
 }

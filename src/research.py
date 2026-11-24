@@ -630,6 +630,20 @@ def run_field_shift() -> pd.DataFrame:
     return table
 
 
+# ---------------------------------------------------------------- turnout forecast for the site
+
+OFFICIAL_TURNOUT_MODEL = "structure_media_max"   # lowest forward error of the turnout models (docs/decisions.md)
+
+
+def official_turnout() -> dict:
+    """The turnout forecast for 29 November 2026 as the block "turnout" of the frozen file
+    (format in docs/frontend.md). Reads the file written by `src.research turnout`."""
+    f = pd.read_csv(OUT / "turnout_forecast_media_2026-11-29.csv").set_index("model").loc[OFFICIAL_TURNOUT_MODEL]
+    return {"forecast": round(float(f["turnout_forecast"]), 2), "lo": round(float(f["lo80"]), 2),
+            "hi": round(float(f["hi80"]), 2), "interval": 80, "model": OFFICIAL_TURNOUT_MODEL,
+            "source": str(OUT / "turnout_forecast_media_2026-11-29.csv")}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "describe", "all"])
