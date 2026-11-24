@@ -146,3 +146,6 @@ Known weaknesses. Add to this file whenever one is found.
   flags corrects this; it gives 54.9 instead of 56.5 for 690.
 - With 75 to 100 validation votes, a difference in mean absolute error below about 0.5 points
   cannot be told apart from noise.
+- The combined forecast (50/50 average of silicon and statistical model) has an interval from nine
+  backtest votes only. On these votes the statistical model did better than on its 75 test votes
+  (MAE 5.6 against 7.6), so the interval is probably too narrow.
