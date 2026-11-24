@@ -24,7 +24,8 @@ let frozen = null;
 let frozenHash = null;
 let results = null;
 let mapProposal = null;
-let mapPair = null; // [upper left, lower right]; the same source twice shows it on its own
+let mapView = null; // one of MAP_VIEWS
+let mapCanton = null; // the canton whose values are shown under the map
 
 async function getText(path) {
   try {
@@ -219,34 +220,42 @@ function cantonValues(id, source) {
   return frozen?.proposals?.[id]?.[source]?.cantons ?? null;
 }
 
-// Blue for a yes majority, red for a no majority, the stronger the clearer
-function tileColour(v) {
-  const strength = Math.round(8 + Math.min(1, Math.abs(v - 50) / MAP_SPAN) * 92);
-  return {
-    fill: `color-mix(in srgb, var(${v >= 50 ? "--yes" : "--no"}) ${strength}%, var(--track))`,
-    ink: strength >= 55 ? "#ffffff" : "var(--text)",
-  };
+// Yes share in six steps around 50 percent, so the side of a canton reads at a glance
+const YES_STEPS = [40, 45, 50, 55, 60]; // borders between the steps
+const YES_MIX = [100, 62, 28, 28, 62, 100]; // strength of red (first three) and blue (last three)
+function yesStep(v) { return YES_STEPS.filter((b) => v >= b).length; }
+function yesColour(step) {
+  return { fill: `color-mix(in srgb, var(${step >= 3 ? "--yes" : "--no"}) ${YES_MIX[step]}%, var(--card))`,
+    ink: YES_MIX[step] >= 60 ? "#ffffff" : "var(--text)" };
+}
+// A gap between two sources in four neutral steps: the darker, the further apart
+const GAP_STEPS = [2, 5, 10];
+const GAP_MIX = [8, 28, 55, 85];
+function gapStep(d) { return GAP_STEPS.filter((b) => Math.abs(d) >= b).length; }
+function gapColour(step) {
+  return { fill: `color-mix(in srgb, var(--text) ${GAP_MIX[step]}%, var(--card))`, ink: GAP_MIX[step] >= 50 ? "#ffffff" : "var(--text)" };
 }
 
-function fillSelect(id, options, value, onChange) {
+function segButtons(id, label, options, value, onChange) {
   const box = document.getElementById(id);
-  box.replaceChildren(...options.map(([v, label]) => {
-    const option = el("option", "", label);
-    option.value = v;
-    option.selected = v === value;
-    return option;
+  box.setAttribute("aria-label", label);
+  box.replaceChildren(...options.map(([v, text]) => {
+    const b = el("button", "", text);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(v === value));
+    b.addEventListener("click", () => onChange(v));
+    return b;
   }));
-  box.onchange = () => onChange(box.value);
 }
 
-const triangle = (points) => {
-  const icon = svg("svg", { viewBox: "0 0 14 14", "aria-hidden": "true" });
-  icon.append(svg("polygon", { points }));
-  return icon;
+// The views of the canton map: one source at a time, or the gap between two
+const MAP_VIEWS = {
+  silicon: { source: "silicon" }, model: { source: "model" }, result: { source: "result" },
+  diff: { gap: ["silicon", "model"] }, miss_silicon: { gap: ["silicon", "result"] }, miss_model: { gap: ["model", "result"] },
 };
 
-// The canton map compares two sources: each canton square is split along its diagonal, the first
-// source upper left, the second lower right. Picking the same source twice shows it on its own.
+// Canton map: one number per square. A switch picks the source or a gap between two sources,
+// the line above the map says what it adds up to, and a click on a canton shows all its values.
 function drawMap(lang, t, fmt) {
   const section = document.getElementById("cantons-section");
   const available = meta.proposals.filter((p) => SOURCES.some((s) => cantonValues(p.id, s)));
@@ -254,77 +263,99 @@ function drawMap(lang, t, fmt) {
   if (section.hidden) return;
   if (!available.some((p) => p.id === mapProposal)) mapProposal = available[0].id;
   const redraw = () => drawMap(lang, t, fmt);
+  const proposal = available.find((p) => p.id === mapProposal);
+  const name = (p) => p.compact?.[lang] || p.short[lang] || p.title[lang];
+  segButtons("canton-proposal", t.cantons_proposal_label, available.map((p) => [p.id, name(p)]), mapProposal,
+    (v) => { mapProposal = v; mapCanton = null; redraw(); });
 
-  document.getElementById("canton-proposal-label").textContent = t.cantons_proposal_label;
-  fillSelect("canton-proposal", available.map((p) => [p.id, p.short[lang] || p.title[lang]]), mapProposal,
-    (v) => { mapProposal = v; redraw(); });
+  const has = (s) => Boolean(cantonValues(mapProposal, s));
+  const views = Object.keys(MAP_VIEWS).filter((k) => (MAP_VIEWS[k].source ? has(MAP_VIEWS[k].source) : MAP_VIEWS[k].gap.every(has)));
+  if (!views.includes(mapView)) mapView = views[0];
+  segButtons("canton-view", t.map_view_label, views.map((k) => [k, t[`map_view_${k}`]]), mapView,
+    (v) => { mapView = v; redraw(); });
 
-  const sources = SOURCES.filter((s) => cantonValues(mapProposal, s));
-  if (!mapPair) mapPair = [sources[0], sources.includes("result") ? "result" : sources[1] ?? sources[0]];
-  mapPair = mapPair.map((s, i) => (sources.includes(s) ? s : sources[Math.min(i, sources.length - 1)]));
-  const options = sources.map((s) => [s, t[`short_${s}`]]);
-  document.getElementById("canton-a-label").textContent = t.map_upper_left;
-  document.getElementById("canton-b-label").textContent = t.map_lower_right;
-  fillSelect("canton-a", options, mapPair[0], (v) => { mapPair = [v, mapPair[1]]; redraw(); });
-  fillSelect("canton-b", options, mapPair[1], (v) => { mapPair = [mapPair[0], v]; redraw(); });
+  const view = MAP_VIEWS[mapView];
+  const isGap = Boolean(view.gap);
+  const first = cantonValues(mapProposal, isGap ? view.gap[0] : view.source);
+  const second = isGap ? cantonValues(mapProposal, view.gap[1]) : null;
+  const keys = Object.keys(CANTON_GRID).filter((k) => Number.isFinite(first[k]) && (!second || Number.isFinite(second[k])));
+  const value = (k) => (isGap ? first[k] - second[k] : first[k]);
+  const signed = (d) => (d > 0 ? "+" : d < 0 ? "−" : "") + fmt.int(Math.abs(d));
+  const cantonName = (k) => t.cantons?.[k] ?? k.toUpperCase();
 
-  const compare = mapPair[0] !== mapPair[1];
-  const [a, b] = compare ? mapPair : [mapPair[0], null];
-  const va = cantonValues(mapProposal, a), vb = b ? cantonValues(mapProposal, b) : null;
-  const box = document.getElementById("pixel-map");
-  const legend = document.getElementById("map-legend");
-  document.getElementById("scale-lo").textContent = t.scale_more_no;
-  document.getElementById("scale-hi").textContent = t.scale_more_yes;
-  legend.hidden = !compare;
+  // what the map adds up to
+  const headline = document.getElementById("map-headline");
+  if (isGap) {
+    const widest = keys.reduce((a, b) => (Math.abs(value(b)) > Math.abs(value(a)) ? b : a));
+    const mean = keys.reduce((sum, k) => sum + value(k), 0) / keys.length;
+    headline.textContent = fill(t.map_headline_gap, { a: t[`col_${view.gap[0]}`], b: t[`col_${view.gap[1]}`],
+      mean: fmt.dec(Math.abs(mean)), direction: mean >= 0 ? t.map_higher : t.map_lower,
+      canton: cantonName(widest), gap: fmt.int(Math.abs(value(widest))) });
+  } else {
+    let votes = 0, total = 0;
+    for (const k of Object.keys(CANTON_GRID)) {
+      const w = HALF_CANTONS.has(k) ? 0.5 : 1;
+      total += w;
+      if (first[k] > 50) votes += w;
+    }
+    const count = { source: t[`legend_${view.source}`], votes: fmt.half(votes), total: fmt.int(total), needed: fmt.int(Math.floor(total / 2) + 1) };
+    headline.textContent = fill(proposal.double_majority ? t.map_headline_needed : t.map_headline_not_needed, count);
+  }
 
+  // the squares
   const size = 40, gap = 3, step = size + gap;
-  const map = svg("svg", { viewBox: `0 0 ${9 * step - gap} ${5 * step - gap}`, role: "img" });
-  const keys = Object.keys(CANTON_GRID).filter((k) => Number.isFinite(va[k]) && (!vb || Number.isFinite(vb[k])));
-  map.setAttribute("aria-label", compare
-    ? fill(t.canton_map_compare_label, { a: t[`legend_${a}`], b: t[`legend_${b}`] })
-    : fill(t.canton_map_label, { source: t[`legend_${a}`], lo: fmt.pct0(Math.min(...keys.map((k) => va[k]))), hi: fmt.pct0(Math.max(...keys.map((k) => va[k]))) }));
-  const defs = svg("defs", {});
-  map.append(defs);
+  const map = svg("svg", { viewBox: `0 0 ${9 * step - gap} ${5 * step - gap}`, role: "group" });
+  map.setAttribute("aria-label", isGap
+    ? fill(t.map_label_gap, { a: t[`legend_${view.gap[0]}`], b: t[`legend_${view.gap[1]}`] })
+    : fill(t.canton_map_label, { source: t[`legend_${view.source}`], lo: fmt.pct0(Math.min(...keys.map(value))), hi: fmt.pct0(Math.max(...keys.map(value))) }));
+  const detail = document.getElementById("canton-detail");
+  const describe = (k) => {
+    const parts = SOURCES.filter(has).map((s) => `${t[`col_${s}`]} ${fmt.pct(cantonValues(mapProposal, s)[k])}`);
+    return `${cantonName(k)}${HALF_CANTONS.has(k) ? ` (${t.half_canton})` : ""}: ${parts.join(", ")}`;
+  };
+  const select = (k) => { mapCanton = k; redraw(); };
   for (const k of keys) {
     const [col, row] = CANTON_GRID[k], x = col * step, y = row * step;
-    const g = svg("g", {});
-    const ca = tileColour(va[k]);
-    if (!compare) {
-      g.append(
-        svg("title", {}, `${k.toUpperCase()} ${fmt.pct(va[k])}`),
-        svg("rect", { x, y, width: size, height: size, rx: 8, style: `fill: ${ca.fill}` }),
-        svg("text", { x: x + size / 2, y: y + size / 2 - 7, style: `fill: ${ca.ink}` }, k.toUpperCase()),
-        svg("text", { x: x + size / 2, y: y + size / 2 + 8, class: "v", style: `fill: ${ca.ink}` }, fmt.int(va[k])),
-      );
-    } else {
-      const cb = tileColour(vb[k]);
-      const clip = svg("clipPath", { id: `tile-${k}` });
-      clip.append(svg("rect", { x, y, width: size, height: size, rx: 8 }));
-      defs.append(clip);
-      const tile = svg("g", { "clip-path": `url(#tile-${k})` });
-      tile.append(
-        svg("polygon", { points: `${x},${y} ${x + size},${y} ${x},${y + size}`, style: `fill: ${ca.fill}` }),
-        svg("polygon", { points: `${x + size},${y} ${x + size},${y + size} ${x},${y + size}`, style: `fill: ${cb.fill}` }),
-        svg("line", { x1: x + size, y1: y, x2: x, y2: y + size, style: "stroke: var(--card); stroke-width: 1.5" }),
-      );
-      g.append(
-        svg("title", {}, `${k.toUpperCase()}: ${t[`legend_${a}`]} ${fmt.pct(va[k])}, ${t[`legend_${b}`]} ${fmt.pct(vb[k])}`),
-        tile,
-        svg("text", { x: x + 4, y: y + 9, class: "corner", style: `fill: ${ca.ink}; text-anchor: start` }, fmt.int(va[k])),
-        svg("text", { x: x + size - 4, y: y + size - 8, class: "corner", style: `fill: ${cb.ink}; text-anchor: end` }, fmt.int(vb[k])),
-        svg("text", { x: x + size / 2, y: y + size / 2, class: "halo" }, k.toUpperCase()),
-      );
-    }
+    const v = value(k);
+    const colour = isGap ? gapColour(gapStep(v)) : yesColour(yesStep(v));
+    const g = svg("g", { tabindex: "0", role: "button", class: k === mapCanton ? "tile is-picked" : "tile" });
+    g.setAttribute("aria-label", describe(k));
+    g.setAttribute("aria-pressed", String(k === mapCanton));
+    g.append(
+      svg("title", {}, describe(k)),
+      svg("rect", { x, y, width: size, height: size, rx: 8, style: `fill: ${colour.fill}` }),
+      svg("text", { x: x + size / 2, y: y + 11, class: "abbr", style: `fill: ${colour.ink}` }, k.toUpperCase()),
+      svg("text", { x: x + size / 2, y: y + 26, class: "v", style: `fill: ${colour.ink}` }, isGap ? signed(v) : fmt.int(v)),
+    );
+    if (HALF_CANTONS.has(k)) g.append(svg("text", { x: x + size - 5, y: y + 8, class: "half", style: `fill: ${colour.ink}` }, "½"));
+    g.addEventListener("click", () => select(k));
+    g.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(k); }
+    });
     map.append(g);
   }
-  box.replaceChildren(map);
+  document.getElementById("pixel-map").replaceChildren(map);
+  detail.textContent = mapCanton && keys.includes(mapCanton) ? describe(mapCanton) : t.map_pick_hint;
+  detail.classList.toggle("is-hint", !(mapCanton && keys.includes(mapCanton)));
 
-  if (compare) {
-    const first = el("span"), second = el("span");
-    first.append(triangle("0,0 14,0 0,14"), fill(t.map_top_left, { source: t[`legend_${a}`] }));
-    second.append(triangle("14,0 14,14 0,14"), fill(t.map_bottom_right, { source: t[`legend_${b}`] }));
-    legend.replaceChildren(first, second);
-  }
+  // what the colours mean
+  const steps = document.getElementById("map-steps");
+  const swatch = (colour, label) => {
+    const li = el("li"), box = el("span", "swatch");
+    box.style.background = colour.fill;
+    li.append(box, label);
+    return li;
+  };
+  const ranges = (borders, text) => [...borders, null].map((hi, i) => {
+    const lo = i ? borders[i - 1] : null;
+    return lo === null ? fill(t.step_under, { hi: text(hi) }) : hi === null ? fill(t.step_from, { lo: text(lo) })
+      : fill(t.step_between, { lo: text(lo), hi: text(hi) });
+  });
+  steps.replaceChildren(...(isGap
+    ? ranges(GAP_STEPS, (v) => fmt.int(v)).map((label, i) => swatch(gapColour(i), `${label} ${t.points_word}`))
+    : ranges(YES_STEPS, (v) => fmt.pct0(v)).map((label, i) => swatch(yesColour(i), label))));
+  if (isGap) steps.append(el("li", "note", fill(t.map_gap_sign, { a: t[`col_${view.gap[0]}`], b: t[`col_${view.gap[1]}`] })));
+  else steps.append(el("li", "note", t.map_half_note));
 }
 
 // What each source says about a proposal: yes share and whether that means accepted
@@ -385,7 +416,7 @@ function drawOverview(lang, t, fmt) {
   const keys = [...(results ? ["result"] : []), ...ROWS];
   const rows = meta.proposals.map((p) => {
     const v = verdicts(p);
-    const name = [el("a", "", p.short[lang] || p.title[lang])];
+    const name = [el("a", "", p.compact?.[lang] || p.short[lang] || p.title[lang])];
     name[0].href = `#proposal-${p.id}`;
     if (sourcesDisagree(v)) name.push(disagreeBadge("span", t));
     const cells = keys.map((k) => {
@@ -487,6 +518,7 @@ function render(lang, t) {
     pct0: (v) => `${num(0).format(v)} %`,
     dec: (v) => num(1).format(v),
     int: (v) => num(0).format(v),
+    half: (v) => (Number.isInteger(v) ? num(0).format(v) : num(1).format(v)), // canton votes: half cantons count half
   };
   const fmtDate = new Intl.DateTimeFormat(LOCALE[lang], {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE,

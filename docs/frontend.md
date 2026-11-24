@@ -65,11 +65,19 @@ under the title Predictions, come the simulated voters, the model and the SRG
 poll. The 95 percent range of a prediction is a lighter zone inside its bar; after the vote each
 estimate says how many points it was off.
 
-The canton view ("By canton") is a pixel map: one square per canton, placed roughly where it
-lies, blue for a yes majority and red for a no majority, at full strength 25 points away from 50
-percent. Three dropdowns: the proposal, the source in the upper left half and the source in the
-lower right half of each square (Silicon, Statistical, after the vote Actual). The same source
-twice shows it on its own, whole squares.
+The canton view ("By canton") is a tile map: one square per canton, placed roughly where it lies,
+with one number per square. Reworked on 24 November 2026, because the earlier version split each
+square along its diagonal to show two sources at once, which was hard to read.
+
+- Two rows of buttons: the proposal (compact names from `proposals.json`) and what the map shows:
+  one source (simulated voters, model, after the vote the result) or the gap between two
+  (simulated minus model, after the vote each approach minus the result).
+- A line above the map says what it adds up to: how many of the 23 canton votes say yes and how
+  many the proposal needs, or for a gap the average gap and the canton where it is largest.
+- Yes shares are coloured in six steps around 50 percent, red below and blue above. Gaps are
+  coloured in four neutral steps, the darker the further apart, with a plus or minus sign.
+- Half cantons carry a small ½. A click, tap or Enter on a canton shows its full name and the
+  values of all sources under the map. The steps of the colours are listed below.
 
 `web/data/frozen.json`, a byte-for-byte copy of `predictions/frozen_2026-11-27.json`. Values are
 in percent yes. `lo`, `hi` and `cantons` are optional: without a range a bar has no lighter zone,
