@@ -472,6 +472,31 @@ converted by our fixed rule, yes divided by yes plus no.
 - Nine votes, six of them initiatives that were all rejected, are a very small and one-sided
   sample. It does not show that our approaches beat the poll in general.
 
+### The poll as a predictor of the model (evaluation only)
+
+Simone asked on 24 November how the model would do with the SRG poll as an extra input. We have
+the poll for nine votes only, so the full model cannot be retrained with it. Small models were
+fitted on the nine votes and scored by leaving out one vote date at a time
+(`outputs/poll_as_predictor.csv`, rule in `docs/decisions.md`).
+
+| Variant | Miss, all nine | Miss, two clean votes | Outcomes right |
+|---|---|---|---|
+| Model alone (official) | 5.6 | 3.1 | 9 of 9 |
+| Poll alone | 7.0 | 5.9 | 9 of 9 |
+| Plain average of model and poll | 5.8 | 2.6 | 9 of 9 |
+| Poll recalibrated | 6.1 | 3.2 | 8 of 9 |
+| Model plus poll as predictors | 7.3 | 4.7 | 8 of 9 |
+| Model corrected by the gap to the poll | 6.3 | 3.0 | 9 of 9 |
+
+- On these nine votes the poll does not improve the model. Every variant that learns from the
+  poll is worse than the model alone.
+- Fitted on all nine votes, the best correction moves the model only 0.12 of the way towards the
+  poll. The poll carried little that the model did not already have, and their errors correlate
+  0.74.
+- This is weak evidence. Nine votes on five dates, six of them rejected initiatives, where the
+  poll ran too high. With the polls of 50 to 100 past votes the answer could differ, and most
+  published forecasting models do rely on polls.
+
 ## Reproduce
 
 ```bash
