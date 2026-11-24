@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="How the Silicon Switzerland predictions are made, how well they did on past votes, what did not help and where the limits are.">
+  <title>Method and findings · Silicon Switzerland</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23d52b1e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="method">
+    <header class="intro">
+      <div class="topbar">
+        <a class="project" href="index.html" data-keep-lang>Silicon Switzerland</a>
+        <nav class="languages" id="languages" aria-label="Language">
+          <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
+          <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
+          <button type="button" data-lang="it" lang="it" aria-label="Italiano">IT</button>
+          <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+        </nav>
+      </div>
+      <nav class="site-nav" id="site-nav">
+        <a href="index.html" data-keep-lang data-i18n="nav_results"></a>
+        <a href="method.html" data-keep-lang data-i18n="nav_method" aria-current="page"></a>
+        <a href="personas.html" data-keep-lang data-i18n="nav_personas"></a>
+      </nav>
+      <h1 id="headline"></h1>
+      <p class="lede" id="lede"></p>
+      <p class="hint" id="fallback-note" hidden></p>
+    </header>
+    <nav class="toc card" aria-labelledby="toc-title">
+      <p class="group-title" id="toc-title"></p>
+      <ol id="toc"></ol>
+    </nav>
+    <div id="sections"></div>
+    <footer><p id="footer"></p></footer>
+  </main>
+  <noscript><p style="padding:20px">This page needs JavaScript to show its content.</p></noscript>
+  <script src="method.js" defer></script>
+</body>
+</html>

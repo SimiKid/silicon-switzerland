@@ -130,6 +130,38 @@ for proposals with `double_majority`, a majority of the 23 canton votes (half ca
 half), worked out from the canton values of that source. The SRG poll has no canton values, so
 its decision rests on the voters alone. For the official result `accepted` from results.json wins.
 
+## Pages and navigation
+
+Three pages share one navigation under the project name: Results (`index.html`), Method
+(`method.html`) and Simulated voters (`personas.html`, shown once the predictions are frozen).
+Every link carries the chosen language.
+
+### Results page, added on 24 November
+
+- **At a glance:** one table at the top with all four proposals and all sources. The yes share is
+  blue when that source means accepted and red when it means rejected (with the canton majority
+  where the proposal needs it). On wide screens the word stands under the number; on phones the
+  colour and the hint carry it, and the word stays for screen readers. "Sources disagree" marks a
+  proposal where the simulated voters, the model and the poll do not all point the same way; the
+  same mark is on the proposal's card.
+- **How close were we?** Appears with `results.json`: per source the average distance from the
+  official result over the proposals and how many outcomes it called right. Both are worked out
+  in the browser from `frozen.json` and `results.json`. A source that called an outcome wrong is
+  faded in the table above.
+- **Ranges** name their level: the proposal bars show the 95 percent range (`interval` in the
+  frozen file), the turnout bar the 80 percent range.
+- **Presentation view:** `index.html?view=present` for the projector. Larger type, no intro
+  text, no navigation, the cards in two columns.
+
+### Method and findings page
+
+`method.html` explains both approaches, the rules, the backtest, the 25 ideas that did not help,
+turnout, limits and sources. Text in `web/i18n/method.en.json` and `method.de.json`; French and
+Italian readers get the English text with a one-line note, because nobody has checked a French
+or Italian version. The text holds placeholders like `{personas}`; every number comes from
+`web/data/method.json` (written by `src/export_web.py` from the files in `outputs/`) or from
+`frozen.json`. Run `uv run python -m src.export_web` after any change to the outputs.
+
 ## Live class poll
 
 - Classmates open the page on their phone through a QR code. Step 1: age band, home region,

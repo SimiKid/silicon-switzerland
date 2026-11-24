@@ -257,6 +257,7 @@ function renderTexts() {
   const home = document.getElementById("home");
   home.title = t.home_label;
   home.href = `index.html?lang=${lang}`;
+  for (const a of document.querySelectorAll("a[data-keep-lang]")) a.href = `${a.getAttribute("href").split("?")[0]}?lang=${lang}`;
   for (const button of document.querySelectorAll("#languages button")) {
     button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
   }

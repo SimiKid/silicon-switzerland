@@ -288,6 +288,83 @@ def write_explorer(out_dir: Path, cfg: dict) -> None:
           f"{stats['not_repaired']} not fully repaired (the undecided pairs are left as written)")
 
 
+# ---------------------------------------------------------------- method and findings page
+
+OUT = Path("outputs")
+RESEARCH = OUT / "research"
+INITIATIVES = {"677", "680", "681", "686", "688", "689"}   # the six initiatives among the nine backtest votes
+# research candidates shown on the method page: file, row key, and whether the gain is on 2005 to 2017
+IDEA_FILES = [
+    ("yes_candidates.csv", ["smi_r12", "smi_r3", "jobless", "consumer_sentiment", "council_of_states", "signature_speed",
+                            "n_proposals", "proposals_x_parliament", "government_camp", "time_trend", "turnout_upper_bound"]),
+    ("categories.csv", ["no_policy_fields", "second_level", "all_assigned_fields", "field_x_initiative", "field_x_federal_council"]),
+    ("sponsor_complexity.csv", ["sponsor_camp", "sponsor_camp_initiatives", "complexity_fields", "complexity_title"]),
+    ("field_shift.csv", ["field_shift", "field_and_form_shift"]),
+    ("model_class.csv", ["gradient_boosting"]),
+]
+
+
+def build_method() -> dict:
+    """Numbers of the method page, all read from files in outputs/. Text is in web/i18n/method.*.json."""
+    r2 = lambda x: round(float(x), 2)
+    votes = pd.read_csv("data/processed/votes.csv", dtype={"anr": str}).set_index("anr")
+    bt = pd.read_csv(OUT / "poll_backtest.csv", dtype={"anr": str})
+    def errors(g: pd.DataFrame) -> dict:
+        return {"n": int(len(g)), "poll": r2(g["poll_err"].abs().mean()), "silicon": r2(g["silicon_err"].abs().mean()),
+                "model": r2(g["statmodel_err"].abs().mean())}
+    backtest = {
+        "votes": [{"anr": v.anr, "date": v.date, "title": {"en": v.title, "de": votes.at[v.anr, "title_de"]},
+                   "clean": v.group == "clean", "actual": r2(v.actual), "poll": r2(v.poll), "silicon": r2(v.silicon),
+                   "model": r2(v.statmodel)} for v in bt.itertuples()],
+        "all": errors(bt), "initiatives": errors(bt[bt["anr"].isin(INITIATIVES)]), "clean": errors(bt[bt["group"] == "clean"]),
+        "poll_bias": r2(bt["poll_err"].mean()),
+    }
+    versions = []
+    for key, file in (("v1_haiku", "silicon_backtest.csv"), ("v3_haiku", "silicon_backtest_v3.csv"),
+                      ("v4_haiku", "silicon_backtest_v4.csv"), ("v4_sonnet", "silicon_backtest_v4_sonnet_turnout.csv")):
+        v = pd.read_csv(OUT / file, dtype={"anr": str})
+        versions.append({"key": key, "error": r2(v["silicon_err"].abs().mean()), "bias": r2(v["silicon_err"].mean()),
+                         "canton_error": r2(v["silicon_canton_mae"].mean())})
+    sel = json.loads((OUT / "statmodel_selection.json").read_text())
+    test = sel["test_2018_2026"]
+    model = {"selection": {"n": sel["selection_2005_2017"]["n"], "error": r2(sel["selection_2005_2017"]["mae"])},
+             "test": {"n": test["model"]["n"], "error": r2(test["model"]["mae"]), "outcome_hit": r2(100 * test["model"]["outcome_hit"]),
+                      "baseline_legal_form": r2(test["baseline_legal_form"]["mae"]), "baseline_camp": r2(test["baseline_camp"]["mae"])}}
+    ideas = []
+    for file, keys in IDEA_FILES:
+        t = pd.read_csv(RESEARCH / file).set_index("candidate")
+        ideas += [{"key": k, "gain_2005_2017": r2(t.at[k, "sel_gain"]), "gain_2018_2026": r2(t.at[k, "test_gain"])} for k in keys]
+    media = pd.read_csv(RESEARCH / "media_correction.csv").set_index("candidate")
+    ideas += [{"key": f"media_{k}", "gain_2005_2017": None, "gain_2018_2026": r2(media.at[k, "gain"])} for k in ("tone", "coverage")]
+    econ = pd.read_csv(RESEARCH / "economy_correlations.csv")
+    tm = pd.read_csv(RESEARCH / "turnout_models.csv").set_index("model")
+    te = pd.read_csv(RESEARCH / "turnout_effect.csv").set_index("type")
+    turnout = {
+        "dates": int(tm.at["structure_media_max (trained from 2013)", "n_dates"]),
+        "baseline_error": r2(tm.at["structure_media_max (trained from 2013)", "baseline_mae"]),
+        "without_media": r2(tm.at["structure (trained from 2013)", "mae"]),
+        "with_media": r2(tm.at["structure_media_max (trained from 2013)", "mae"]),
+        "effect": [{"type": k, "n": int(te.at[k, "n"]), "yes_points_per_turnout_point": r2(te.at[k, "yes_points_per_turnout_point"])}
+                   for k in ("popular_initiative", "optional_referendum", "mandatory_referendum")],
+    }
+    personas = pd.read_csv("data/processed/personas_final_v4.csv", keep_default_na=False)
+    cost = pd.read_csv(OUT / "cost_log.csv")
+    return {
+        "backtest": backtest, "silicon_versions": versions, "model": model, "ideas": ideas,
+        "economy": [{"series": e.series, "with_government": r2(e.corr_with_share_voting_with_federal_council),
+                     "with_model_error": r2(e.corr_with_official_model_error), "n_votes": int(e.n_votes),
+                     "n_dates": int(e.n_dates)} for e in econ.itertuples()],
+        "turnout": turnout,
+        "facts": {"personas": int(len(personas)), "cantons": int(personas["canton"].nunique()),
+                  "persona_api_cost_usd": r2(cost["cumulative_usd"].iloc[-1]), "ideas_tested": len(ideas)},
+    }
+
+
+def write_method() -> None:
+    (WEB / "method.json").write_text(json.dumps(build_method(), indent=2, ensure_ascii=False) + "\n")
+    print(f"wrote {WEB / 'method.json'}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Write the JSON files the web pages read.")
     ap.add_argument("--personas-preview", type=Path, metavar="DIR",
@@ -331,6 +408,7 @@ def main() -> None:
     }
     (WEB / "proposals.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {WEB / 'proposals.json'} ({len(proposals)} proposals, languages {', '.join(LANGS)})")
+    write_method()
     if FROZEN.exists():
         shutil.copyfile(FROZEN, WEB / "frozen.json")
         print(f"copied {FROZEN} -> {WEB / 'frozen.json'}")
