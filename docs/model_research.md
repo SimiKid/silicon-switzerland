@@ -497,6 +497,62 @@ fitted on the nine votes and scored by leaving out one vote date at a time
   poll ran too high. With the polls of 50 to 100 past votes the answer could differ, and most
   published forecasting models do rely on polls.
 
+## 11. A model that sees the campaign: the poll history (24 November, evening)
+
+The model's limit is that it cannot see the campaign. Simone asked to change that. The most
+direct campaign signal is the poll and how it moves between the first and the second wave.
+
+**Data.** gfs.bern publishes every SRG trend poll on its cockpit site, and the chart data behind
+each page can be read directly. `src/polls.py` collects both polls for every federal vote from
+7 March 2021 to 29 November 2026: 53 past proposals and the four of 29 November
+(`data/benchmarks/srg_polls_history.csv`, raw pages and chart data in `data/raw/gfs/`). The 13
+polls we had collected from SRF by hand all equal these numbers.
+
+**Test.** Forward in time, as always: each vote date is forecast by a small model fitted only on
+earlier vote dates with polls, once 20 earlier proposals exist. That leaves 33 proposals on 12
+vote dates, September 2022 to September 2026. The rule and the variants were fixed before the run.
+
+| Forecast | Average miss | Direction | Initiatives | Other votes | Largest miss | Outcomes right | Gain over the official model | Range |
+|---|---|---|---|---|---|---|---|---|
+| Official model, no poll | 7.09 | +0.2 | 7.5 | 6.7 | 23.9 | 29 of 33 | | |
+| P1 second poll as it is | 6.34 | +5.3 | 7.8 | 5.0 | 17.5 | 29 | 0.75 | -1.06 to 2.57 |
+| P5 average of model and poll | 5.17 | +2.8 | 5.6 | 4.8 | 18.1 | 28 | 1.93 | 0.27 to 3.48 |
+| P2 poll recalibrated | 4.48 | -0.2 | 4.6 | 4.4 | 12.1 | 28 | 2.61 | 1.20 to 4.15 |
+| P3 poll and trend | 4.86 | -0.2 | 4.7 | 5.0 | 13.2 | 29 | 2.23 | 1.00 to 3.63 |
+| P4 model with poll and trend (main candidate) | 5.15 | -0.1 | 5.0 | 5.3 | 14.5 | 28 | 1.95 | 0.59 to 3.40 |
+
+- **Seeing the campaign helps, clearly.** The main candidate lowers the miss from 7.1 to 5.2
+  points, and the whole range of its gain is above zero. This is the first idea of all that
+  passes our bar of 0.5 points.
+- **The simplest version is the best.** The second poll, shifted down by its usual overshoot,
+  misses by 4.5 points. The raw poll runs 5.3 points too high; once that is removed, little is
+  left to add.
+- **Our model adds almost nothing once the poll is known.** Fitted on all 53 votes, the weight of
+  the poll is 0.94 and the weight of the official model 0.12. What the model knows (parties,
+  Parliament) is already in people's answers to the pollster.
+- **The trend adds nothing measurable** beyond the level of the second poll, except a little for
+  initiatives.
+- The poll-based forecasts call no more outcomes right than the official model (28 or 29 of 33).
+  They are closer on average, not better at close calls.
+- **This corrects section 10.** On nine votes the poll seemed not to help. That was the small
+  sample: nine votes cannot teach a model how far the poll overshoots. Fifty-three can.
+
+What the variants would say for 29 November (`outputs/poll_model/forecast_2026-11-29.csv`, not
+frozen, not official):
+
+| Proposal | Official model (frozen) | Second poll | P2 recalibrated | P4 model with poll | P4, 80 percent range |
+|---|---|---|---|---|---|
+| 690 AHV financing by VAT | 56.5 | 47.4 | 43.8 | 43.9 | 35 to 53 |
+| 691 Fireworks initiative | 36.0 | 64.3 | 56.2 | 56.5 | 48 to 65 |
+| 692 Married couples initiative | 43.6 | 42.6 | 35.2 | 33.2 | 25 to 42 |
+| 693 War Materiel Act | 51.3 | 51.6 | 47.8 | 47.3 | 39 to 56 |
+
+Limits: 33 scored proposals on 12 vote dates. The polls of one institute over five years. The
+recalibration is one shift for all votes of a type, learned from a period in which many
+initiatives lost support late. A forecast with the poll cannot be compared with the poll as an
+independent benchmark. The official model, the simulated voters and the frozen file do not use
+any of this.
+
 ## Reproduce
 
 ```bash

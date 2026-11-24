@@ -142,6 +142,23 @@ Swissvotes columns newly used in the research round (codebook read on 2026-11-24
 `sammeltempo`, `bet`, `mediares-tot`, `mediaton-tot`. The media counts are comparable only within
 four media-sample periods (codebook, `mediares-tot`).
 
+## SRG trend polls 2021 to 2026 (gfs.bern)
+
+Benchmark data. Used only by `src/poll_model.py` and `src/poll_history.py`, never by the official
+model or a persona prompt. Collected 2026-11-24 by `uv run python -m src.polls`.
+
+| What | URL | Content |
+|---|---|---|
+| `gfs/sitemap_cockpit.xml` | https://cockpit.gfsbern.ch/de/wp-sitemap-posts-cpt_cockpit-1.xml | List of the cockpit pages of gfs.bern |
+| `gfs/<page>.html` (58 pages) | https://cockpit.gfsbern.ch/de/cockpit/<page>/ | One page per vote date and poll of the SRG trend survey, March 2021 to November 2026 |
+| `gfs/<page>__<chart>.csv` (12 files) | https://datawrapper.dwcdn.net/<chart>/1/dataset.csv | Chart data "Stimmabsichten" of the pages from June 2023 on: both polls per proposal, shares bestimmt dafür, eher dafür, weiss nicht/keine Antwort, eher dagegen, bestimmt dagegen |
+| `gfs/<page>__infogram_<id>.html` (7 files) | https://e.infogram.com/<id>?src=embed | The same table for the pages of 2021 and 2022, which embed Infogram charts (chart titled "Übersicht") |
+
+SHA-256 of every file: `data/raw/gfs/manifest.csv`. Which label means which vote:
+`data/benchmarks/srg_polls_label_map.yaml` (written by hand). Result:
+`data/benchmarks/srg_polls_history.csv`, 57 votes with both polls. Copyright gfs.bern and SRG SSR;
+the numbers are used as quoted figures with source, the pages are kept only as evidence.
+
 ## SRG poll, second wave
 
 Copyright SRF. Used as quoted figures with source.

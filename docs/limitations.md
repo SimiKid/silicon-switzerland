@@ -202,3 +202,8 @@ Known weaknesses. Add to this file whenever one is found.
 - Complexity is only approximated by the number of policy fields and the title length. The test
   says nothing about a real count of subjects per proposal.
 
+## Model with poll (24 November)
+- Scored on 33 proposals on 12 vote dates, September 2022 to September 2026, with the polls of one institute. The gain of about 2 points is clear in this period; it is not shown for other periods.
+- The recalibration shifts the poll down by its past overshoot. In the period it learned from, many initiatives lost support late. A date on which that does not happen is forecast too low.
+- A forecast that contains the poll cannot be compared with the poll as an independent forecast.
+- The label map from poll labels to votes was written by hand (56 entries). A wrong entry would attach a poll to the wrong vote; the check against 13 polls from SRF covers the last five vote dates only.
