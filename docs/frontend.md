@@ -142,6 +142,12 @@ Three pages share one navigation under the project name: Results (`index.html`),
 (`method.html`) and Simulated voters (`personas.html`, shown once the predictions are frozen).
 Every link carries the chosen language.
 
+**After changing a style sheet or a script, run `uv run python -m src.export_web`.** It writes
+a version into every link (`styles.css?v=<start of the file's hash>`), so browsers load the new
+file after a deploy and no reader gets a new page with an old script. A test fails if a page
+points to an old version. The scripts that are imported by other scripts (`poll/common.js`) have
+no version and can stay cached for a short time.
+
 ### Results page, added on 24 November
 
 - **At a glance:** one table at the top with all four proposals and all sources. The yes share is
