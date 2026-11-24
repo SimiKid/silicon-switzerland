@@ -59,3 +59,6 @@ What was checked, against what, with what result.
 | 2026-11-22 | Cost estimate vs actual, Sonnet backtest | Smoke-based estimate from cached calls only vs cost log | Estimate USD 8.02, actual USD 7.86. |
 | 2026-11-22 | Final comparison runs parse | silicon.parse_answer on final_v1_haiku and final_v3_haiku | 24,000 answers, none unparseable, all stop reasons end_turn. |
 | 2026-11-22 | Official Sonnet run on the four proposals | silicon.parse_answer, cost log | 12,000 answers, none unparseable; USD 10.58, cumulative USD 21.63. All four proposals present in the prediction file. |
+| 2026-11-23 | Official statistical model after the restructure equals main | outputs/statmodel_forward.csv on main against the branch, 175 votes | Identical: largest difference in forecast and camp baseline 0.0. Forecasts for 690 to 693 unchanged (56.5, 36.0, 43.6, 51.3). |
+| 2026-11-23 | Coverage of the statistical interval | Each vote from 2010 (144 votes) with an interval built only from earlier forward errors | Logit method: 95 percent interval covers 94.4 percent, 80 percent covers 79.9 percent. Old method in points: 95.1 and 77.1 percent. |
+| 2026-11-23 | Association recommendation codes | Swissvotes codebook-de.pdf, pages 21 to 22 | 1 yes, 2 no, 3 no recommendation, 4 blank, 5 free vote, "." unknown. economiesuisse for 690: free vote; for 691: unknown. |
