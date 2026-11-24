@@ -12,7 +12,10 @@ speed, number of proposals, government camp, time trend, shift by policy field, 
 media tone and coverage, and turnout. None improves the forecast of the yes share by the 0.5
 points we require, so the official model is unchanged. Two things did come out: media coverage
 predicts turnout (error 6.3 to 4.8 points), and turnout shifts initiatives and referendums in
-opposite directions. Full write-up with literature, data and tables: `docs/model_research.md`.
+opposite directions. Finer proposal categories (45 second-level fields) came closest with 0.44
+points and are reported as a second sensitivity variant: 690 51.3, 691 34.7, 692 48.0, 693 47.8
+(`outputs/research/categories_second_level_2026-11-29.csv`). Full write-up with literature, data
+and tables: `docs/model_research.md`.
 
 ## Update, 23 November: a combined forecast (branch `feat/combined-forecast`)
 

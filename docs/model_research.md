@@ -172,9 +172,12 @@ What the second-level variant would forecast for 29 November
 | 693 War Materiel Act | 2.6 foreign trade policy | 3 | 51.3 | 47.8 |
 
 The variant would turn the War Materiel Act from a narrow yes into a narrow no, on the basis of
-3 earlier votes in its field. That shows how fragile the finer level is. **Decision needed:** keep
-it out, or report it as a second sensitivity variant next to Ben's flags variant. It cannot
-become the official model under the rule we set.
+3 earlier votes in its field. That shows how fragile the finer level is.
+
+**Decided by Simone on 24 November:** the second-level forecast is reported as a sensitivity
+variant, next to Ben's flags variant. The official model and its forecasts stay as they are. The
+variant is not in the frozen file's official numbers and not on the site. In the presentation it
+answers one question: how far does the forecast move if we sort the proposals more finely?
 
 ### The SMI in detail
 
