@@ -123,9 +123,29 @@ def bfs_results(since: str = "2024-06-01", until: str = "2026-11-01") -> list[Pa
     return sorted(set(out))
 
 
+SNB_RAW = Path("data/raw/snb")
+SNB_API = "https://data.snb.ch/api/cube/{cube}/data/csv/en"
+# Cubes of the Swiss National Bank data portal used in the model research round (src/research.py):
+# capchstocki = Swiss stock indices, daily from 1989 (series SMISMIDR = SMI without dividends);
+# amarbma = labour market, monthly (series T1 = jobless rate in percent, from 1984).
+SNB_CUBES = ("capchstocki", "amarbma")
+
+
+def snb_cube(cube: str) -> Path:
+    """One full cube of the SNB data portal as CSV (semicolon separated, three header lines)."""
+    SNB_RAW.mkdir(parents=True, exist_ok=True)
+    out = SNB_RAW / f"{cube}.csv"
+    if not out.exists():
+        with urllib.request.urlopen(SNB_API.format(cube=cube), timeout=120) as r:
+            out.write_bytes(r.read())
+        time.sleep(0.5)
+    return out
+
+
 def main() -> None:
     RAW.mkdir(parents=True, exist_ok=True)
-    for f in (party_strength(), election_turnout(), statpop_swiss_adults(), *bfs_results()):
+    for f in (party_strength(), election_turnout(), statpop_swiss_adults(), *bfs_results(),
+              *(snb_cube(c) for c in SNB_CUBES)):
         print(f"{f}  {f.stat().st_size} bytes  sha256 {sha256(f)}")
 
 
