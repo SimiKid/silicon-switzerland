@@ -1,0 +1,367 @@
+{
+  "backtest": {
+    "votes": [
+      {
+        "anr": "677",
+        "date": "2025-02-09",
+        "title": {
+          "en": "Initiative for an economy within planetary boundaries («Environmental Responsibility Initiative»)",
+          "de": "«Umweltverantwortungsinitiative»"
+        },
+        "clean": false,
+        "actual": 30.25,
+        "poll": 37.76,
+        "silicon": 27.65,
+        "model": 33.78
+      },
+      {
+        "anr": "678",
+        "date": "2025-09-28",
+        "title": {
+          "en": "Cantonal taxation of second properties",
+          "de": "Kantonale Besteuerung von Zweitliegenschaften"
+        },
+        "clean": false,
+        "actual": 57.73,
+        "poll": 53.12,
+        "silicon": 55.32,
+        "model": 56.29
+      },
+      {
+        "anr": "679",
+        "date": "2025-09-28",
+        "title": {
+          "en": "E-ID Act",
+          "de": "E-ID-Gesetz"
+        },
+        "clean": false,
+        "actual": 50.39,
+        "poll": 60.82,
+        "silicon": 64.21,
+        "model": 58.63
+      },
+      {
+        "anr": "680",
+        "date": "2025-11-30",
+        "title": {
+          "en": "Service Citoyen Initiative",
+          "de": "«Service-Citoyen-Initiative»"
+        },
+        "clean": false,
+        "actual": 15.85,
+        "poll": 33.33,
+        "silicon": 17.74,
+        "model": 27.18
+      },
+      {
+        "anr": "681",
+        "date": "2025-11-30",
+        "title": {
+          "en": "Initiative «For a social climate policy (Initiative for a Future)»",
+          "de": "«Initiative für eine Zukunft»"
+        },
+        "clean": false,
+        "actual": 21.72,
+        "poll": 30.61,
+        "silicon": 24.61,
+        "model": 32.18
+      },
+      {
+        "anr": "686",
+        "date": "2026-06-14",
+        "title": {
+          "en": "«Sustainability initiative» (Limiting the national population)",
+          "de": "«Nachhaltigkeitsinitiative»"
+        },
+        "clean": false,
+        "actual": 45.21,
+        "poll": 46.39,
+        "silicon": 30.8,
+        "model": 36.08
+      },
+      {
+        "anr": "687",
+        "date": "2026-06-14",
+        "title": {
+          "en": "Amendment to the Civilian Service Act",
+          "de": "Zivildienstgesetz"
+        },
+        "clean": false,
+        "actual": 52.46,
+        "poll": 51.06,
+        "silicon": 52.29,
+        "model": 52.04
+      },
+      {
+        "anr": "688",
+        "date": "2026-09-27",
+        "title": {
+          "en": "Neutrality Initiative",
+          "de": "Neutralitätsinitiative"
+        },
+        "clean": true,
+        "actual": 29.84,
+        "poll": 35.05,
+        "silicon": 39.1,
+        "model": 32.27
+      },
+      {
+        "anr": "689",
+        "date": "2026-09-27",
+        "title": {
+          "en": "«Food Initiative»",
+          "de": "Ernährungsinitiative"
+        },
+        "clean": true,
+        "actual": 27.47,
+        "poll": 34.02,
+        "silicon": 21.19,
+        "model": 23.69
+      }
+    ],
+    "all": {
+      "n": 9,
+      "poll": 7.03,
+      "silicon": 5.97,
+      "model": 5.64
+    },
+    "initiatives": {
+      "n": 6,
+      "poll": 7.8,
+      "silicon": 6.22,
+      "model": 6.78
+    },
+    "clean": {
+      "n": 2,
+      "poll": 5.88,
+      "silicon": 7.77,
+      "model": 3.1
+    },
+    "poll_bias": 5.69
+  },
+  "silicon_versions": [
+    {
+      "key": "v1_haiku",
+      "error": 6.45,
+      "bias": 1.9,
+      "canton_error": 11.14
+    },
+    {
+      "key": "v3_haiku",
+      "error": 6.15,
+      "bias": 4.03,
+      "canton_error": 7.69
+    },
+    {
+      "key": "v4_haiku",
+      "error": 7.61,
+      "bias": 5.33,
+      "canton_error": 9.14
+    },
+    {
+      "key": "v4_sonnet",
+      "error": 5.97,
+      "bias": 0.22,
+      "canton_error": 7.57
+    }
+  ],
+  "model": {
+    "selection": {
+      "n": 100,
+      "error": 8.62
+    },
+    "test": {
+      "n": 75,
+      "error": 7.63,
+      "outcome_hit": 80.0,
+      "baseline_legal_form": 8.78,
+      "baseline_camp": 8.17
+    }
+  },
+  "ideas": [
+    {
+      "key": "smi_r12",
+      "gain_2005_2017": -0.02,
+      "gain_2018_2026": 0.01
+    },
+    {
+      "key": "smi_r3",
+      "gain_2005_2017": 0.01,
+      "gain_2018_2026": 0.13
+    },
+    {
+      "key": "jobless",
+      "gain_2005_2017": -0.07,
+      "gain_2018_2026": 0.03
+    },
+    {
+      "key": "consumer_sentiment",
+      "gain_2005_2017": -0.07,
+      "gain_2018_2026": -0.19
+    },
+    {
+      "key": "council_of_states",
+      "gain_2005_2017": 0.07,
+      "gain_2018_2026": 0.01
+    },
+    {
+      "key": "signature_speed",
+      "gain_2005_2017": 0.1,
+      "gain_2018_2026": -0.03
+    },
+    {
+      "key": "n_proposals",
+      "gain_2005_2017": -0.07,
+      "gain_2018_2026": -0.02
+    },
+    {
+      "key": "proposals_x_parliament",
+      "gain_2005_2017": -0.12,
+      "gain_2018_2026": -0.05
+    },
+    {
+      "key": "government_camp",
+      "gain_2005_2017": -0.09,
+      "gain_2018_2026": -0.11
+    },
+    {
+      "key": "time_trend",
+      "gain_2005_2017": -0.12,
+      "gain_2018_2026": 0.1
+    },
+    {
+      "key": "turnout_upper_bound",
+      "gain_2005_2017": -0.31,
+      "gain_2018_2026": -0.04
+    },
+    {
+      "key": "no_policy_fields",
+      "gain_2005_2017": 0.15,
+      "gain_2018_2026": -0.04
+    },
+    {
+      "key": "second_level",
+      "gain_2005_2017": 0.44,
+      "gain_2018_2026": 0.16
+    },
+    {
+      "key": "all_assigned_fields",
+      "gain_2005_2017": -0.15,
+      "gain_2018_2026": 0.15
+    },
+    {
+      "key": "field_x_initiative",
+      "gain_2005_2017": -0.07,
+      "gain_2018_2026": -0.23
+    },
+    {
+      "key": "field_x_federal_council",
+      "gain_2005_2017": 0.07,
+      "gain_2018_2026": -0.03
+    },
+    {
+      "key": "sponsor_camp",
+      "gain_2005_2017": -0.47,
+      "gain_2018_2026": -0.31
+    },
+    {
+      "key": "sponsor_camp_initiatives",
+      "gain_2005_2017": -0.18,
+      "gain_2018_2026": 0.02
+    },
+    {
+      "key": "complexity_fields",
+      "gain_2005_2017": -0.04,
+      "gain_2018_2026": -0.07
+    },
+    {
+      "key": "complexity_title",
+      "gain_2005_2017": -0.1,
+      "gain_2018_2026": -0.35
+    },
+    {
+      "key": "field_shift",
+      "gain_2005_2017": -0.46,
+      "gain_2018_2026": -0.05
+    },
+    {
+      "key": "field_and_form_shift",
+      "gain_2005_2017": -0.42,
+      "gain_2018_2026": 0.16
+    },
+    {
+      "key": "gradient_boosting",
+      "gain_2005_2017": -0.8,
+      "gain_2018_2026": -0.77
+    },
+    {
+      "key": "media_tone",
+      "gain_2005_2017": null,
+      "gain_2018_2026": 0.39
+    },
+    {
+      "key": "media_coverage",
+      "gain_2005_2017": null,
+      "gain_2018_2026": 0.13
+    }
+  ],
+  "economy": [
+    {
+      "series": "smi_r12",
+      "with_government": 0.0,
+      "with_model_error": -0.05,
+      "n_votes": 175,
+      "n_dates": 67
+    },
+    {
+      "series": "smi_r3",
+      "with_government": 0.05,
+      "with_model_error": -0.08,
+      "n_votes": 175,
+      "n_dates": 67
+    },
+    {
+      "series": "jobless",
+      "with_government": -0.06,
+      "with_model_error": -0.02,
+      "n_votes": 175,
+      "n_dates": 67
+    },
+    {
+      "series": "jobless_d12",
+      "with_government": -0.11,
+      "with_model_error": 0.12,
+      "n_votes": 175,
+      "n_dates": 67
+    }
+  ],
+  "turnout": {
+    "dates": 22,
+    "baseline_error": 6.78,
+    "without_media": 6.32,
+    "with_media": 4.77,
+    "effect": [
+      {
+        "type": "popular_initiative",
+        "n": 85,
+        "yes_points_per_turnout_point": 0.51
+      },
+      {
+        "type": "optional_referendum",
+        "n": 66,
+        "yes_points_per_turnout_point": -0.23
+      },
+      {
+        "type": "mandatory_referendum",
+        "n": 14,
+        "yes_points_per_turnout_point": -0.58
+      }
+    ]
+  },
+  "facts": {
+    "personas": 3000,
+    "cantons": 26,
+    "persona_api_cost_usd": 21.63,
+    "ideas_tested": 25
+  }
+}

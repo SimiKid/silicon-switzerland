@@ -6,8 +6,8 @@
 // No number is written in this file or in the HTML. The file formats are in docs/frontend.md.
 // Every persona is simulated, and every card says so.
 
-const LANGS = ["de", "fr", "it", "en"];
-const LOCALE = { de: "de-CH", fr: "fr-FR", it: "it-IT", en: "en-GB" }; // as on the dashboard
+const LANGS = ["de", "en"];
+const LOCALE = { de: "de-CH", en: "en-GB" }; // as on the dashboard
 const TIME_ZONE = "Europe/Zurich";
 const PAGE = 24; // cards shown at a time
 const LEAN_YES_FROM = 50; // same rule as parse_answer in src/silicon.py: yes from 50 upwards
@@ -257,6 +257,7 @@ function renderTexts() {
   const home = document.getElementById("home");
   home.title = t.home_label;
   home.href = `index.html?lang=${lang}`;
+  for (const a of document.querySelectorAll("a[data-keep-lang]")) a.href = `${a.getAttribute("href").split("?")[0]}?lang=${lang}`;
   for (const button of document.querySelectorAll("#languages button")) {
     button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
   }

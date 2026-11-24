@@ -3,8 +3,8 @@
 // data/results.json (exists only after the vote) and i18n/<language>.json for the interface text.
 // No number is written in this file or in the HTML. The file formats are in docs/frontend.md.
 
-const LANGS = ["de", "fr", "it", "en"];
-const LOCALE = { de: "de-CH", fr: "fr-FR", it: "it-IT", en: "en-GB" }; // fr-CH and it-CH put a comma after the weekday
+const LANGS = ["de", "en"];
+const LOCALE = { de: "de-CH", en: "en-GB" };
 const TIME_ZONE = "Europe/Zurich";
 const ROWS = ["silicon", "model", "poll"]; // order of the estimates under the official result
 const SOURCES = ["silicon", "model", "result"]; // what the canton map can show
@@ -173,9 +173,10 @@ function barRow(key, label, entry, result, needsCantons, t, fmt) {
   const metaBox = el("span", "bar-meta");
   const hasRange = Number.isFinite(entry.lo) && Number.isFinite(entry.hi);
   if (hasRange) {
-    const range = el("span", "", fill(t.range_short, { lo: fmt.int(entry.lo), hi: fmt.int(entry.hi) }));
+    const span = { lo: fmt.int(entry.lo), hi: fmt.int(entry.hi), level: fmt.int(entry.interval ?? 95) };
+    const range = el("span", "", fill(t.range_short, span));
     range.setAttribute("aria-hidden", "true");
-    metaBox.append(range, el("span", "sr", fill(t.range_label, { lo: fmt.int(entry.lo), hi: fmt.int(entry.hi) })));
+    metaBox.append(range, el("span", "sr", fill(t.range_label, span)));
   }
   if (result !== null) metaBox.append(el("span", "", fill(t.off_by, { n: fmt.dec(Math.abs(entry.yes - result)) })));
   const isAccepted = accepted(entry.yes, entry.cantons, needsCantons);
@@ -326,6 +327,100 @@ function drawMap(lang, t, fmt) {
   }
 }
 
+// What each source says about a proposal: yes share and whether that means accepted
+function verdicts(p) {
+  const prediction = frozen?.proposals?.[p.id] ?? {};
+  const out = {};
+  for (const key of ROWS) {
+    const entry = prediction[key];
+    if (entry && Number.isFinite(entry.yes)) out[key] = { yes: entry.yes, accepted: accepted(entry.yes, entry.cantons, p.double_majority) };
+  }
+  const official = results?.proposals?.[p.id];
+  if (Number.isFinite(official?.yes)) {
+    out.result = { yes: official.yes, accepted: typeof official.accepted === "boolean" ? official.accepted
+      : accepted(official.yes, official.cantons, p.double_majority) };
+  }
+  return out;
+}
+
+// The predictions and the poll do not all point the same way
+function sourcesDisagree(v) {
+  const calls = ROWS.filter((k) => v[k]).map((k) => v[k].accepted);
+  return calls.includes(true) && calls.includes(false);
+}
+
+// The mark for a proposal on which the sources disagree, with the explanation on hover and for screen readers
+function disagreeBadge(tag, t) {
+  const badge = el(tag, "badge", t.disagree);
+  badge.title = t.disagree_hint;
+  badge.append(el("span", "sr", `. ${t.disagree_hint}`));
+  return badge;
+}
+
+function simpleTable(head, rows) {
+  const table = el("table", "data");
+  const hr = el("tr");
+  head.forEach((h, i) => { const th = el("th", i ? "num" : "", h); th.scope = "col"; hr.append(th); });
+  const thead = el("thead"), tbody = el("tbody");
+  thead.append(hr);
+  for (const cells of rows) {
+    const tr = el("tr");
+    cells.forEach((c, i) => {
+      const cell = el(i ? "td" : "th", i ? "num" : "");
+      if (!i) cell.scope = "row";
+      cell.append(...(Array.isArray(c) ? c : [c]));
+      tr.append(cell);
+    });
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  return table;
+}
+
+// All four proposals and all sources in one small table at the top of the page
+function drawOverview(lang, t, fmt) {
+  const section = document.getElementById("overview-section");
+  section.hidden = !frozen;
+  if (!frozen) return;
+  const keys = [...(results ? ["result"] : []), ...ROWS];
+  const rows = meta.proposals.map((p) => {
+    const v = verdicts(p);
+    const name = [el("a", "", p.short[lang] || p.title[lang])];
+    name[0].href = `#proposal-${p.id}`;
+    if (sourcesDisagree(v)) name.push(disagreeBadge("span", t));
+    const cells = keys.map((k) => {
+      if (!v[k]) return "–";
+      // the share on top, the decision under it: with a canton majority a yes share above 50 can still be rejected
+      const mark = el("span", v[k].accepted ? "call is-yes" : "call is-no");
+      mark.append(el("b", "", fmt.pct0(v[k].yes)), el("small", "", v[k].accepted ? t.accepted : t.rejected));
+      if (k !== "result" && v.result) {
+        mark.classList.add(v[k].accepted === v.result.accepted ? "is-right" : "is-wrong");
+        mark.append(el("span", "sr", ` ${v[k].accepted === v.result.accepted ? t.matches : t.differs}`));
+      }
+      return mark;
+    });
+    return [name, ...cells];
+  });
+  const box = document.getElementById("overview");
+  box.replaceChildren(simpleTable([t.col_proposal, ...keys.map((k) => t[`col_${k}`])], rows));
+  if (results) box.append(el("p", "bar-note", t.score_wrong_hint));
+}
+
+// After the vote: how far each source was from the result, over all proposals with a result
+function drawScore(t, fmt) {
+  const section = document.getElementById("score-section");
+  const scored = meta.proposals.map((p) => verdicts(p)).filter((v) => v.result);
+  section.hidden = !results || scored.length === 0;
+  if (section.hidden) return;
+  const rows = ROWS.filter((k) => scored.some((v) => v[k])).map((k) => {
+    const have = scored.filter((v) => v[k]);
+    const miss = have.reduce((sum, v) => sum + Math.abs(v[k].yes - v.result.yes), 0) / have.length;
+    const right = have.filter((v) => v[k].accepted === v.result.accepted).length;
+    return [sourceLabel(k, t[`col_${k}`]), fmt.dec(miss), fill(t.score_of, { n: fmt.int(right), total: fmt.int(have.length) })];
+  });
+  document.getElementById("score").replaceChildren(simpleTable([t.score_source, t.score_error, t.score_outcomes], rows));
+}
+
 // One bar from 0 to 100 percent that fills up to a value, for the turnout (not a yes or no share)
 function levelBar(value, label, fmt, lo, hi) {
   const bar = el("div", "level");
@@ -425,6 +520,8 @@ function render(lang, t) {
   document.querySelector("[data-i18n='proposals_hint']").hidden = Boolean(frozen); // the bars speak for themselves once they are there
 
   document.getElementById("explorer-link").hidden = !frozen; // the explorer opens with the freeze
+  document.getElementById("nav-personas").hidden = !frozen;
+  for (const a of document.querySelectorAll("a[data-keep-lang]")) a.href = `${a.getAttribute("href").split("?")[0]}?lang=${lang}`;
   if (frozen) {
     document.getElementById("proof-file").textContent = frozen.file ?? t.not_created;
     document.getElementById("proof-tag").textContent = frozen.git_tag ?? t.not_created;
@@ -437,6 +534,7 @@ function render(lang, t) {
     const title = p.title[lang];
     const short = p.short[lang]; // official short names exist in German, French and Italian only
     const item = el("li", "proposal");
+    item.id = `proposal-${p.id}`;
     item.append(el("h3", "", short || title));
     if (short && short !== title) item.append(el("p", "full-title", title));
 
@@ -446,6 +544,7 @@ function render(lang, t) {
     item.append(el("p", "needs", shown.includes(form.toLowerCase()) ? needs : `${form}. ${needs}`));
 
     const prediction = frozen?.proposals?.[p.id];
+    if (prediction && sourcesDisagree(verdicts(p))) item.append(disagreeBadge("p", t));
     if (prediction) {
       const official = results?.proposals?.[p.id];
       const result = Number.isFinite(official?.yes) ? official.yes : null;
@@ -466,6 +565,8 @@ function render(lang, t) {
     list.append(item);
   }
 
+  drawScore(t, fmt);
+  drawOverview(lang, t, fmt);
   drawTurnout(t, fmt, dates);
   drawMap(lang, t, fmt);
 }
@@ -483,6 +584,8 @@ async function setLanguage(lang, remember) {
 }
 
 async function main() {
+  // ?view=present: larger type and less text, for the projector
+  if (new URLSearchParams(location.search).get("view") === "present") document.body.classList.add("present");
   const lang = pickLanguage();
   let frozenText;
   [meta, frozenText, results] = await Promise.all([

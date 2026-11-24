@@ -264,3 +264,75 @@ footer p { margin: 0; }
   main { padding-top: 88px; }
   .proposal { padding: 28px; }
 }
+
+/* Site navigation under the project name, the same on every page */
+.site-nav { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 26px; }
+.site-nav a {
+  padding: 7px 13px; border-radius: 999px; background: var(--card);
+  color: var(--text); font-size: 14px; font-weight: 700; text-decoration: none;
+}
+.site-nav a[aria-current="page"] { background: var(--text); color: #ffffff; }
+.site-nav a:hover { text-decoration: underline; }
+.site-nav a[hidden] { display: none; }
+
+/* Method and findings page */
+.method .prose { margin: 0 0 14px; font-size: 17px; line-height: 1.5; max-width: 66ch; }
+.method ul.prose { padding-left: 22px; }
+.method ul.prose li { margin-bottom: 8px; }
+.toc { margin-top: 28px; }
+.toc ol { margin: 10px 0 0; padding-left: 22px; columns: 2; column-gap: 28px; font-size: 15px; }
+.toc li { margin-bottom: 6px; break-inside: avoid; }
+.toc a { color: var(--silicon); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+@media (max-width: 560px) { .toc ol { columns: 1; } }
+.table-wrap { max-width: 100%; margin: 6px 0 20px; background: var(--card); border-radius: var(--radius-sm); padding: 6px 16px 10px; overflow-x: auto; }
+table.data { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.data th, table.data td { padding: 10px 8px 10px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--line); font-weight: 400; }
+table.data thead th { border-top: 0; color: var(--muted); font-size: 13px; font-weight: 700; vertical-align: bottom; }
+table.data thead th.num { white-space: normal; }
+table.data td.num { white-space: nowrap; }
+table.data .num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; padding-left: 12px; }
+table.data tr.is-official th, table.data tr.is-official td { font-weight: 700; }
+.table-wrap .bar-note { margin: 8px 0 0; }
+
+/* Overview and scoreboard on the results page */
+.call { display: inline-flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.call b { font-weight: 700; font-size: 16px; }
+.call small { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.call.is-yes { color: var(--yes); }
+.call.is-no { color: var(--no); }
+.call.is-wrong { opacity: 0.4; }
+@media (max-width: 560px) { /* phones: the colour and the hint above carry the decision, the word stays for screen readers */
+  .call small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  table.data .num { padding-left: 6px; }
+  table.data { font-size: 14px; }
+  table.data thead th { font-size: 12px; }
+  .table-wrap { padding: 4px 10px 8px; }
+  .call b { font-size: 15px; }
+}
+table.data th a { color: var(--text); text-decoration: none; font-weight: 700; }
+table.data th a:hover { text-decoration: underline; }
+.badge {
+  display: inline-block; margin: 6px 0 0; padding: 2px 8px; border-radius: 6px; white-space: nowrap;
+  background: var(--text); color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+}
+table.data .badge { display: table; margin-top: 5px; }
+.badge[title] { cursor: help; }
+#score .source { font-weight: 700; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Presentation view (?view=present): for the projector on 10 December */
+.present main { max-width: 1180px; }
+.present .lede, .present .hint, .present footer, .present .site-nav, .present .languages,
+.present .full-title, .present #explorer-link { display: none; }
+.present h1 { font-size: 44px; }
+.present table.data { font-size: 22px; }
+.present .call b { font-size: 26px; }
+.present .call small { font-size: 14px; }
+.present table.data thead th { font-size: 16px; }
+.present .proposals { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.present .proposals > li { margin: 0; }
+/* Long proposal names break inside the first column, so the table fits a phone */
+table.data tbody th { overflow-wrap: anywhere; hyphens: auto; min-width: 96px; }
+section { min-width: 0; }

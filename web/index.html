@@ -17,12 +17,15 @@
         <div class="tools">
           <nav class="languages" id="languages" aria-label="Language">
             <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
-            <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
-            <button type="button" data-lang="it" lang="it" aria-label="Italiano">IT</button>
             <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
           </nav>
         </div>
       </div>
+      <nav class="site-nav" id="site-nav">
+        <a href="index.html" data-keep-lang data-i18n="nav_results" aria-current="page"></a>
+        <a href="method.html" data-keep-lang data-i18n="nav_method"></a>
+        <a href="personas.html" data-keep-lang data-i18n="nav_personas" id="nav-personas" hidden></a>
+      </nav>
       <h1 data-i18n="headline"></h1>
       <p class="lede" id="lede"></p>
     </header>
@@ -35,7 +38,19 @@
       </div>
     </section>
 
-    <section aria-labelledby="proposals-heading">
+    <section id="score-section" aria-labelledby="score-heading" hidden>
+      <h2 id="score-heading" data-i18n="score_heading"></h2>
+      <p class="hint" data-i18n="score_hint"></p>
+      <div class="table-wrap" id="score"></div>
+    </section>
+
+    <section id="overview-section" aria-labelledby="overview-heading" hidden>
+      <h2 id="overview-heading" data-i18n="overview_heading"></h2>
+      <p class="hint" data-i18n="overview_hint"></p>
+      <div class="table-wrap" id="overview"></div>
+    </section>
+
+    <section id="proposals-section" aria-labelledby="proposals-heading">
       <h2 id="proposals-heading" data-i18n="proposals_heading"></h2>
       <p class="hint" data-i18n="proposals_hint"></p>
       <ol class="proposals" id="proposals"></ol>
