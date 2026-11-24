@@ -349,6 +349,14 @@ function sourcesDisagree(v) {
   return calls.includes(true) && calls.includes(false);
 }
 
+// The mark for a proposal on which the sources disagree, with the explanation on hover and for screen readers
+function disagreeBadge(tag, t) {
+  const badge = el(tag, "badge", t.disagree);
+  badge.title = t.disagree_hint;
+  badge.append(el("span", "sr", `. ${t.disagree_hint}`));
+  return badge;
+}
+
 function simpleTable(head, rows) {
   const table = el("table", "data");
   const hr = el("tr");
@@ -379,7 +387,7 @@ function drawOverview(lang, t, fmt) {
     const v = verdicts(p);
     const name = [el("a", "", p.short[lang] || p.title[lang])];
     name[0].href = `#proposal-${p.id}`;
-    if (sourcesDisagree(v)) name.push(el("span", "badge", t.disagree));
+    if (sourcesDisagree(v)) name.push(disagreeBadge("span", t));
     const cells = keys.map((k) => {
       if (!v[k]) return "–";
       // the share on top, the decision under it: with a canton majority a yes share above 50 can still be rejected
@@ -536,7 +544,7 @@ function render(lang, t) {
     item.append(el("p", "needs", shown.includes(form.toLowerCase()) ? needs : `${form}. ${needs}`));
 
     const prediction = frozen?.proposals?.[p.id];
-    if (prediction && sourcesDisagree(verdicts(p))) item.append(el("p", "badge", t.disagree));
+    if (prediction && sourcesDisagree(verdicts(p))) item.append(disagreeBadge("p", t));
     if (prediction) {
       const official = results?.proposals?.[p.id];
       const result = Number.isFinite(official?.yes) ? official.yes : null;

@@ -85,5 +85,6 @@
   "col_silicon": "Simulati",
   "col_model": "Modello",
   "col_poll": "Sondaggio",
-  "score_wrong_hint": "Sbiadito: la fonte ha sbagliato l'esito."
+  "score_wrong_hint": "Sbiadito: la fonte ha sbagliato l'esito.",
+  "disagree_hint": "Gli elettori simulati, il modello e il sondaggio SSR non indicano tutti lo stesso esito. Almeno una fonte dice accettato e almeno una dice respinto."
 }

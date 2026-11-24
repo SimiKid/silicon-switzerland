@@ -317,6 +317,7 @@ table.data th a:hover { text-decoration: underline; }
   background: var(--text); color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
 }
 table.data .badge { display: table; margin-top: 5px; }
+.badge[title] { cursor: help; }
 #score .source { font-weight: 700; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

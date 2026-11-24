@@ -85,5 +85,6 @@
   "col_silicon": "Simulated",
   "col_model": "Model",
   "col_poll": "Poll",
-  "score_wrong_hint": "Faded: the source called the outcome wrong."
+  "score_wrong_hint": "Faded: the source called the outcome wrong.",
+  "disagree_hint": "The simulated voters, the model and the SRG poll do not all point to the same outcome. At least one says accepted and at least one says rejected."
 }
