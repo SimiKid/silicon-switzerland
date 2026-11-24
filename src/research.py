@@ -705,6 +705,102 @@ def run_categories() -> pd.DataFrame:
     return table
 
 
+# ---------------------------------------------------------------- sponsor camp and complexity
+
+# Who launched an initiative or a referendum, sorted by keywords in the Swissvotes column
+# `urheber` (German). Written on 24 November 2026 from the sponsor texts alone, without looking at
+# results. A text can match several camps; a text that matches none is "other" (citizens'
+# committees, single-issue groups, companies, professional bodies).
+SPONSOR_KEYWORDS = {
+    "left_green": r"\bSP\b|\bSPS\b|Sozialdemokrat|JUSO|Juso|Jungsozialist|Grüne(?!\w*liberal)|Grünen\b|\bGPS\b|Junge Grüne"
+                  r"|[Gg]ewerkschaft|\bSGB\b|VPOD|\bUnia\b|Travail[. ]?Suisse|\bPdA\b|Partei der Arbeit|POCH|GSoA|Schweiz ohne Armee"
+                  r"|Mieter|\bVCS\b|Verkehrs-Club|Greenpeace|WWF|Pro Natura|Umwelt|Atom|Solar|Tierschutz|Tier im Recht"
+                  r"|Franz Weber|Helvetia Nostra|Vier Pfoten|Alpen-?[Ii]nitiative|[Ll]inks|[Ll]inke|grünen? Parlament|Flüchtlingshilf|Hilfswerk|Drittwelt|Solidarit",
+    "right": r"\bSVP\b|\bJSVP\b|Schweizerische Volkspartei|AUNS|[Uu]nabhängige und [Nn]eutrale Schweiz|Pro Schweiz|\bEDU\b"
+             r"|Eidgenöss?isch-[Dd]emokratische|Schweizer Demokraten|\bSD\b|Nationale Aktion|\bLega\b|Auto-?[Pp]artei"
+             r"|Freiheits-Partei|Egerkinger|\bMCG\b|[Rr]echts-|Rechten Lager|Freiheitliche Bewegung",
+    "centre_business": r"\bFDP\b|\bJFDP\b|\bJGLP\b|[Ff]reisinn|\bCVP\b|Christlichdemokrat|\bMitte\b|\bGLP\b|Grünliberal|\bEVP\b|Evangelische Volkspartei"
+                       r"|\bBDP\b|\bLPS\b|Liberale Partei|\bLdU\b|Landesring|[Bb]ürgerlich|Gewerbeverband|\bSGV\b|economiesuisse"
+                       r"|Hauseigentümer|\bHEV\b|\bTCS\b|Touring Club|\bACS\b|Arbeitgeber|Centre Patronal|Automobil|Strassenverkehr"
+                       r"|Nutzfahrzeugverband|Transportgewerbe|Bauernverband|Denner"
+                       r"|Wirtschaftsverb|Detaillist|Gastro|Hotelier",
+}
+SPONSOR_CAMPS = [*SPONSOR_KEYWORDS, "other"]
+
+
+def sponsor_camps(text: object) -> dict[str, float]:
+    """Camp indicators for one sponsor text. No text (mandatory referendums, unknown): all zero."""
+    import re
+
+    if not isinstance(text, str) or text.strip() in ("", "."):
+        return {c: 0.0 for c in SPONSOR_CAMPS}
+    hit = {c: float(bool(re.search(pattern, text))) for c, pattern in SPONSOR_KEYWORDS.items()}
+    hit["other"] = float(not any(hit.values()))
+    return hit
+
+
+def run_sponsor_complexity() -> pd.DataFrame:
+    d, vc = extended_design()
+    cols = feature_columns(d, "full")
+    r = pd.read_csv(RAW / "swissvotes" / "swissvotes_dataset.csv", sep=";", encoding="utf-8-sig", dtype=str).set_index("anr")
+    camps = pd.DataFrame([sponsor_camps(t) for t in r["urheber"]], index=r.index).add_prefix("sponsor_")
+    coding = camps.assign(urheber=r["urheber"], rechtsform=r["rechtsform"], datum=r["datum"])
+    coding = coding[pd.to_datetime(coding["datum"], dayfirst=True) >= f"{WINDOW}-01-01"]
+    OUT.mkdir(parents=True, exist_ok=True)
+    coding.to_csv(OUT / "sponsor_coding.csv")
+    has = coding[[f"sponsor_{c}" for c in SPONSOR_CAMPS]].sum(axis=1) > 0
+    print(f"sponsor text for {int(has.sum())} of {len(coding)} votes since {WINDOW}: "
+          + ", ".join(f"{c} {int(coding[f'sponsor_{c}'].sum())}" for c in SPONSOR_CAMPS)
+          + f", in more than one camp {int((coding[[f'sponsor_{c}' for c in SPONSOR_KEYWORDS]].sum(axis=1) > 1).sum())}")
+    known = lambda c: r[c].where(r[c].notna() & ~r[c].isin([".", ""]))
+    n_fields = pd.concat([known(c) for c in ("d1e2", "d2e2", "d3e2")], axis=1).nunique(axis=1)
+    words = r["titel_off_d"].str.split().str.len().astype(float)
+    extra = camps.assign(fields_2=(n_fields == 2).astype(float), fields_3=(n_fields >= 3).astype(float),
+                         title_words=np.log(words), title_words_sq=np.log(words) ** 2).reset_index()
+    d = d.merge(extra, on="anr", how="left")
+    for c in SPONSOR_CAMPS:
+        d[f"sponsor_{c}_x_ini"] = d[f"sponsor_{c}"] * d["lf_popular_initiative"]
+        d[f"sponsor_{c}_x_opt"] = d[f"sponsor_{c}"] * d["lf_optional_referendum"]
+    d = d.copy()
+    base = forward(d, vc, cols, [])
+    check_official(base)
+    sets = {
+        "sponsor_camp": ("camp of the sponsors x initiative and x optional referendum",
+                         [f"sponsor_{c}_x_{k}" for c in SPONSOR_CAMPS for k in ("ini", "opt")]),
+        "sponsor_camp_initiatives": ("camp of the sponsors, initiatives only",
+                                     [f"sponsor_{c}_x_ini" for c in SPONSOR_CAMPS]),
+        "complexity_fields": ("number of policy fields assigned to the proposal (2, 3)", ["fields_2", "fields_3"]),
+        "complexity_title": ("length of the official title in words, with its square", ["title_words", "title_words_sq"]),
+        "complexity_both": ("both complexity proxies", ["fields_2", "fields_3", "title_words", "title_words_sq"]),
+    }
+    rows = [score("official", "the official model", base, base)]
+    keep = base[["anr", "date", "legal_form", "actual", "pred"]].rename(columns={"pred": "official"})
+    for name, (what, cols_extra) in sets.items():
+        cand = forward(d, vc, cols, cols_extra)
+        rows.append(score(name, what, base, cand))
+        keep = keep.merge(cand[["anr", "pred"]].rename(columns={"pred": name}), on="anr")
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "sponsor_complexity.csv", index=False)
+    keep.to_csv(OUT / "sponsor_complexity_forward.csv", index=False)
+    show = ["candidate", "sel_mae", "sel_gain", "sel_gain_lo", "sel_gain_hi", "test_mae", "test_gain", "test_hit", "verdict"]
+    print(table[show].round(2).to_string(index=False))
+    # descriptive: result and official error by sponsor camp, 2005 to 2026
+    f = base.merge(camps.reset_index(), on="anr")
+    f["error"] = f["pred"] - f["actual"]
+    out = []
+    for lf in ("popular_initiative", "optional_referendum"):
+        for c in SPONSOR_CAMPS:
+            g = f[(f["legal_form"] == lf) & (f[f"sponsor_{c}"] == 1)]
+            if len(g):
+                out.append({"type": lf, "sponsor": c, "n": len(g), "mean_yes": g["actual"].mean(),
+                            "accepted_share": (g["actual"] > 50).mean(), "official_mean_error": g["error"].mean(),
+                            "official_mean_abs_error": g["error"].abs().mean()})
+    by = pd.DataFrame(out)
+    by.to_csv(OUT / "result_by_sponsor.csv", index=False)
+    print(by.round(2).to_string(index=False))
+    return table
+
+
 # ---------------------------------------------------------------- turnout forecast for the site
 
 OFFICIAL_TURNOUT_MODEL = "structure_media_max"   # lowest forward error of the turnout models (docs/decisions.md)
@@ -721,7 +817,7 @@ def official_turnout() -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "describe", "all"])
+    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "sponsor", "describe", "all"])
     a = ap.parse_args()
     if a.part in ("yes", "all"):
         run_yes()
@@ -734,6 +830,8 @@ def main() -> None:
         run_field_shift()
     if a.part in ("categories", "all"):
         run_categories()
+    if a.part in ("sponsor", "all"):
+        run_sponsor_complexity()
     if a.part in ("describe", "all"):
         run_describe()
     if a.part in ("turnout", "all"):

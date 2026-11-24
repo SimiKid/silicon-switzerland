@@ -7,7 +7,7 @@ Code: `src/research.py`. Result files: `outputs/research/`. Rules: `docs/decisio
 
 ## Result in short
 
-- **The forecast of the yes share did not get better.** We tested 20 candidates. None lowers the
+- **The forecast of the yes share did not get better.** We tested 25 candidates. None lowers the
   error by the 0.5 points we set as the bar. The official model and its four forecasts are
   unchanged.
 - **Finer categories of proposals come closest.** With the 45 second-level policy fields the
@@ -152,7 +152,7 @@ proposal.
 - **The 12 broad fields are worth almost nothing.** Without them the model is as good as with
   them. A field like "social policy" holds 55 votes that have little in common.
 - **The finer fields help a little.** The second level gains 0.44 points on 2005 to 2017 and 0.16
-  on 2018 to 2026. That is the largest gain of all 20 candidates, but it is under our bar of 0.5
+  on 2018 to 2026. That is the largest gain of all 25 candidates, but it is under our bar of 0.5
   and its range includes zero. By the rule it is "no gain".
 - **Where the gain comes from:** on the 23 social insurance votes since 2005 the official model
   was 3.1 points too high on average. With the second-level fields this falls to 0.2.
@@ -178,6 +178,55 @@ The variant would turn the War Materiel Act from a narrow yes into a narrow no, 
 variant, next to Ben's flags variant. The official model and its forecasts stay as they are. The
 variant is not in the frozen file's official numbers and not on the site. In the presentation it
 answers one question: how far does the forecast move if we sort the proposals more finely?
+
+### 4c. Who launched it, and how complex it is
+
+Both were first listed as "needs hand-coding of about 350 votes". On 24 November Simone asked to
+try them anyway. We coded them by rule from Swissvotes, which is rougher than hand-coding but
+reproducible, and the rules were written without looking at results.
+
+- **Sponsor camp:** Swissvotes names who launched each initiative and each optional referendum
+  (column `urheber`, 287 of 348 votes since 1990). A keyword list sorts each text into left and
+  green (141), national-conservative right (71), centre and business (62) or other (51). 36 texts
+  fall into more than one camp. The full coding is in `outputs/research/sponsor_coding.csv`, the
+  keywords in `SPONSOR_KEYWORDS` in `src/research.py`.
+- **Complexity:** Hessami counted the subjects of each proposal by hand in the booklets. As a
+  stand-in we use the number of policy fields Swissvotes assigns to a proposal (1 to 3) and the
+  length of the official title in words.
+
+| Candidate | Gain 2005 to 2017 | Range | Gain 2018 to 2026 | Verdict |
+|---|---|---|---|---|
+| Sponsor camp, initiatives and referendums | -0.47 | -0.92 to -0.04 | -0.31 | no gain, worse |
+| Sponsor camp, initiatives only | -0.18 | -0.59 to 0.22 | 0.02 | no gain |
+| Number of policy fields | -0.04 | -0.13 to 0.05 | -0.07 | no gain |
+| Length of the title | -0.10 | -0.39 to 0.17 | -0.35 | no gain |
+| Both complexity proxies | -0.12 | -0.42 to 0.17 | -0.38 | no gain |
+
+What the sponsor coding shows on its own, 2005 to 2026:
+
+| Type | Sponsor | Votes | Mean yes share | Accepted | Mean error of the official model |
+|---|---|---|---|---|---|
+| Initiative | left and green | 37 | 37.4 | 11% | -2.7 |
+| Initiative | right | 19 | 38.9 | 26% | -4.1 |
+| Initiative | centre and business | 16 | 33.3 | 12% | +2.5 |
+| Initiative | other | 19 | 39.4 | 26% | -4.1 |
+| Optional referendum | left and green | 34 | 53.2 | 62% | -0.6 |
+| Optional referendum | right | 23 | 57.1 | 83% | -3.9 |
+| Optional referendum | centre and business | 18 | 57.5 | 83% | -6.6 |
+
+- Referendums launched by the left succeed more often: the proposal is accepted in only 62
+  percent of cases, against 83 percent for referendums from the right or the centre.
+- Initiatives from all camps get between 33 and 39 percent yes on average. The camp of the
+  sponsors tells little beyond what the party recommendations already say, because the sponsoring
+  party is also among the parties that recommend yes.
+- That is why adding the camp makes the model worse: it adds eight features that mostly repeat
+  the recommendations.
+- The complexity stand-ins are weak. A slogan title can be short for a complex proposal. A hand
+  count of subjects as in Hessami (2016) might still help; our test cannot rule that out.
+
+For 29 November the coding gives: fireworks initiative left and green (animal protection
+groups), married couples initiative centre and business (Die Mitte), War Materiel Act referendum
+left and green plus centre (SP, Greens, EVP and others).
 
 ### The SMI in detail
 
@@ -309,8 +358,8 @@ proposal.
 
 ## 8. What we did not test
 
-- **Complexity of the proposal** and **political camp of an initiative's sponsors**: both need
-  hand-coding of about 350 votes.
+- **Hand-coded complexity** (number of subjects in the booklet, as in Hessami 2016) and a
+  **hand-checked sponsor coding**. Section 4c tests rule-based versions of both, without gain.
 - **Campaign spending**: no series that covers both the past and 29 November.
 - **Other attention measures** (GDELT, Wikipedia, Google Trends): would be a second opinion on
   the fög series for the turnout model.
@@ -318,7 +367,7 @@ proposal.
 
 ## 9. For the presentation
 
-1. We asked what else could explain votes and tested 20 ideas under rules written down before
+1. We asked what else could explain votes and tested 25 ideas under rules written down before
    each run. None helped. A model without polls seems to stop at about 8 points error, and a
    published model of the same kind is at 8.4.
 2. The SMI says nothing about votes. That is a clean negative result.

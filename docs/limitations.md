@@ -180,7 +180,7 @@ Known weaknesses. Add to this file whenever one is found.
   (MAE 5.6 against 7.6), so the interval is probably too narrow.
 
 ## Model research round (24 November)
-- 20 candidates were tested on the same votes. Each had a rule written before its run, but with
+- 25 candidates were tested on the same votes. Each had a rule written before its run, but with
   that many tries one could pass by chance. None did.
 - The economic series (SMI, jobless rate, consumer sentiment) have one value per vote date, so
   they rest on 67 dates, not on 175 votes.
@@ -196,4 +196,9 @@ Known weaknesses. Add to this file whenever one is found.
   that differ in many ways.
 - The literature summary in docs/model_research.md comes from one search on 24 November. Effect
   sizes were not rechecked against the papers a second time.
+- The sponsor camp is coded by a keyword list on the German sponsor text of Swissvotes, not by
+  hand. 51 texts match no camp and 36 match more than one. Environmental and animal protection
+  groups count as "left and green", which is a judgement. Nobody checked the 287 codings one by one.
+- Complexity is only approximated by the number of policy fields and the title length. The test
+  says nothing about a real count of subjects per proposal.
 
