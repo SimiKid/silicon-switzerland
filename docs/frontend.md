@@ -79,8 +79,8 @@ without cantons that source is missing from the map. Proposal keys are the ids f
 ```json
 {
   "file": "predictions/frozen_2026-11-27.json",
-  "git_tag": "freeze-2026-11-27",
-  "frozen_at": "2026-11-27T18:00:00+01:00",
+  "git_tag": "predictions-frozen",
+  "frozen_at": "2026-11-24T20:31:00+01:00",
   "proposals": {
     "ahv_vat": {
       "silicon": { "yes": 65.31, "lo": 50.01, "hi": 80.61, "cantons": { "zh": 66.2, "be": 66.1 } },
@@ -91,6 +91,10 @@ without cantons that source is missing from the map. Proposal keys are the ids f
 }
 ```
 
+- Written by `uv run python -m src.freeze` (`--dry-run` to look first, `--check` to compare the
+  file with the current outputs, `--replace` to freeze again before the deadline). The file also
+  holds `combined`, `variants`, `inputs` (SHA-256 of every source file) and `deadline`, which the
+  dashboard ignores. The status box states `frozen_at`, the real time of the freeze.
 - `silicon`: the official silicon run, `silicon` and `interval_lo`, `interval_hi` from
   `outputs/silicon_final_v4_sonnet.csv`, cantons from `outputs/silicon_final_v4_sonnet_cantons.csv`.
 - `model`: the statistical model, `national`, `lo`, `hi` and the `kt_<canton>` values from

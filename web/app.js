@@ -399,7 +399,8 @@ function render(lang, t) {
   const fmtTime = new Intl.DateTimeFormat(LOCALE[lang], {
     hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TIME_ZONE,
   });
-  const freeze = new Date(meta.freeze_at);
+  // once frozen, the page states when the predictions were really fixed, not the deadline
+  const freeze = new Date(frozen?.frozen_at ?? meta.freeze_at);
   const close = new Date(meta.polls_close_at);
   const dates = {
     date: fmtDate.format(close),

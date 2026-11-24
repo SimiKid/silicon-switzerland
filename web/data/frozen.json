@@ -1,0 +1,427 @@
+{
+  "file": "predictions/frozen_2026-11-27.json",
+  "git_tag": "predictions-frozen",
+  "frozen_at": "2026-11-24T20:30:44+01:00",
+  "deadline": "2026-11-27T18:00:00+01:00",
+  "vote_date": "2026-11-29",
+  "official": {
+    "silicon": "prompt v4, claude-sonnet-5-5, 3000 personas, turnout-weighted",
+    "model": "ridge regression on past votes, window 1990, penalty 3000",
+    "poll": "second SRG poll (gfs.bern), benchmark only, yes / (yes + no)"
+  },
+  "proposals": {
+    "ahv_vat": {
+      "silicon": {
+        "yes": 65.31,
+        "lo": 50.01,
+        "hi": 80.61,
+        "interval": 95,
+        "cantons": {
+          "ag": 63.11,
+          "ai": 70.74,
+          "ar": 53.02,
+          "be": 66.08,
+          "bl": 65.2,
+          "bs": 72.43,
+          "fr": 68.72,
+          "ge": 70.05,
+          "gl": 60.21,
+          "gr": 66.87,
+          "ju": 68.58,
+          "lu": 65.39,
+          "ne": 63.3,
+          "nw": 59.42,
+          "ow": 46.11,
+          "sg": 59.86,
+          "sh": 62.66,
+          "so": 65.25,
+          "sz": 56.71,
+          "tg": 64.82,
+          "ti": 68.35,
+          "ur": 63.24,
+          "vd": 67.99,
+          "vs": 67.07,
+          "zg": 63.08,
+          "zh": 65.27
+        }
+      },
+      "model": {
+        "yes": 56.5,
+        "lo": 38.65,
+        "hi": 78.98,
+        "interval": 95,
+        "lo80": 45.09,
+        "hi80": 72.82,
+        "cantons": {
+          "ag": 55.09,
+          "ai": 64.37,
+          "ar": 46.46,
+          "be": 56.23,
+          "bl": 56.96,
+          "bs": 60.1,
+          "fr": 56.7,
+          "ge": 56.27,
+          "gl": 56.28,
+          "gr": 54.6,
+          "ju": 59.87,
+          "lu": 56.6,
+          "ne": 57.73,
+          "nw": 51.5,
+          "ow": 40.73,
+          "sg": 55.3,
+          "sh": 53.7,
+          "so": 55.37,
+          "sz": 53.17,
+          "tg": 52.53,
+          "ti": 59.0,
+          "ur": 58.26,
+          "vd": 57.76,
+          "vs": 58.54,
+          "zg": 57.97,
+          "zh": 57.91
+        }
+      },
+      "poll": {
+        "yes": 47.42,
+        "yes_pct": 46,
+        "no_pct": 51,
+        "undecided_pct": 3
+      },
+      "combined": {
+        "yes": 60.91,
+        "lo": 47.65,
+        "hi": 74.17,
+        "interval": 95
+      },
+      "variants": {
+        "silicon_haiku_v1": 53.51,
+        "silicon_haiku_v3": 55.98,
+        "model_flags_shift": 54.87,
+        "model_second_level_fields": 51.31
+      }
+    },
+    "fireworks": {
+      "silicon": {
+        "yes": 40.41,
+        "lo": 25.11,
+        "hi": 55.71,
+        "interval": 95,
+        "cantons": {
+          "ag": 40.24,
+          "ai": 22.72,
+          "ar": 24.11,
+          "be": 41.3,
+          "bl": 41.21,
+          "bs": 54.66,
+          "fr": 39.5,
+          "ge": 48.48,
+          "gl": 29.72,
+          "gr": 33.21,
+          "ju": 40.56,
+          "lu": 36.1,
+          "ne": 46.89,
+          "nw": 20.97,
+          "ow": 18.99,
+          "sg": 34.85,
+          "sh": 39.61,
+          "so": 39.98,
+          "sz": 27.26,
+          "tg": 38.32,
+          "ti": 38.99,
+          "ur": 21.64,
+          "vd": 45.73,
+          "vs": 31.7,
+          "zg": 31.9,
+          "zh": 45.14
+        }
+      },
+      "model": {
+        "yes": 36.04,
+        "lo": 21.47,
+        "hi": 61.98,
+        "interval": 95,
+        "lo80": 26.27,
+        "hi80": 53.75,
+        "cantons": {
+          "ag": 34.89,
+          "ai": 26.42,
+          "ar": 25.59,
+          "be": 37.43,
+          "bl": 37.26,
+          "bs": 44.25,
+          "fr": 34.37,
+          "ge": 40.17,
+          "gl": 31.14,
+          "gr": 31.98,
+          "ju": 35.95,
+          "lu": 32.61,
+          "ne": 39.46,
+          "nw": 23.99,
+          "ow": 24.03,
+          "sg": 33.19,
+          "sh": 36.04,
+          "so": 33.84,
+          "sz": 31.19,
+          "tg": 31.75,
+          "ti": 37.06,
+          "ur": 25.84,
+          "vd": 38.92,
+          "vs": 31.91,
+          "zg": 34.0,
+          "zh": 38.8
+        }
+      },
+      "poll": {
+        "yes": 64.29,
+        "yes_pct": 63,
+        "no_pct": 35,
+        "undecided_pct": 2
+      },
+      "combined": {
+        "yes": 38.23,
+        "lo": 24.97,
+        "hi": 51.49,
+        "interval": 95
+      },
+      "variants": {
+        "silicon_haiku_v1": 43.31,
+        "silicon_haiku_v3": 41.78,
+        "model_flags_shift": 37.91,
+        "model_second_level_fields": 34.71
+      }
+    },
+    "married_couples": {
+      "silicon": {
+        "yes": 37.67,
+        "lo": 22.37,
+        "hi": 52.97,
+        "interval": 95,
+        "cantons": {
+          "ag": 37.68,
+          "ai": 59.2,
+          "ar": 48.07,
+          "be": 39.77,
+          "bl": 36.23,
+          "bs": 23.56,
+          "fr": 37.95,
+          "ge": 29.34,
+          "gl": 52.2,
+          "gr": 43.99,
+          "ju": 39.92,
+          "lu": 41.6,
+          "ne": 29.24,
+          "nw": 57.6,
+          "ow": 49.39,
+          "sg": 46.58,
+          "sh": 39.65,
+          "so": 39.86,
+          "sz": 46.66,
+          "tg": 44.31,
+          "ti": 38.06,
+          "ur": 61.08,
+          "vd": 26.24,
+          "vs": 44.74,
+          "zg": 46.51,
+          "zh": 33.33
+        }
+      },
+      "model": {
+        "yes": 43.63,
+        "lo": 27.3,
+        "hi": 69.13,
+        "interval": 95,
+        "lo80": 32.86,
+        "hi80": 61.49,
+        "cantons": {
+          "ag": 44.93,
+          "ai": 56.32,
+          "ar": 47.14,
+          "be": 43.12,
+          "bl": 42.35,
+          "bs": 39.49,
+          "fr": 43.11,
+          "ge": 42.42,
+          "gl": 50.83,
+          "gr": 44.18,
+          "ju": 42.75,
+          "lu": 44.9,
+          "ne": 38.45,
+          "nw": 51.48,
+          "ow": 41.87,
+          "sg": 46.28,
+          "sh": 42.62,
+          "so": 43.05,
+          "sz": 46.72,
+          "tg": 46.0,
+          "ti": 45.46,
+          "ur": 57.92,
+          "vd": 39.02,
+          "vs": 47.67,
+          "zg": 47.65,
+          "zh": 42.68
+        }
+      },
+      "poll": {
+        "yes": 42.55,
+        "yes_pct": 40,
+        "no_pct": 54,
+        "undecided_pct": 6
+      },
+      "combined": {
+        "yes": 40.65,
+        "lo": 27.39,
+        "hi": 53.91,
+        "interval": 95
+      },
+      "variants": {
+        "silicon_haiku_v1": 48.91,
+        "silicon_haiku_v3": 38.4,
+        "model_flags_shift": 46.72,
+        "model_second_level_fields": 48.04
+      }
+    },
+    "war_materiel": {
+      "silicon": {
+        "yes": 51.43,
+        "lo": 36.13,
+        "hi": 66.73,
+        "interval": 95,
+        "cantons": {
+          "ag": 51.86,
+          "ai": 63.07,
+          "ar": 62.93,
+          "be": 49.5,
+          "bl": 51.83,
+          "bs": 43.41,
+          "fr": 49.6,
+          "ge": 46.35,
+          "gl": 56.73,
+          "gr": 54.65,
+          "ju": 48.47,
+          "lu": 54.14,
+          "ne": 42.87,
+          "nw": 65.48,
+          "ow": 64.35,
+          "sg": 54.91,
+          "sh": 49.24,
+          "so": 51.06,
+          "sz": 59.88,
+          "tg": 49.94,
+          "ti": 51.27,
+          "ur": 62.8,
+          "vd": 47.76,
+          "vs": 55.84,
+          "zg": 59.21,
+          "zh": 51.38
+        }
+      },
+      "model": {
+        "yes": 51.29,
+        "lo": 33.81,
+        "hi": 75.28,
+        "interval": 95,
+        "lo80": 39.96,
+        "hi80": 68.47,
+        "cantons": {
+          "ag": 51.37,
+          "ai": 55.89,
+          "ar": 58.13,
+          "be": 49.14,
+          "bl": 49.25,
+          "bs": 45.01,
+          "fr": 52.17,
+          "ge": 52.4,
+          "gl": 51.38,
+          "gr": 51.46,
+          "ju": 50.97,
+          "lu": 52.26,
+          "ne": 50.16,
+          "nw": 56.06,
+          "ow": 56.26,
+          "sg": 52.54,
+          "sh": 49.16,
+          "so": 50.73,
+          "sz": 53.72,
+          "tg": 51.72,
+          "ti": 53.18,
+          "ur": 57.53,
+          "vd": 51.94,
+          "vs": 55.53,
+          "zg": 53.11,
+          "zh": 50.16
+        }
+      },
+      "poll": {
+        "yes": 51.58,
+        "yes_pct": 49,
+        "no_pct": 46,
+        "undecided_pct": 5
+      },
+      "combined": {
+        "yes": 51.36,
+        "lo": 38.1,
+        "hi": 64.62,
+        "interval": 95
+      },
+      "variants": {
+        "silicon_haiku_v1": 57.82,
+        "silicon_haiku_v3": 51.59,
+        "model_flags_shift": 51.87,
+        "model_second_level_fields": 47.85
+      }
+    }
+  },
+  "turnout": {
+    "forecast": 47.81,
+    "lo": 40.49,
+    "hi": 55.13,
+    "interval": 80,
+    "model": "structure_media_max"
+  },
+  "inputs": {
+    "proposals": {
+      "path": "config/proposals.yaml",
+      "sha256": "fb1b516208461f1ac450c06e1503be0d61c47df9d363903d7581f29b28e6d9c2"
+    },
+    "silicon": {
+      "path": "outputs/silicon_final_v4_sonnet.csv",
+      "sha256": "c37b2ccb4488a3a832acc1ec58131626722272773497d980300a39d7863049c7"
+    },
+    "silicon_cantons": {
+      "path": "outputs/silicon_final_v4_sonnet_cantons.csv",
+      "sha256": "f2803a1e3668d0c0391a0b1f0b357f495ba8b5ca9faf18e74ff96ca41e6dfcf4"
+    },
+    "model": {
+      "path": "outputs/statmodel_final.csv",
+      "sha256": "44030afc0bfae5ac2c67793ad548da96aa3ac23fd2db468d11cb319217fef98b"
+    },
+    "combined": {
+      "path": "outputs/combined_final.csv",
+      "sha256": "e25869c24e7a2ea9049319721b0f2e6583bab0401dc06cc001a2639a22a061ab"
+    },
+    "poll": {
+      "path": "data/benchmarks/srg_wave2.yaml",
+      "sha256": "71bcc292f825f00c7da2f13a280ef28cb1f21770a2cd7d4b29b63f4ab8d9d68c"
+    },
+    "turnout": {
+      "path": "outputs/research/turnout_forecast_media_2026-11-29.csv",
+      "sha256": "931df9c70e1d74c65808071d875a307123b57a470caf59df32fd56f125c8009a"
+    },
+    "variant_silicon_haiku_v1": {
+      "path": "outputs/silicon_final_v1_haiku.csv",
+      "sha256": "754640c796861349c0629e8ef2b8877f78ab148a61dbb5d572a02bf3f9b6b2ef"
+    },
+    "variant_silicon_haiku_v3": {
+      "path": "outputs/silicon_final_v3_haiku.csv",
+      "sha256": "b6ae1aa5b823d2fca92f44ab89dd309550bcfda3793a5bff840a44da8836a57b"
+    },
+    "variant_model_flags_shift": {
+      "path": "outputs/statmodel_variant_flags_shift_final.csv",
+      "sha256": "fa1c08b0fe50a043be3caea79a17f02200ba37e7e0dbf79ee6eb2c19591dcf33"
+    },
+    "variant_model_second_level": {
+      "path": "outputs/research/categories_second_level_2026-11-29.csv",
+      "sha256": "b4123bf04d74885bfc437804c05b2f73fc629e71e32af81138b6119bb22acd49"
+    }
+  }
+}
