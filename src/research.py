@@ -801,6 +801,136 @@ def run_sponsor_complexity() -> pd.DataFrame:
     return table
 
 
+# ---------------------------------------------------------------- everything that helped a little, combined
+
+def combined_design() -> tuple[pd.DataFrame, pd.DataFrame, list[str], dict[str, list[str]]]:
+    """The design with every candidate column, the official columns, and the columns per candidate."""
+    d, vc = extended_design()
+    cols = feature_columns(d, "full")
+    r = pd.read_csv(RAW / "swissvotes" / "swissvotes_dataset.csv", sep=";", encoding="utf-8-sig", dtype=str).set_index("anr")
+    known = lambda c: r[c].where(r[c].notna() & ~r[c].isin([".", ""]))
+    extra: dict[str, pd.Series] = {}
+    second = known("d1e2")
+    for code in sorted(second.dropna().unique()):
+        extra[f"second_{code}"] = (second == code).astype(float)
+    touches = pd.concat([known(c) for c in ("d1e1", "d2e1", "d3e1")], axis=1)
+    for k in range(1, 13):
+        extra[f"touch_{k}"] = (touches == str(k)).any(axis=1).astype(float)
+    camps = pd.DataFrame([sponsor_camps(t) for t in r["urheber"]], index=r.index).add_prefix("sponsor_")
+    d = d.merge(pd.DataFrame(extra).join(camps).reset_index(), on="anr", how="left")
+    for k in range(1, 13):
+        d[f"field_{k}_x_fc"] = d[f"pa_{k}"] * d["fc_yes"]
+    for c in SPONSOR_CAMPS:
+        d[f"sponsor_{c}_x_ini"] = d[f"sponsor_{c}"] * d["lf_popular_initiative"]
+    groups = {name: extra_cols for name, (_, extra_cols) in YES_CANDIDATES.items()}
+    groups |= {
+        "second_level": [c for c in d.columns if c.startswith("second_")],
+        "all_assigned_fields": [f"touch_{k}" for k in range(1, 13)],
+        "field_x_federal_council": [f"field_{k}_x_fc" for k in range(1, 13)],
+        "sponsor_camp_initiatives": [f"sponsor_{c}_x_ini" for c in SPONSOR_CAMPS],
+        "coalition_flags": ["gov_united", "svp_against", "sps_against", "fdp_svp_against"],
+    }
+    return d.copy(), vc, cols, groups
+
+
+# chosen from the single results (docs/decisions.md, 24 November), before any combination was run
+PICKED_ON_SELECTION = ["council_of_states", "signature_speed", "smi_r3", "second_level", "field_x_federal_council"]
+PICKED_ON_TEST = ["smi_r12", "smi_r3", "jobless", "council_of_states", "time_trend", "second_level", "all_assigned_fields",
+                  "sponsor_camp_initiatives"]
+
+
+def tone_corrected(res: pd.DataFrame, min_train: int = 25) -> pd.DataFrame:
+    """Forecasts from 2018 on corrected by the tone of the media coverage, as in run_media: the
+    correction is learned only from earlier votes with fög data (from 2013)."""
+    v = vote_features()
+    m = res.merge(v[["anr", "media_tone"]], on="anr", how="left")
+    m["resid"] = logit(m["actual"]) - logit(m["pred"])
+    m["tone"] = m["media_tone"] / 100.0
+    have = m[m["tone"].notna()]
+    out = []
+    for day in sorted(m.loc[m["date"] >= TEST[0], "date"].unique()):
+        train, test = have[have["date"] < day], m[m["date"] == day].copy()
+        if len(train) < min_train:
+            out.append(test)
+            continue
+        model = Ridge(alpha=1.0).fit(train[["tone"]].to_numpy(), train["resid"])
+        corr = pd.Series(train["resid"].mean(), index=test.index)
+        ok = test.dropna(subset=["tone"])
+        if len(ok):
+            corr[ok.index] = model.predict(ok[["tone"]].to_numpy())
+        out.append(test.assign(pred=inv_logit(logit(test["pred"]) + corr)))
+    return pd.concat(out)[["anr", "date", "legal_form", "actual", "pred", "canton_mae"]]
+
+
+def run_combined() -> pd.DataFrame:
+    """How much better is the model with everything that helped a little, all at once?"""
+    from src.statmodel import past_bias_shift
+
+    d, vc, cols, groups = combined_design()
+    flat = lambda names: list(dict.fromkeys(c for n in names for c in groups[n]))
+    start = "1995-01-01"   # forecasts from 1995, so the past-error shift has earlier errors to learn from
+    base_all = forward(d, vc, cols, [], first_test=start)
+    base = base_all[base_all["date"] >= SEL[0]].reset_index(drop=True)
+    check_official(base)
+
+    def from_2005(r: pd.DataFrame) -> pd.DataFrame:
+        return r[r["date"] >= SEL[0]].reset_index(drop=True)
+
+    fair = forward(d, vc, cols, flat(PICKED_ON_SELECTION), first_test=start)
+    best = forward(d, vc, cols, flat(PICKED_ON_TEST), first_test=start)
+    best_flags = forward(d, vc, cols, flat(PICKED_ON_TEST + ["coalition_flags"]), first_test=start)
+    shifted = best_flags.copy()
+    shifted["pred"] = (shifted["pred"] - past_bias_shift(shifted)).clip(0, 100)
+    stages = [
+        ("A_picked_on_2005_2017", "fair: all candidates that helped on 2005 to 2017, at once", from_2005(fair)),
+        ("B1_picked_on_2018_2026", "best case: all candidates that helped on 2018 to 2026, at once", from_2005(best)),
+        ("B2_plus_coalition_flags", "B1 plus Ben's coalition flags", from_2005(best_flags)),
+        ("B3_plus_past_error_shift", "B2 plus Ben's past-error shift", from_2005(shifted)),
+    ]
+    rows = [score("official", "the official model", base, base)]
+    keep = base[["anr", "date", "legal_form", "actual", "pred"]].rename(columns={"pred": "official"})
+    for name, what, res in stages:
+        rows.append(score(name, what, base, res))
+        keep = keep.merge(res[["anr", "pred"]].rename(columns={"pred": name}), on="anr")
+    # media tone exists from 2013, so its stage can only be scored on 2018 to 2026
+    for name, what, res in (("A_plus_media_tone", "A plus the media tone correction", from_2005(fair)),
+                            ("B4_plus_media_tone", "B3 plus the media tone correction", from_2005(shifted))):
+        toned = tone_corrected(res)
+        b = period(base, TEST)
+        gain, lo, hi = paired_gain(b, toned)
+        sc = summarise(toned)
+        rows.append({"candidate": name, "what": what, "test_n": sc["n"], "test_mae": sc["mae"], "test_bias": sc["bias"],
+                     "test_hit": sc["outcome_hit"], "test_gain": gain, "test_gain_lo": lo, "test_gain_hi": hi,
+                     "verdict": "2018 to 2026 only"})
+        keep = keep.merge(toned[["anr", "pred"]].rename(columns={"pred": name}), on="anr", how="left")
+    table = pd.DataFrame(rows)
+    table.loc[table["verdict"].isin(["recommended", "no gain"]), "verdict"] = "not official, the freeze stands"
+    table.to_csv(OUT / "combined.csv", index=False)
+    keep.to_csv(OUT / "combined_forward.csv", index=False)
+    show = ["candidate", "sel_mae", "sel_gain", "sel_gain_lo", "sel_gain_hi", "test_mae", "test_gain", "test_gain_lo", "test_gain_hi", "test_hit"]
+    print(table[show].round(2).to_string(index=False))
+
+    # what the combinations would say for 29 November 2026 (information only)
+    w = canton_weights(vc, before="2026-11-29")
+    new = d[d["date"] == "2026-11-29"]
+    train = d.dropna(subset=["yes_share"] + cols)
+    train = train[train["date"] >= f"{WINDOW}-01-01"]
+    def forecast(extra_cols: list[str]) -> dict[str, float]:
+        tr, te = train.copy(), new.copy()
+        means = tr[extra_cols].mean()
+        tr[extra_cols], te[extra_cols] = tr[extra_cols].fillna(means), te[extra_cols].fillna(means)
+        model = fit(tr, cols + extra_cols, ALPHA)
+        return {anr: national_from_cantons(pd.Series(inv_logit(model.predict(g[cols + extra_cols].to_numpy())), index=g["canton"]), w)
+                for anr, g in te.groupby("anr")}
+    official, a, b2 = forecast([]), forecast(flat(PICKED_ON_SELECTION)), forecast(flat(PICKED_ON_TEST + ["coalition_flags"]))
+    shift_now = float((best_flags["pred"] - best_flags["actual"]).mean())
+    nov = pd.DataFrame([{"anr": k, "official": official[k], "A_picked_on_2005_2017": a[k], "B2_plus_coalition_flags": b2[k],
+                         "B3_plus_past_error_shift": b2[k] - shift_now} for k in sorted(official)])
+    nov.to_csv(OUT / "combined_2026-11-29.csv", index=False)
+    print(nov.round(1).to_string(index=False))
+    return table
+
+
 # ---------------------------------------------------------------- turnout forecast for the site
 
 OFFICIAL_TURNOUT_MODEL = "structure_media_max"   # lowest forward error of the turnout models (docs/decisions.md)
@@ -817,7 +947,7 @@ def official_turnout() -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "sponsor", "describe", "all"])
+    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "sponsor", "combined", "describe", "all"])
     a = ap.parse_args()
     if a.part in ("yes", "all"):
         run_yes()
@@ -832,6 +962,8 @@ def main() -> None:
         run_categories()
     if a.part in ("sponsor", "all"):
         run_sponsor_complexity()
+    if a.part in ("combined", "all"):
+        run_combined()
     if a.part in ("describe", "all"):
         run_describe()
     if a.part in ("turnout", "all"):

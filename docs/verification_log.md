@@ -100,4 +100,4 @@ What was checked, against what, with what result.
 | 2026-11-24 | Frozen file unchanged by the web work | shasum of web/data/frozen.json | Still 25d590e6...dfc8b. |
 | 2026-11-24 | French and Italian removed | Local preview: results, method, persona explorer and class poll page opened with ?lang=fr and ?lang=it | Every page shows only DE and EN, loads in English in an English browser, and has no console error. proposals.json holds German and English titles only. |
 | 2026-11-24 | Stale styles after the deploy of the method page | Simone's screenshot of the live page; the files served by the live site | The live site served the new index.html, app.js and styles.css (all with the new code). Her browser showed the new page with the old cached script and style sheet: unstyled navigation, no overview table, the deadline in place of the real freeze time. Fixed with version stamps on the links. |
-
+| 2026-11-24 | Combination test | src/research.py combined; comparison row checked against outputs/statmodel_forward.csv | Largest difference 0.000000. Fair combination 7.94 and 7.33 against 8.62 and 7.63; best case 7.12 on 2018 to 2026. Official forecasts unchanged. |

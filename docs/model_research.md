@@ -228,6 +228,54 @@ For 29 November the coding gives: fireworks initiative left and green (animal pr
 groups), married couples initiative centre and business (Die Mitte), War Materiel Act referendum
 left and green plus centre (SP, Greens, EVP and others).
 
+### 4d. Everything that helped a little, combined
+
+Simone asked on 24 November how much better the model would be with every approach that improved
+it without passing the bar, ours and Ben's. Two combinations, defined before the run
+(`uv run python -m src.research combined`, `outputs/research/combined.csv`):
+
+- **A, the fair one:** all candidates that helped on 2005 to 2017, at once: Council of States,
+  signature speed, SMI over 3 months, the 45 second-level fields, field times Federal Council
+  position. The choice uses only 2005 to 2017, so 2018 to 2026 is still an honest test.
+- **B, the best case:** all candidates that helped on 2018 to 2026, then Ben's coalition flags,
+  his past-error shift and the media tone. These are chosen on the test period itself, so the
+  result is too optimistic by construction.
+
+| Combination | Error 2005 to 2017 | Error 2018 to 2026 | Gain 2018 to 2026 | Range | Outcomes right |
+|---|---|---|---|---|---|
+| Official model | 8.62 | 7.63 | | | 80% |
+| A, picked on 2005 to 2017 | 7.94 | 7.33 | 0.29 | -0.39 to 0.95 | 81% |
+| A plus media tone | | 7.60 | 0.03 | -0.71 to 0.80 | 81% |
+| B1, picked on 2018 to 2026 | 8.48 | 7.21 | 0.41 | -0.32 to 1.12 | 79% |
+| B2, plus coalition flags | 9.02 | 7.12 | 0.50 | -0.27 to 1.26 | 79% |
+| B3, plus past-error shift | 8.68 | 7.15 | 0.48 | -0.44 to 1.43 | 77% |
+| B4, plus media tone | | 7.31 | 0.32 | -0.52 to 1.19 | 77% |
+
+- **The honest answer is about 0.3 points.** Combination A lowers the error on 2018 to 2026 from
+  7.63 to 7.33. The range includes zero, so even combined the gain is not secured.
+- **The best case is about 0.5 points,** and that number is flattered, because its ingredients
+  were picked on the very votes it is scored on. It also calls fewer outcomes right.
+- A's gain of 0.68 on 2005 to 2017 looks larger, but its ingredients were picked on that period.
+- The small gains do not add up. Most of A comes from the second-level fields alone (0.16 on
+  2018 to 2026). The media tone adds nothing on top of A.
+- The model stays at 7 to 8 points whatever we add. That supports the reading that the limit is
+  the missing view of the campaign, not a missing variable.
+
+What the combinations would forecast for 29 November
+(`outputs/research/combined_2026-11-29.csv`, information only, not frozen, not official):
+
+| Proposal | Official | A | B3 |
+|---|---|---|---|
+| 690 AHV financing by VAT | 56.5 | 51.0 | 50.1 |
+| 691 Fireworks initiative | 36.0 | 31.6 | 38.6 |
+| 692 Married couples initiative | 43.6 | 45.4 | 47.6 |
+| 693 War Materiel Act | 51.3 | 43.6 | 50.8 |
+
+Both move the AHV financing down to about 50 to 51, which is closer to the SRG poll (47.4) than
+the official 56.5. A also moves the War Materiel Act to a clear no, again on the basis of the 3
+earlier votes in its second-level field. These numbers were produced after the freeze and after
+we had seen the poll, so they must not replace anything.
+
 ### The SMI in detail
 
 | Series | Correlation with the share voting with the Federal Council | With the yes share of initiatives | With the model's error |
