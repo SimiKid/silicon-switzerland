@@ -31,7 +31,7 @@
   "rejected": "Rejected",
   "open": "Open",
   "cantons_heading": "By canton",
-  "cantons_hint": "Each square is a canton, placed roughly where it lies. Pick a proposal and what to show. Tap a canton for its values.",
+  "cantons_hint": "Pick a proposal and what the map shows. Point at a canton or tap it to see its values.",
   "cantons_proposal_label": "Proposal",
   "canton_map_label": "Yes share per canton, {source}, from {lo} to {hi}",
   "proof_heading": "How you can check us",
@@ -117,12 +117,12 @@
   "map_higher": "higher",
   "map_lower": "lower",
   "map_label_gap": "Gap per canton between {a} and {b}, in percentage points",
-  "map_pick_hint": "Tap a canton to see all its values.",
+  "map_pick_hint": "Point at a canton or tap it to see its values.",
   "half_canton": "half canton, counts half",
-  "map_half_note": "½ marks a half canton. It counts half in the canton majority.",
   "map_gap_sign": "Plus means {a} is higher, minus means {b} is higher.",
   "step_under": "under {hi}",
   "step_between": "{lo} to {hi}",
   "step_from": "{lo} and more",
-  "points_word": "points"
+  "points_word": "points",
+  "map_source": "Borders: Federal Office of Topography swisstopo."
 }

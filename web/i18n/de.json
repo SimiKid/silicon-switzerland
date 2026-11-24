@@ -31,7 +31,7 @@
   "rejected": "Abgelehnt",
   "open": "Offen",
   "cantons_heading": "Nach Kanton",
-  "cantons_hint": "Jedes Quadrat ist ein Kanton, ungefähr dort, wo er liegt. Wähle eine Vorlage und was die Karte zeigen soll. Tippe auf einen Kanton für seine Werte.",
+  "cantons_hint": "Wähle eine Vorlage und was die Karte zeigen soll. Zeige auf einen Kanton oder tippe ihn an, um seine Werte zu sehen.",
   "cantons_proposal_label": "Vorlage",
   "canton_map_label": "Ja-Anteil pro Kanton, {source}, von {lo} bis {hi}",
   "proof_heading": "So lässt sich das überprüfen",
@@ -117,12 +117,12 @@
   "map_higher": "höher",
   "map_lower": "tiefer",
   "map_label_gap": "Abstand pro Kanton zwischen {a} und {b}, in Prozentpunkten",
-  "map_pick_hint": "Tippe auf einen Kanton, um alle seine Werte zu sehen.",
+  "map_pick_hint": "Zeige auf einen Kanton oder tippe ihn an, um seine Werte zu sehen.",
   "half_canton": "Halbkanton, zählt halb",
-  "map_half_note": "½ markiert einen Halbkanton. Er zählt beim Ständemehr halb.",
   "map_gap_sign": "Plus heisst, {a} liegt höher, Minus heisst, {b} liegt höher.",
   "step_under": "unter {hi}",
   "step_between": "{lo} bis {hi}",
   "step_from": "{lo} und mehr",
-  "points_word": "Punkte"
+  "points_word": "Punkte",
+  "map_source": "Grenzen: Bundesamt für Landestopografie swisstopo."
 }
