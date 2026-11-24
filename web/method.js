@@ -1,12 +1,11 @@
 // Method and findings page.
-// Text: i18n/method.<language>.json (English and German; French and Italian readers get English).
+// Text: i18n/method.<language>.json (German and English).
 // Numbers: data/method.json and data/frozen.json, written by src/export_web.py from the output
 // files. No number of ours is written in this file, in the HTML or in the text files: the text
 // holds placeholders like {personas} that are filled here.
 
-const LANGS = ["de", "fr", "it", "en"];
-const TEXT_LANGS = ["de", "en"];
-const LOCALE = { de: "de-CH", fr: "fr-FR", it: "it-IT", en: "en-GB" };
+const LANGS = ["de", "en"];
+const LOCALE = { de: "de-CH", en: "en-GB" };
 
 async function getJson(path) {
   try {
@@ -61,14 +60,13 @@ function table(head, rows, note) {
 }
 
 function render(lang, base, text, data, frozen) {
-  const textLang = TEXT_LANGS.includes(lang) ? lang : "en";
-  const num = (digits) => new Intl.NumberFormat(LOCALE[textLang], { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const num = (digits) => new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const d1 = (v) => num(1).format(v), d2 = (v) => num(2).format(v), d0 = (v) => num(0).format(v);
   const signed = (v) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + d1(Math.abs(v));
   const L = text.labels;
   const bt = data.backtest, to = data.turnout, m = data.model;
   const effect = Object.fromEntries(to.effect.map((e) => [e.type, e]));
-  const when = frozen?.frozen_at ? new Intl.DateTimeFormat(LOCALE[textLang], {
+  const when = frozen?.frozen_at ? new Intl.DateTimeFormat(LOCALE[lang], {
     day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Zurich",
   }).format(new Date(frozen.frozen_at)) : "";
   const values = {
@@ -90,7 +88,7 @@ function render(lang, base, text, data, frozen) {
       { cells: [L.baseline_legal_form, "", d1(m.test.baseline_legal_form)] },
     ], L.table_note_points),
     backtest_votes: () => table([L.vote, L.result, L.poll, L.silicon, L.model],
-      bt.votes.map((v) => ({ cells: [`${v.title[textLang] ?? v.title.en} (${v.date.slice(0, 7)})`, d1(v.actual), d1(v.poll), d1(v.silicon), d1(v.model)] }))),
+      bt.votes.map((v) => ({ cells: [`${v.title[lang] ?? v.title.en} (${v.date.slice(0, 7)})`, d1(v.actual), d1(v.poll), d1(v.silicon), d1(v.model)] }))),
     backtest_summary: () => table([L.error, L.poll, L.silicon, L.model],
       [["all_nine", bt.all], ["initiatives", bt.initiatives], ["clean", bt.clean]]
         .map(([k, g]) => ({ cells: [L[k], d1(g.poll), d1(g.silicon), d1(g.model)] })), L.table_note_points),
@@ -101,14 +99,10 @@ function render(lang, base, text, data, frozen) {
         .map((k) => ({ cells: [L[k], d0(effect[k].n), `${signed(effect[k].yes_points_per_turnout_point)} ${L.points}`] }))),
   };
 
-  document.documentElement.lang = textLang;
+  document.documentElement.lang = lang;
   document.title = text.page_title;
   document.getElementById("headline").textContent = text.headline;
   document.getElementById("lede").textContent = text.lede;
-  const note = document.getElementById("fallback-note");
-  note.textContent = base.method_fallback_note || "";
-  note.hidden = !base.method_fallback_note;
-  note.lang = lang;
   document.getElementById("toc-title").textContent = text.contents;
   document.getElementById("footer").textContent = base.footer || "";
   document.getElementById("languages").setAttribute("aria-label", base.language_label || "Language");
@@ -143,9 +137,8 @@ function render(lang, base, text, data, frozen) {
 }
 
 async function show(lang, remember) {
-  const textLang = TEXT_LANGS.includes(lang) ? lang : "en";
   const [base, text, data, frozen] = await Promise.all([
-    getJson(`i18n/${lang}.json`), getJson(`i18n/method.${textLang}.json`), getJson("data/method.json"), getJson("data/frozen.json"),
+    getJson(`i18n/${lang}.json`), getJson(`i18n/method.${lang}.json`), getJson("data/method.json"), getJson("data/frozen.json"),
   ]);
   if (!base || !text || !data) {
     document.getElementById("headline").textContent = base?.error_title || "The page could not load its data";

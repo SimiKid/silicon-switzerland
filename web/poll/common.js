@@ -1,8 +1,8 @@
 // Helpers shared by the phone page (poll.js) and the presenter page (present.js).
 // Language choice works as on the main site: ?lang=, then the stored choice, then the browser.
 
-export const LANGS = ["de", "fr", "it", "en"];
-export const LOCALE = { de: "de-CH", fr: "fr-FR", it: "it-IT", en: "en-GB" };
+export const LANGS = ["de", "en"];
+export const LOCALE = { de: "de-CH", en: "en-GB" };
 export const TIME_ZONE = "Europe/Zurich";
 export const API = "/api/poll"; // same host, Traefik sends /api to the poll container
 

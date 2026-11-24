@@ -3,8 +3,8 @@
 // data/results.json (exists only after the vote) and i18n/<language>.json for the interface text.
 // No number is written in this file or in the HTML. The file formats are in docs/frontend.md.
 
-const LANGS = ["de", "fr", "it", "en"];
-const LOCALE = { de: "de-CH", fr: "fr-FR", it: "it-IT", en: "en-GB" }; // fr-CH and it-CH put a comma after the weekday
+const LANGS = ["de", "en"];
+const LOCALE = { de: "de-CH", en: "en-GB" };
 const TIME_ZONE = "Europe/Zurich";
 const ROWS = ["silicon", "model", "poll"]; // order of the estimates under the official result
 const SOURCES = ["silicon", "model", "result"]; // what the canton map can show

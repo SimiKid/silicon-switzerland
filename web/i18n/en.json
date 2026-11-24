@@ -68,7 +68,6 @@
   "nav_results": "Results",
   "nav_method": "Method",
   "nav_personas": "Simulated voters",
-  "method_fallback_note": "",
   "overview_heading": "At a glance",
   "overview_hint": "Yes share in percent. Blue means accepted, red means rejected. A proposal with a canton majority needs both the voters and the cantons.",
   "col_proposal": "Proposal",

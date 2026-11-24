@@ -132,6 +132,12 @@ its decision rests on the voters alone. For the official result `accepted` from 
 
 ## Pages and navigation
 
+**Languages: German and English.** French and Italian were removed on 24 November 2026 (decision
+in `docs/decisions.md`): nobody had checked those texts, and the method page never existed in
+them. A link with `?lang=fr` or `?lang=it` falls back to the reader's browser language if that is
+German or English, otherwise to English. The official French and Italian names of the proposals
+stay in `config/proposals.yaml`.
+
 Three pages share one navigation under the project name: Results (`index.html`), Method
 (`method.html`) and Simulated voters (`personas.html`, shown once the predictions are frozen).
 Every link carries the chosen language.
@@ -156,9 +162,8 @@ Every link carries the chosen language.
 ### Method and findings page
 
 `method.html` explains both approaches, the rules, the backtest, the 25 ideas that did not help,
-turnout, limits and sources. Text in `web/i18n/method.en.json` and `method.de.json`; French and
-Italian readers get the English text with a one-line note, because nobody has checked a French
-or Italian version. The text holds placeholders like `{personas}`; every number comes from
+turnout, limits and sources. Text in `web/i18n/method.en.json` and `method.de.json`. The text
+holds placeholders like `{personas}`; every number comes from
 `web/data/method.json` (written by `src/export_web.py` from the files in `outputs/`) or from
 `frozen.json`. Run `uv run python -m src.export_web` after any change to the outputs.
 

@@ -8,14 +8,10 @@
       "order": 1,
       "title": {
         "de": "Bundesbeschluss über die Zusatzfinanzierung der AHV durch eine Erhöhung der Mehrwertsteuer",
-        "fr": "Arrêté fédéral sur le financement additionnel de l’AVS par le biais d’un relèvement de la TVA",
-        "it": "Decreto federale sul finanziamento supplementare dell’AVS mediante l’aumento dell’imposta sul valore aggiunto",
         "en": "Federal Decree on Additional Funding for OASI Pensions by increasing the Rate of VAT"
       },
       "short": {
-        "de": "AHV-Zusatzfinanzierung",
-        "fr": "Financement additionnel de l’AVS",
-        "it": "Finanziamento supplementare dell’AVS"
+        "de": "AHV-Zusatzfinanzierung"
       },
       "legal_form": "mandatory_referendum",
       "double_majority": true
@@ -25,14 +21,10 @@
       "order": 2,
       "title": {
         "de": "Volksinitiative «Für eine Einschränkung von Feuerwerk»",
-        "fr": "Initiative populaire « Pour une limitation des feux d’artifice »",
-        "it": "Iniziativa popolare «Per una limitazione dei fuochi d’artificio»",
         "en": "Popular initiative ‘For a restriction on fireworks’"
       },
       "short": {
-        "de": "Feuerwerksinitiative",
-        "fr": "Initiative sur les feux d’artifice",
-        "it": "Iniziativa sui fuochi d’artificio"
+        "de": "Feuerwerksinitiative"
       },
       "legal_form": "popular_initiative",
       "double_majority": true
@@ -42,14 +34,10 @@
       "order": 3,
       "title": {
         "de": "Volksinitiative «Ja zu fairen Bundessteuern auch für Ehepaare – Diskriminierung der Ehe endlich abschaffen!»",
-        "fr": "Initiative populaire « Oui à des impôts fédéraux équitables pour les couples mariés – Pour enfin en finir avec la discrimination du mariage ! »",
-        "it": "Iniziativa popolare «Sì a imposte federali eque anche per i coniugi – Basta con la discriminazione del matrimonio!»",
         "en": "Popular initiative ‘Yes to fair federal taxes for married couples, finally ending discrimination against marriage!’"
       },
       "short": {
-        "de": "Ehepaarbesteuerung",
-        "fr": "Imposition des couples mariés",
-        "it": "Imposizione dei coniugi"
+        "de": "Ehepaarbesteuerung"
       },
       "legal_form": "popular_initiative",
       "double_majority": true
@@ -59,14 +47,10 @@
       "order": 4,
       "title": {
         "de": "Änderung des Bundesgesetzes über das Kriegsmaterial (KMG)",
-        "fr": "Modification de la loi fédérale sur le matériel de guerre (LFMG)",
-        "it": "Modifica della legge federale sul materiale bellico (LMB)",
         "en": "Amendment to the War Materiel Act"
       },
       "short": {
-        "de": "Kriegsmaterialgesetz",
-        "fr": "Loi fédérale sur le matériel de guerre",
-        "it": "Legge federale sul materiale bellico"
+        "de": "Kriegsmaterialgesetz"
       },
       "legal_form": "optional_referendum",
       "double_majority": false

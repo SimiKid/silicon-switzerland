@@ -41,7 +41,7 @@ from src.silicon import parse_answer
 WEB = Path("web/data")
 FROZEN = Path("predictions/frozen_2026-11-27.json")
 BFS = Path("data/raw/bfs/sd-t-17-02-20261129-eidgAbstimmung.json")
-LANGS = ["de", "fr", "it", "en"]
+LANGS = ["de", "en"]   # the site is in German and English since 24 November 2026
 
 # Official silicon run (CLAUDE.md, method rules)
 PERSONAS_FILE = Path("data/processed/personas_final_v4.csv")
@@ -394,7 +394,7 @@ def main() -> None:
             "id": p["id"],
             "order": p["order"],
             "title": {lang: titles[lang] for lang in LANGS},
-            "short": dict(p["short_official"]),
+            "short": {lang: p["short_official"][lang] for lang in LANGS if lang in p["short_official"]},
             "legal_form": p["legal_form"],
             "double_majority": bool(p["double_majority"]),
         })
