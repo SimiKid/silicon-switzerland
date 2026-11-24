@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <title>Class poll · Silicon Switzerland</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23d52b1e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="poll.css">
+</head>
+<body class="poll-phone">
+  <main>
+    <div class="topbar">
+      <p class="project">Silicon Switzerland</p>
+      <nav class="languages" id="languages" aria-label="Language" data-i18n-label="language_label">
+        <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
+        <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
+        <button type="button" data-lang="it" lang="it" aria-label="Italiano">IT</button>
+        <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+      </nav>
+    </div>
+
+    <form id="poll" novalidate>
+      <section class="step" id="step-about" aria-labelledby="about-title" hidden>
+        <p class="step-label" data-i18n="step1_label"></p>
+        <h1 id="about-title" tabindex="-1" data-i18n="step1_title"></h1>
+        <p class="hint" data-i18n="step1_hint"></p>
+        <div id="questions"></div>
+        <p class="privacy" data-i18n="privacy"></p>
+        <p class="form-msg" id="about-msg" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" class="button primary" id="to-vote" data-i18n="next"></button>
+        </div>
+      </section>
+
+      <section class="step" id="step-vote" aria-labelledby="vote-title" hidden>
+        <p class="step-label" data-i18n="step2_label"></p>
+        <h1 id="vote-title" tabindex="-1" data-i18n="step2_title"></h1>
+        <p class="hint" id="vote-hint"></p>
+        <ol class="votes" id="votes"></ol>
+        <p class="form-msg" id="vote-msg" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" class="button secondary" id="back" data-i18n="back"></button>
+          <button type="submit" class="button primary" id="send" data-i18n="send"></button>
+        </div>
+      </section>
+    </form>
+
+    <section class="step thanks" id="step-thanks" aria-labelledby="thanks-title" hidden>
+      <span class="thanks-dot" aria-hidden="true"></span>
+      <h1 id="thanks-title" tabindex="-1" data-i18n="thanks_title"></h1>
+      <p class="lede" data-i18n="thanks_detail"></p>
+    </section>
+
+    <section class="step" id="step-error" hidden>
+      <h1 data-i18n="error_title">The poll could not load</h1>
+      <p class="hint" data-i18n="error_detail">Reload the page.</p>
+    </section>
+  </main>
+  <noscript><p style="padding:20px">This poll needs JavaScript.</p></noscript>
+  <script type="module" src="poll.js"></script>
+</body>
+</html>

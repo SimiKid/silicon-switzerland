@@ -3,3 +3,5 @@
 data
 outputs
 .claude
+# local class poll answers never go into an image
+api/data

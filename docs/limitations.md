@@ -135,6 +135,35 @@ Known weaknesses. Add to this file whenever one is found.
 - Its effect on the backtest is small (0.1 points on the national error, at most 0.7 points on one
   vote), because age and education change the persona answers much less than party and attitudes do.
 
+## Persona explorer (23 November)
+- 234 of the 12,000 reasons of the official run write some accents as two characters, for
+  example "Ă©" for "é" or "ĂȘ" for "ê": the UTF-8 bytes of the letter shown in a single-byte code
+  page. The model wrote them like that, in several code pages, often next to correct accents in the
+  same sentence. The cache stays unchanged. `src/export_web.py` repairs the explorer copy word by
+  word: a reading is used when it gives an accented French, German or Italian letter and the word
+  is known from the clean reasons, or it is the only reading and no known word contradicts it, or
+  the other pairs of the same reason point to its code page. 222 reasons are repaired, 12 keep
+  some pairs as written because no rule decides them (for example "mÃame" for "même").
+- About 20 further reasons contain single-character slips that are not double encoded, for
+  example "trÚs" for "très" or "mˆme" for "même". They are shown as written.
+- The mean yes probability in the explorer is a plain mean of the personas shown. It is not the
+  prediction, which weights cantons by their share of the votes and personas by turnout.
+
+## Class poll (23 November)
+- One answer per phone is enforced only by the browser (`localStorage`). A private window or a
+  second browser can answer again. By design there is no IP or device check.
+- The summary is public. Someone who reads it just before and just after a single new answer
+  learns that person's votes, and from the change in the prediction roughly their cell. Rounding
+  the prediction to whole percent makes this harder but does not prevent it. Closing the poll
+  before the results are revealed would prevent it and is not built.
+- The class is not a sample of Swiss voters, and many classmates cannot vote in Switzerland. The
+  comparison with the national result illustrates the method and measures nothing.
+- The predicted class vote rests on three coarse categories. Everything else about a person is
+  ignored, and the cells `abroad` and "rather not say" have no persona counterpart; what they
+  contain is a modelling choice.
+- Access logs of the reverse proxy (Traefik) on the server are outside the poll code. If they
+  are switched on, they hold IP addresses of the requests to `/api`.
+
 ## Added on 23 November (statistical model)
 - Five improvements were tried and none beat the simple model measurably (docs/model_handover.md).
   The average miss of about 8 points is close to what published poll-free models achieve.
