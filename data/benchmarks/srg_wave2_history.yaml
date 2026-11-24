@@ -1,0 +1,55 @@
+# Second SRG poll (gfs.bern) for the nine backtest votes of 2025 and 2026.
+# BENCHMARK ONLY. Never an input to the persona prompts or the statistical model.
+# Collected on 2026-11-24 from the SRF articles saved in data/raw/srg/ (docs/data_sources.md).
+# yes and no include "definitely" and "rather". Values in percent of respondents.
+# how: "stated" = both shares are in the article text. Otherwise the note says how the missing
+# share was obtained; SRF shows it only in a chart that a script cannot read.
+
+conversion_rule: "poll_yes_share = yes_pct / (yes_pct + no_pct)"   # same rule as srg_wave2.yaml
+
+polls:
+  "677":
+    yes_pct: 37
+    no_pct: 61
+    how: stated
+    raw_file: data/raw/srg/srf_wave2_history_2025-02-09.html
+  "678":
+    yes_pct: 51
+    no_pct: 45
+    how: "yes stated. no derived: 33 in the first poll (srf_wave1_history_anr678.html) plus the stated rise of 12 points"
+    raw_file: data/raw/srg/srf_wave2_history_anr678.html
+  "679":
+    yes_pct: 59
+    no_pct: 38
+    how: "yes stated. no derived: 100 minus yes minus the stated 3 percent undecided"
+    raw_file: data/raw/srg/srf_wave2_history_anr679.html
+  "680":
+    yes_pct: 32
+    no_pct: 64
+    how: stated
+    raw_file: data/raw/srg/srf_wave2_history_anr680.html
+  "681":
+    yes_pct: 30
+    no_pct: 68
+    how: "no stated by SRF. yes from the Bilanz report on the same poll (bilanz_wave2_history_anr681.html), which states 30 and 68"
+    raw_file: data/raw/srg/srf_wave2_history_anr681.html
+  "686":
+    yes_pct: 45
+    no_pct: 52
+    how: stated
+    raw_file: data/raw/srg/srf_wave2_history_2026-06-14.html
+  "687":
+    yes_pct: 48
+    no_pct: 46
+    how: stated
+    raw_file: data/raw/srg/srf_wave2_history_2026-06-14.html
+  "688":
+    yes_pct: 34
+    no_pct: 63
+    how: stated
+    raw_file: data/raw/srg/srf_wave2_history_anr688.html
+  "689":
+    yes_pct: 33
+    no_pct: 64
+    how: stated
+    raw_file: data/raw/srg/srf_wave2_history_anr689.html
