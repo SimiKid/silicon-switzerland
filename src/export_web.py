@@ -365,6 +365,41 @@ def write_method() -> None:
     print(f"wrote {WEB / 'method.json'}")
 
 
+# ---------------------------------------------------------------- fresh styles and scripts after a deploy
+
+ASSET_REF = re.compile(r'(?P<attr>href|src)="(?P<path>[^"?]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"')
+
+
+def stamp_assets(site: Path) -> int:
+    """Write a version into every link to a style sheet or script of ours: styles.css?v=<hash>.
+
+    Browsers keep style sheets and scripts for a while. Without a version, a reader can get the
+    new page with the old script after a deploy. The version is the start of the file's SHA-256,
+    so it changes exactly when the file changes.
+
+    Args:
+        site: The folder that is served (web/).
+
+    Returns:
+        The number of HTML files that changed.
+    """
+    import hashlib
+
+    changed = 0
+    for page in sorted(site.glob("*.html")) + sorted(site.glob("*/*.html")):
+        def stamp(m: re.Match) -> str:
+            target = (page.parent / m["path"]).resolve()
+            if not target.is_file():
+                raise ValueError(f"{page}: {m['path']} does not exist")
+            return f'{m["attr"]}="{m["path"]}?v={hashlib.sha256(target.read_bytes()).hexdigest()[:10]}"'
+        old_text = page.read_text()
+        new_text = ASSET_REF.sub(stamp, old_text)
+        if new_text != old_text:
+            page.write_text(new_text)
+            changed += 1
+    return changed
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Write the JSON files the web pages read.")
     ap.add_argument("--personas-preview", type=Path, metavar="DIR",
@@ -409,6 +444,7 @@ def main() -> None:
     (WEB / "proposals.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {WEB / 'proposals.json'} ({len(proposals)} proposals, languages {', '.join(LANGS)})")
     write_method()
+    print(f"stamped styles and scripts in {stamp_assets(WEB.parent)} HTML files")
     if FROZEN.exists():
         shutil.copyfile(FROZEN, WEB / "frozen.json")
         print(f"copied {FROZEN} -> {WEB / 'frozen.json'}")
