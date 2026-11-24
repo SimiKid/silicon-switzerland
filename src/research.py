@@ -199,6 +199,17 @@ def forward(d: pd.DataFrame, vc: pd.DataFrame, cols: list[str], extra: list[str]
     return pd.DataFrame(rows)
 
 
+def check_official(base: pd.DataFrame) -> None:
+    """Stop unless `base` equals the official forward forecasts (outputs/statmodel_forward.csv)."""
+    official = pd.read_csv("outputs/statmodel_forward.csv", dtype={"anr": str})
+    check = base.merge(official[["anr", "pred"]].assign(anr=lambda x: x["anr"].str.replace(r"\.0$", "", regex=True)),
+                       on="anr", suffixes=("", "_official"))
+    worst = float((check["pred"] - check["pred_official"]).abs().max())
+    print(f"check: research loop against the official forward file on {len(check)} votes, largest difference {worst:.6f}")
+    if len(check) != len(base) or worst > 1e-6:
+        raise SystemExit("the research loop does not reproduce the official model; stop")
+
+
 def period(res: pd.DataFrame, span: tuple[str, str]) -> pd.DataFrame:
     return res[(res["date"] >= span[0]) & (res["date"] < span[1])]
 
@@ -257,13 +268,7 @@ def run_yes() -> pd.DataFrame:
     d, vc = extended_design()
     cols = feature_columns(d, "full")
     base = forward(d, vc, cols, [])
-    official = pd.read_csv("outputs/statmodel_forward.csv", dtype={"anr": str})
-    check = base.merge(official[["anr", "pred"]].assign(anr=lambda x: x["anr"].str.replace(r"\.0$", "", regex=True)),
-                       on="anr", suffixes=("", "_official"))
-    worst = float((check["pred"] - check["pred_official"]).abs().max())
-    print(f"check: research loop against the official forward file on {len(check)} votes, largest difference {worst:.6f}")
-    if len(check) != len(base) or worst > 1e-6:
-        raise SystemExit("the research loop does not reproduce the official model; stop")
+    check_official(base)
     rows = [score("official", "the official model", base, base)]
     preds = base[["anr", "date", "legal_form", "actual", "pred"]].rename(columns={"pred": "official"})
     extras_all: list[str] = []
@@ -630,6 +635,76 @@ def run_field_shift() -> pd.DataFrame:
     return table
 
 
+# ---------------------------------------------------------------- categories of proposals
+
+def run_categories() -> pd.DataFrame:
+    """Do finer or more categories of proposals improve the model? The official model has the 12
+    first-level policy fields of Swissvotes (columns pa_*), alone and x French-speaking and x urban."""
+    d, vc = extended_design()
+    cols = feature_columns(d, "full")   # fixed here: feature_columns takes every column that starts with pa_
+    r = pd.read_csv(RAW / "swissvotes" / "swissvotes_dataset.csv", sep=";", encoding="utf-8-sig", dtype=str)
+    r = r.set_index("anr")
+    known = lambda c: r[c].where(r[c].notna() & ~r[c].isin([".", ""]))
+    extra: dict[str, pd.Series] = {}
+    second = known("d1e2")
+    for code in sorted(second.dropna().unique()):
+        extra[f"second_{code}"] = (second == code).astype(float)
+    touches = pd.concat([known(c) for c in ("d1e1", "d2e1", "d3e1")], axis=1)
+    for k in range(1, 13):
+        extra[f"touch_{k}"] = (touches == str(k)).any(axis=1).astype(float)
+    d = d.merge(pd.DataFrame(extra).reset_index(), on="anr", how="left")
+    for k in range(1, 13):
+        d[f"field_{k}_x_ini"] = d[f"pa_{k}"] * d["lf_popular_initiative"]
+        d[f"field_{k}_x_fc"] = d[f"pa_{k}"] * d["fc_yes"]
+    d = d.copy()
+    base = forward(d, vc, cols, [])
+    check_official(base)
+    no_fields = forward(d, vc, [c for c in cols if not c.startswith("pa_")], [])
+    rows = [score("official", "12 policy fields, alone and x French-speaking and x urban", base, base),
+            score("no_policy_fields", "the official model without any policy field", base, no_fields)]
+    keep = base[["anr", "date", "legal_form", "actual", "pred"]].rename(columns={"pred": "official"})
+    keep = keep.merge(no_fields[["anr", "pred"]].rename(columns={"pred": "no_policy_fields"}), on="anr")
+    sets = {
+        "second_level": ("plus the 45 second-level fields", [c for c in d.columns if c.startswith("second_")]),
+        "all_assigned_fields": ("plus: touches field k, over all up to three assigned fields",
+                                [f"touch_{k}" for k in range(1, 13)]),
+        "field_x_initiative": ("plus each field x popular initiative", [f"field_{k}_x_ini" for k in range(1, 13)]),
+        "field_x_federal_council": ("plus each field x Federal Council yes", [f"field_{k}_x_fc" for k in range(1, 13)]),
+    }
+    for name, (what, cols_extra) in sets.items():
+        cand = forward(d, vc, cols, cols_extra)
+        rows.append(score(name, what, base, cand))
+        keep = keep.merge(cand[["anr", "pred"]].rename(columns={"pred": name}), on="anr")
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "categories.csv", index=False)
+    keep.to_csv(OUT / "categories_forward.csv", index=False)
+    show = ["candidate", "sel_mae", "sel_gain", "sel_gain_lo", "sel_gain_hi", "test_mae", "test_gain", "test_hit", "verdict"]
+    print(table[show].round(2).to_string(index=False))
+    # what the second-level variant would forecast for 29 November 2026 (information only, not official)
+    second_cols = sets["second_level"][1]
+    train = d.dropna(subset=["yes_share"] + cols)
+    train = train[train["date"] >= f"{WINDOW}-01-01"]
+    m_off, m_sec = fit(train, cols, ALPHA), fit(train, cols + second_cols, ALPHA)
+    w = canton_weights(vc, before="2026-11-29")
+    earlier = train.drop_duplicates("anr")["anr"].map(second)
+    out = []
+    for anr, g in d[d["date"] == "2026-11-29"].groupby("anr"):
+        nat = lambda m, c: national_from_cantons(pd.Series(inv_logit(m.predict(g[c].to_numpy())), index=g["canton"]), w)
+        out.append({"anr": anr, "second_level_field": second[anr], "earlier_votes_in_field": int((earlier == second[anr]).sum()),
+                    "official": nat(m_off, cols), "with_second_level": nat(m_sec, cols + second_cols)})
+    variant = pd.DataFrame(out)
+    variant.to_csv(OUT / "categories_second_level_2026-11-29.csv", index=False)
+    print(variant.round(1).to_string(index=False))
+    # error of the official model by first-level field, 2005 to 2026
+    votes, _ = load()
+    f = base.merge(votes[["anr", "policy_area"]], on="anr")
+    f["error"] = f["pred"] - f["actual"]
+    by = f.groupby("policy_area")["error"].agg(n="size", mean_error="mean", mean_abs_error=lambda e: e.abs().mean())
+    by.to_csv(OUT / "error_by_policy_field.csv")
+    print(by.round(1).to_string())
+    return table
+
+
 # ---------------------------------------------------------------- turnout forecast for the site
 
 OFFICIAL_TURNOUT_MODEL = "structure_media_max"   # lowest forward error of the turnout models (docs/decisions.md)
@@ -646,7 +721,7 @@ def official_turnout() -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "describe", "all"])
+    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "describe", "all"])
     a = ap.parse_args()
     if a.part in ("yes", "all"):
         run_yes()
@@ -657,6 +732,8 @@ def main() -> None:
         run_model_class()
     if a.part in ("field", "all"):
         run_field_shift()
+    if a.part in ("categories", "all"):
+        run_categories()
     if a.part in ("describe", "all"):
         run_describe()
     if a.part in ("turnout", "all"):

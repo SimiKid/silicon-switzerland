@@ -6,7 +6,7 @@ and which decisions are open. Numbers come from `outputs/backtest_report.md` and
 
 ## Update, 24 November: research round with more data (branch `feat/statmodel-more-data`)
 
-Simone asked whether more data improves the statistical model. 15 candidates were tested under
+Simone asked whether more data improves the statistical model. 20 candidates were tested under
 rules written before each run: SMI, jobless rate, consumer sentiment, Council of States, signature
 speed, number of proposals, government camp, time trend, shift by policy field, gradient boosting,
 media tone and coverage, and turnout. None improves the forecast of the yes share by the 0.5

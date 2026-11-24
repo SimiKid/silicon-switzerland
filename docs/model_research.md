@@ -7,9 +7,12 @@ Code: `src/research.py`. Result files: `outputs/research/`. Rules: `docs/decisio
 
 ## Result in short
 
-- **The forecast of the yes share did not get better.** We tested 15 candidates. None lowers the
+- **The forecast of the yes share did not get better.** We tested 20 candidates. None lowers the
   error by the 0.5 points we set as the bar. The official model and its four forecasts are
   unchanged.
+- **Finer categories of proposals come closest.** With the 45 second-level policy fields the
+  error falls by 0.44 points, just under the bar. It would move the forecast for the AHV
+  financing from 56.5 to 51.3. See section 4b.
 - **The SMI has no measurable link to vote results.** Its correlation with the results is between
   0.00 and 0.05.
 - **Media coverage predicts turnout.** With the coverage of the most covered proposal of a date,
@@ -127,6 +130,51 @@ initiative".
 Robustness: we repeated the data candidates with a ten times weaker and a ten times stronger
 penalty. No verdict changes. The largest gain anywhere is 0.26 points (signature speed with the
 weak penalty), and it turns negative on 2018 to 2026.
+
+### 4b. Categories of proposals
+
+Simone asked on 24 November whether categorising the proposals improves the model. The official
+model already has categories: the 12 first-level policy fields of Swissvotes (state, foreign
+policy, security, economy, agriculture, public finances, energy, transport, environment, social
+policy, education, culture), each alone and times French-speaking and urban. Swissvotes also
+assigns 45 second-level fields, for example 10.2 social insurance, and up to three fields per
+proposal.
+
+| Candidate | Gain 2005 to 2017 | Range | Gain 2018 to 2026 | Outcomes right 2018 to 2026 | Verdict |
+|---|---|---|---|---|---|
+| Official model | | | | 80% | |
+| Without any policy field | 0.15 | -0.15 to 0.48 | -0.04 | 75% | no gain |
+| Plus the 45 second-level fields | **0.44** | -0.11 to 1.00 | 0.16 | 81% | no gain, just under the bar |
+| Plus all up to three assigned fields | -0.15 | -0.37 to 0.07 | 0.15 | 79% | no gain |
+| Plus each field times popular initiative | -0.07 | -0.32 to 0.14 | -0.23 | 73% | no gain |
+| Plus each field times Federal Council yes | 0.07 | -0.12 to 0.25 | -0.03 | 79% | no gain |
+
+- **The 12 broad fields are worth almost nothing.** Without them the model is as good as with
+  them. A field like "social policy" holds 55 votes that have little in common.
+- **The finer fields help a little.** The second level gains 0.44 points on 2005 to 2017 and 0.16
+  on 2018 to 2026. That is the largest gain of all 20 candidates, but it is under our bar of 0.5
+  and its range includes zero. By the rule it is "no gain".
+- **Where the gain comes from:** on the 23 social insurance votes since 2005 the official model
+  was 3.1 points too high on average. With the second-level fields this falls to 0.2.
+- A first run of this test had a bug: the new columns were picked up by the official model's own
+  feature list, so the comparison row was wrong (it showed 0.53 for the second level). The run
+  now stops unless the comparison row equals the official forecasts. The numbers above are from
+  the corrected run.
+
+What the second-level variant would forecast for 29 November
+(`outputs/research/categories_second_level_2026-11-29.csv`, information only, not official):
+
+| Proposal | Second-level field | Earlier votes in it | Official | With second level |
+|---|---|---|---|---|
+| 690 AHV financing by VAT | 10.2 social insurance | 42 | 56.5 | 51.3 |
+| 691 Fireworks initiative | 9.3 environment | 13 | 36.0 | 34.7 |
+| 692 Married couples initiative | 10.3 social questions | 25 | 43.6 | 48.0 |
+| 693 War Materiel Act | 2.6 foreign trade policy | 3 | 51.3 | 47.8 |
+
+The variant would turn the War Materiel Act from a narrow yes into a narrow no, on the basis of
+3 earlier votes in its field. That shows how fragile the finer level is. **Decision needed:** keep
+it out, or report it as a second sensitivity variant next to Ben's flags variant. It cannot
+become the official model under the rule we set.
 
 ### The SMI in detail
 
@@ -267,7 +315,7 @@ proposal.
 
 ## 9. For the presentation
 
-1. We asked what else could explain votes and tested 15 ideas under rules written down before
+1. We asked what else could explain votes and tested 20 ideas under rules written down before
    each run. None helped. A model without polls seems to stop at about 8 points error, and a
    published model of the same kind is at 8.4.
 2. The SMI says nothing about votes. That is a clean negative result.

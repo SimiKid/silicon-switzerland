@@ -180,7 +180,7 @@ Known weaknesses. Add to this file whenever one is found.
   (MAE 5.6 against 7.6), so the interval is probably too narrow.
 
 ## Model research round (24 November)
-- 15 candidates were tested on the same votes. Each had a rule written before its run, but with
+- 20 candidates were tested on the same votes. Each had a rule written before its run, but with
   that many tries one could pass by chance. None did.
 - The economic series (SMI, jobless rate, consumer sentiment) have one value per vote date, so
   they rest on 67 dates, not on 175 votes.

@@ -84,3 +84,6 @@ What was checked, against what, with what result.
 | 2026-11-24 | Tests | uv run pytest -q | 43 pass (2 new). |
 
 | 2026-11-24 | Turnout section on the dashboard | Local preview at 375 px with a temporary preview file built from today's outputs (deleted afterwards), English and German | Section shows the forecast 47.8 percent with the range 40 to 55, the bar fills to 47.8 percent of its width, no horizontal scroll. Hidden without a frozen file. French and Italian text not read by a native speaker. |
+| 2026-11-24 | Category test, comparison row | src/research.py categories, check against outputs/statmodel_forward.csv | First run failed this in hindsight: new columns named pa_* entered the official feature list (comparison row 8.67 and 7.87 instead of 8.62 and 7.63). Columns renamed, check added to this test, rerun: largest difference 0.000000. |
+| 2026-11-24 | Swissvotes policy field columns d1e1, d1e2, d2e1, d3e1 | codebook-de.pdf (extracted text) | Three levels (for example 10, 10.2, 10.21) and up to three fields per proposal. 12 first-level and 45 second-level fields in use since 1990, median 5 votes per second-level field. |
+
