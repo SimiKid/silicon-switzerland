@@ -286,7 +286,7 @@ MEDIA_CANDIDATES = {
 }
 
 
-def run_media(min_train: int = 25) -> pd.DataFrame:
+def run_media(min_train: int = 25, penalty: float = 1.0) -> pd.DataFrame:
     """Correct the official forward forecast with media features, forward in time, 2018 to 2026.
 
     For every vote date from 2018 on, a small linear model of the logit error is fitted on the
@@ -305,7 +305,7 @@ def run_media(min_train: int = 25) -> pd.DataFrame:
                 continue
             if feats:
                 ok = test.dropna(subset=feats)
-                model = Ridge(alpha=1.0).fit(train[feats].to_numpy(), train["resid"])
+                model = Ridge(alpha=penalty).fit(train[feats].to_numpy(), train["resid"])
                 corr = pd.Series(train["resid"].mean(), index=test.index)   # votes without the feature: shift only
                 if len(ok):
                     corr[ok.index] = model.predict(ok[feats].to_numpy())
@@ -325,8 +325,9 @@ def run_media(min_train: int = 25) -> pd.DataFrame:
             if preds is None else preds.merge(col, on="anr")
     table = pd.DataFrame(rows)
     OUT.mkdir(parents=True, exist_ok=True)
-    table.to_csv(OUT / "media_correction.csv", index=False)
-    preds.to_csv(OUT / "media_correction_forward.csv", index=False)
+    tag = "" if penalty == 1.0 else "_no_penalty"
+    table.to_csv(OUT / f"media_correction{tag}.csv", index=False)
+    preds.to_csv(OUT / f"media_correction{tag}_forward.csv", index=False)
     print(table.drop(columns="what").round(2).to_string(index=False))
     print(f"correlation of tone with the official model's logit error, all {len(have)} votes: "
           f"{have['tone'].corr(have['resid']):.2f}; with the real yes share: {have['tone'].corr(have['actual']):.2f}")
@@ -346,11 +347,13 @@ def turnout_frame() -> pd.DataFrame:
     v["camp_split"] = v[["yes_camp_national", "no_camp_national"]].min(axis=1)   # voter share of the smaller camp
     v["is_ini"] = (v["legal_form"] == "popular_initiative").astype(float)
     v["is_opt"] = (v["legal_form"] == "optional_referendum").astype(float)
+    v["sig_known"] = v["sig_speed"].notna() | (v["legal_form"] == "mandatory_referendum")
     g = v.groupby("date")
     t = pd.DataFrame({
         "turnout": g["turnout"].mean(), "n_proposals": g["anr"].nunique().astype(float),
         "n_ini": g["is_ini"].sum(), "n_opt": g["is_opt"].sum(),
-        "max_sig_log": np.log1p(g["sig_speed"].max()), "max_nr_split": g["nr_split"].max(),
+        # missing if any proposal with a signature collection has no speed yet (as for 29 November 2026)
+        "max_sig_log": np.log1p(g["sig_speed"].max().where(g["sig_known"].all())), "max_nr_split": g["nr_split"].max(),
         "max_camp_split": g["camp_split"].max(),
         "media_max": np.log(g["media_rel"].max()), "media_sum": np.log(g["media_rel"].sum(min_count=1)),
         "media_all": g["media_rel"].apply(lambda s: s.notna().all()),
@@ -419,6 +422,48 @@ def run_turnout() -> pd.DataFrame:
     table = pd.DataFrame(rows)
     table.to_csv(OUT / "turnout_models.csv", index=False)
     print(table.round(2).to_string(index=False))
+    # forecast for 29 November 2026 from the structure model (all dates from 1990). The media
+    # models need the fög coverage of the four proposals, which Swissvotes does not hold yet.
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    hist = t[(t["date"] >= "1990-01-01") & t["turnout"].notna() & t["lag8"].notna()]
+    nxt = t[t["date"] == "2026-11-29"]
+    means = hist[TURNOUT_BASE].mean()
+    m = make_pipeline(StandardScaler(), Ridge(alpha=1.0)).fit(hist[TURNOUT_BASE].fillna(means).to_numpy(), hist["turnout"])
+    err = pd.read_csv(OUT / "turnout_forward_structure.csv")
+    half = float(np.percentile((err["pred"] - err["actual"]).abs(), 80))
+    fc = float(m.predict(nxt[TURNOUT_BASE].fillna(means).to_numpy())[0])
+    pd.DataFrame([{"date": "2026-11-29", "model": "structure", "turnout_forecast": fc, "lo80": fc - half, "hi80": fc + half,
+                   "baseline_last8": float(nxt["lag8"].iloc[0]),
+                   "missing_inputs": ",".join(c for c in TURNOUT_BASE if nxt[c].isna().iloc[0])}]
+                 ).to_csv(OUT / "turnout_forecast_2026-11-29.csv", index=False)
+    print(f"29 November 2026, structure model: turnout {fc:.1f} percent (80 percent of past errors within {half:.1f} points); "
+          f"mean of the last eight dates {float(nxt['lag8'].iloc[0]):.1f}; inputs missing: "
+          f"{[c for c in TURNOUT_BASE if nxt[c].isna().iloc[0]]}")
+    # the same with media coverage. Swissvotes has no media numbers for 29 November yet; the fög
+    # interim report of 18 November 2026 lists all 74 proposals since September 2018 on one basis
+    # (nine weeks of the campaign). Relative coverage = items of a proposal divided by the median
+    # of the 70 earlier proposals in that list, which matches media_relative() if coverage after
+    # nine weeks relates to the median as it does after the full window.
+    fo = pd.read_csv("data/manual/foeg_interim_2026-11_resonance.csv")
+    now, before = fo[fo["vote_of_2026_11_29"] == 1], fo[fo["vote_of_2026_11_29"] == 0]
+    rel = now["media_items_9_weeks"] / before["media_items_9_weeks"].median()
+    x_now = nxt.assign(media_max=np.log(rel.max()), media_sum=np.log(rel.sum()))
+    out = []
+    for name in ("media_max_only", "structure_media_max", "structure_media_sum"):
+        feats = TURNOUT_MODELS[name][1]
+        mm = med[med["turnout"].notna() & med["lag8"].notna()]
+        means = mm[feats].mean()
+        mod = make_pipeline(StandardScaler(), Ridge(alpha=1.0)).fit(mm[feats].fillna(means).to_numpy(), mm["turnout"])
+        val = float(mod.predict(x_now[feats].fillna(means).to_numpy())[0])
+        e80 = float(np.percentile((keep[name] - keep["actual"]).abs(), 80))
+        out.append({"date": "2026-11-29", "model": name, "turnout_forecast": val, "lo80": val - e80, "hi80": val + e80,
+                    "n_training_dates": len(mm), "relative_coverage_top_proposal": float(rel.max()),
+                    "relative_coverage_sum": float(rel.sum())})
+        print(f"29 November 2026, {name}: turnout {val:.1f} percent (80 percent of past errors within {e80:.1f} points)")
+    pd.DataFrame(out).to_csv(OUT / "turnout_forecast_media_2026-11-29.csv", index=False)
+    print(f"relative coverage of the most covered proposal on 29 November: {rel.max():.2f} (1 = median proposal since 2018)")
     print(f"plain correlation, dates with media data: turnout with log coverage of the most covered proposal "
           f"{med['turnout'].corr(med['media_max']):.2f}, with the summed coverage {med['turnout'].corr(med['media_sum']):.2f}, "
           f"with the number of proposals {med['turnout'].corr(med['n_proposals']):.2f}")
@@ -448,14 +493,133 @@ def run_turnout_effect() -> pd.DataFrame:
     return table
 
 
+# ---------------------------------------------------------------- model class and penalty
+
+def run_model_class() -> pd.DataFrame:
+    """Gradient boosting on the official features, and the official ridge at a weaker and a
+    stronger penalty for every data candidate (robustness of the verdicts)."""
+    from sklearn.ensemble import HistGradientBoostingRegressor
+
+    global ALPHA
+    d, vc = extended_design()
+    cols = feature_columns(d, "full")
+    base = forward(d, vc, cols, [])
+    rows = [score("official", "ridge, penalty 3000", base, base)]
+    gb = forward(d, vc, cols, [], make_model=lambda: HistGradientBoostingRegressor(max_depth=3, random_state=0))
+    rows.append(score("gradient_boosting", "HistGradientBoostingRegressor, depth 3, defaults", base, gb))
+    gb.to_csv(OUT / "gradient_boosting_forward.csv", index=False)
+    official_alpha = ALPHA
+    for alpha in (300.0, 30000.0):
+        ALPHA = alpha
+        b = forward(d, vc, cols, [])
+        rows.append(score(f"ridge_{alpha:g}", f"official features, penalty {alpha:g}", base, b))
+        for name, (what, extra) in YES_CANDIDATES.items():
+            c = forward(d, vc, cols, extra)
+            r = score(f"{name}@{alpha:g}", f"{what}; against the ridge with penalty {alpha:g}", b, c)
+            r["verdict"] = "robustness only"
+            rows.append(r)
+    ALPHA = official_alpha
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "model_class.csv", index=False)
+    show = ["candidate", "sel_mae", "sel_gain", "sel_gain_lo", "sel_gain_hi", "test_mae", "test_gain", "test_hit", "verdict"]
+    print(table[show].round(2).to_string(index=False))
+    return table
+
+
+# ---------------------------------------------------------------- descriptive tables for the write-up
+
+def run_describe() -> None:
+    """What the official model leans on, where it misses, and how the economy relates to votes."""
+    d, vc = extended_design()
+    cols = feature_columns(d, "full")
+    train = d.dropna(subset=["yes_share"] + cols)
+    train = train[train["date"] >= f"{WINDOW}-01-01"]
+    model = fit(train, cols, ALPHA)
+    coef = pd.DataFrame({"feature": cols, "coefficient_per_sd_logit": model[-1].coef_})
+    coef = coef.reindex(coef["coefficient_per_sd_logit"].abs().sort_values(ascending=False).index)
+    coef.to_csv(OUT / "official_coefficients.csv", index=False)
+    print(coef.head(12).round(3).to_string(index=False))
+
+    f = pd.read_csv("outputs/statmodel_forward.csv", dtype={"anr": str}, parse_dates=["date"])
+    f["anr"] = f["anr"].str.replace(r"\.0$", "", regex=True)
+    votes, _ = load()
+    f = f.merge(votes[["anr", "title_en", "fc_pos"]], on="anr")
+    f["error"] = f["pred"] - f["actual"]
+    miss = f.reindex(f["error"].abs().sort_values(ascending=False).index).head(15)
+    miss[["anr", "date", "title_en", "legal_form", "actual", "pred", "error"]].to_csv(OUT / "largest_misses.csv", index=False)
+    print(miss[["anr", "date", "title_en", "actual", "pred", "error"]].round(1).to_string(index=False))
+
+    e = f.merge(date_features(f["date"]), on="date")
+    e["with_government"] = np.where(e["fc_pos"] == "yes", e["actual"], 100 - e["actual"])
+    rows = []
+    for c in ("smi_r12", "smi_r3", "jobless", "jobless_d12"):
+        ini = e[e["legal_form"] == "popular_initiative"]
+        rows.append({"series": c, "n_votes": len(e), "n_dates": e["date"].nunique(),
+                     "corr_with_share_voting_with_federal_council": e[c].corr(e["with_government"]),
+                     "corr_with_yes_share_of_initiatives": ini[c].corr(ini["actual"]),
+                     "corr_with_official_model_error": e[c].corr(e["error"])})
+    econ = pd.DataFrame(rows)
+    econ.to_csv(OUT / "economy_correlations.csv", index=False)
+    print(econ.round(2).to_string(index=False))
+
+
+# ---------------------------------------------------------------- shift by policy field
+
+def run_field_shift() -> pd.DataFrame:
+    """Correct each forecast by the mean past error of votes in the same policy field."""
+    d, vc = extended_design()
+    cols = feature_columns(d, "full")
+    r = forward(d, vc, cols, [], first_test="1995-01-01")
+    votes, _ = load()
+    r = r.merge(votes[["anr", "policy_area"]], on="anr").sort_values("date").reset_index(drop=True)
+    r["resid"] = logit(r["actual"]) - logit(r["pred"])
+
+    def shifted(by_form: bool) -> pd.Series:
+        out = []
+        for i, row in r.iterrows():
+            past = r[r["date"] < row["date"]]
+            field = past[past["policy_area"] == row["policy_area"]]
+            both = field[field["legal_form"] == row["legal_form"]]
+            if by_form and len(both) >= 5:
+                corr = both["resid"].mean()
+            elif len(field) >= 8:
+                corr = field["resid"].mean()
+            else:
+                corr = 0.0
+            out.append(float(inv_logit(logit(row["pred"]) + corr)))
+        return pd.Series(out, index=r.index)
+
+    base = r[["anr", "date", "legal_form", "actual", "pred", "canton_mae"]]
+    rows = [score("official", "the official model", base, base)]
+    keep = base.rename(columns={"pred": "official"})
+    for name, what, by_form in (("field_shift", "mean past error of the same policy field", False),
+                                ("field_and_form_shift", "mean past error of the same policy field and legal form", True)):
+        cand = base.assign(pred=shifted(by_form))
+        rows.append(score(name, what, base, cand))
+        keep = keep.merge(cand[["anr", "pred"]].rename(columns={"pred": name}), on="anr")
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "field_shift.csv", index=False)
+    keep[keep["date"] >= SEL[0]].drop(columns="canton_mae").to_csv(OUT / "field_shift_forward.csv", index=False)
+    show = ["candidate", "sel_mae", "sel_gain", "sel_gain_lo", "sel_gain_hi", "test_mae", "test_gain", "test_hit", "verdict"]
+    print(table[show].round(2).to_string(index=False))
+    return table
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("part", choices=["yes", "media", "turnout", "all"])
+    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "describe", "all"])
     a = ap.parse_args()
     if a.part in ("yes", "all"):
         run_yes()
     if a.part in ("media", "all"):
         run_media()
+        run_media(penalty=1e-9)
+    if a.part in ("model", "all"):
+        run_model_class()
+    if a.part in ("field", "all"):
+        run_field_shift()
+    if a.part in ("describe", "all"):
+        run_describe()
     if a.part in ("turnout", "all"):
         run_turnout()
         run_turnout_effect()
