@@ -155,6 +155,33 @@ Copyright SRF. Used as quoted figures with source.
 
 Values in `data/benchmarks/srg_wave2.yaml`.
 
+### Second SRG poll for the nine backtest votes (collected 2026-11-24)
+
+Benchmark only, like the poll above. Used by `src/poll_history.py` to see how far the poll was
+from the result on the votes of our backtest. Values in `data/benchmarks/srg_wave2_history.yaml`,
+with a note per vote on whether both shares are stated in the text. SRF shows the shares in a
+chart and often writes only one of them; for votes 678, 679 and 681 the other share is derived
+or taken from a second saved page (see the notes in the YAML file). `srf_wave2_history_2025-09-28.html`,
+`srf_wave2_history_2025-11-30.html`, `srf_wave2_history_2026-09-27.html` and
+`srf_wave1_history_anr681.html` were read but supply no number.
+
+| File | URL | SHA-256 |
+|---|---|---|
+| `srg/srf_wave2_history_2025-02-09.html` | https://www.srf.ch/news/schweiz/abstimmungen-9-februar-2025/umweltverantwortungsinitiative/klares-nein-in-srg-umfrage-umweltverantwortungsinitiative-droht-absturz-an-der-urne | `00d13c19efcb80477b4ff4d48f699d846f333c828fd8c4566937234dd1fa29f4` |
+| `srg/srf_wave2_history_2025-09-28.html` | https://www.srf.ch/news/schweiz/2-srg-umfrage-auf-einen-blick-beim-eigenmietwert-wird-es-spannend-die-e-id-ist-stabil-im-ja | `c11cb16c3cbfcf68e3da55c94d9f87d70a7d34b37cdce7f9908343df8962ad8e` |
+| `srg/srf_wave2_history_2025-11-30.html` | https://www.srf.ch/news/schweiz/abstimmungen-30-11-2025/2-srg-umfrage-auf-einen-blick-erbschaftssteuer-bleibt-im-tief-buergerdienst-kippt-ins-nein | `8c0db9d06d0970c94411b0e0657a44edd99b538beacf3d7e3f59679911a4b562` |
+| `srg/srf_wave2_history_2026-06-14.html` | https://www.srf.ch/news/schweiz/2-srg-umfrage-auf-einen-blick-nein-trend-bei-10-mio-schweiz-naegelkauen-beim-zivildienstgesetz | `0bfc9808d70c764426be271969a8377732f68c026529cd3cb0413ec4819c632a` |
+| `srg/srf_wave2_history_2026-09-27.html` | https://www.srf.ch/news/schweiz/2-srg-umfrage-auf-einen-blick-komfortable-nein-trends-bei-beiden-volksinitiativen | `c2b92e61e41bf5d054a3b7dabcdda0f3c213ee0b67baedeb5eabd396a8266060` |
+| `srg/srf_wave2_history_anr678.html` | https://www.srf.ch/news/schweiz/2-srg-umfrage-noch-51-prozent-abschaffung-des-eigenmietwerts-auf-der-kippe | `a8b7c335891d0caf72604af14d4c455c824b2fabd4f9a949e376b3dfd0c2c807` |
+| `srg/srf_wave2_history_anr679.html` | https://www.srf.ch/news/schweiz/2-srg-umfrage-ja-zur-e-id-bleibt-stabil-mehrheit-mit-gefestigter-meinung | `a4bd41b0a82296d77cd87f4f598b552fc76ba614a1082d7d3b59823ecfac3e30` |
+| `srg/srf_wave2_history_anr680.html` | https://www.srf.ch/news/2-srg-umfrage-aus-einem-patt-wird-ein-nein-zur-service-citoyen-initiative | `462bdb83190b47867268955ac38cf3257f9b2b4f25743efbfe23a3015132c13d` |
+| `srg/srf_wave2_history_anr681.html` | https://www.srf.ch/news/2-srg-umfrage-klares-verdikt-die-erbschaftssteuer-initiative-ist-chancenlos | `8afca94b7f00ffcd8c75759cf67c5acb0d9ade61116e5b51a5f6330217158700` |
+| `srg/srf_wave2_history_anr688.html` | https://www.srf.ch/news/schweiz/2-srg-umfrage-klarer-nein-trend-bei-der-neutralitaetsinitiative | `a13f0cda5a9e6533fc63c99116091da15dd106fd88041a8d3f43919f97881980` |
+| `srg/srf_wave2_history_anr689.html` | https://www.srf.ch/news/schweiz/2-srg-umfrage-ernaehrungsinitiative-verliert-deutlich-an-zustimmung | `ebfd8ce872ca768dbb94b16e0809e6a96af842c6eafc61f3e87e842d5561c04d` |
+| `srg/srf_wave1_history_anr678.html` | https://www.srf.ch/news/schweiz/abstimmung-ueber-eigenmietwert-klares-ja-mit-potenzial-fuer-ein-nein | `9ae3ddb445733c28d0c930c642b6711d119e447a426b279215bc5c1883dbcf44` |
+| `srg/srf_wave1_history_anr681.html` | https://www.srf.ch/news/1-srg-umfrage-der-erbschaftssteuer-initiative-droht-ein-fiasko | `ac3115690ccd8aa12dcaee8c063a3cd42f9cfd995568e83ee9dd8d624f358d38` |
+| `srg/bilanz_wave2_history_anr681.html` | https://www.bilanz.ch/unternehmen/juso-initiative-vor-historischer-niederlage-bei-abstimmung/pswm7wt | `572c331ea5b7a90daf4baf96a479e86050a342f3be1a2220dfdbcc3145d705d0` |
+
 ## Not obtained
 
 - The English admin.ch pages of the four proposals: the server answers scripted requests with

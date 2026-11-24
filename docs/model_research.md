@@ -392,6 +392,38 @@ Simone decided on 24 November to show the turnout forecast in both places, as a 
 - **On the site:** the section "Turnout" appears with the freeze, from the block `turnout` of the
   frozen file (`docs/frontend.md`). The real turnout is added with the results.
 
+## 10. How far off is the SRG poll?
+
+Simone asked on 24 November how far the SRG poll normally is from the result. The poll is our
+benchmark and never an input.
+
+**Published figure.** SRF wrote on 30 September 2025 that since 2020 the last polls of the two
+institutes (gfs.bern for SRG, LeeWas for Tamedia) were on average just under 5 points from the
+result. gfs.bern says it is stronger on proposals of the authorities than on initiatives.
+https://www.srf.ch/news/schweiz/umfragen-vor-abstimmungen-wie-zuverlaessig-sind-umfragen-vor-abstimmungen
+
+**Our own count on the nine backtest votes** (`uv run python -m src.poll_history`,
+`outputs/poll_backtest.csv`, poll numbers in `data/benchmarks/srg_wave2_history.yaml`). Poll
+converted by our fixed rule, yes divided by yes plus no.
+
+| Votes | SRG poll | Simulated voters | Statistical model |
+|---|---|---|---|
+| All nine | 7.0 | 6.0 | 5.6 |
+| Six initiatives | 7.8 | 6.2 | 6.8 |
+| Two clean votes (after the persona model's knowledge cutoff) | 5.9 | 7.8 | 3.1 |
+
+- The poll was 5.7 points too high on average. Initiatives lose support in the last weeks, and
+  the second poll is taken about three weeks before the vote. Its largest miss is the Service
+  Citoyen Initiative: 33 percent in the poll, 16 percent in the vote.
+- All three called all nine outcomes right.
+- With the raw yes share (undecided not shared out) the poll's error is 6.8. That measure gives
+  8.6 and 6.7 points for the E-ID and the imputed rental value, where SRF reported 9 and 7.
+- The comparison flatters the simulated voters: the persona model may know the result of seven
+  of these nine votes. On the two votes it cannot know, the poll (5.9) beats them (7.8). The
+  statistical model has no such advantage, since every forecast uses earlier votes only.
+- Nine votes, six of them initiatives that were all rejected, are a very small and one-sided
+  sample. It does not show that our approaches beat the poll in general.
+
 ## Reproduce
 
 ```bash
