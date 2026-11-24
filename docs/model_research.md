@@ -1,0 +1,288 @@
+# Model research round (24 November 2026)
+
+Question from Simone: can the model trained on past votes get better with more data? This file
+records what the literature says, which data we downloaded, what we tested and what came out.
+Code: `src/research.py`. Result files: `outputs/research/`. Rules: `docs/decisions.md`, rows of
+24 November, each written before its run.
+
+## Result in short
+
+- **The forecast of the yes share did not get better.** We tested 15 candidates. None lowers the
+  error by the 0.5 points we set as the bar. The official model and its four forecasts are
+  unchanged.
+- **The SMI has no measurable link to vote results.** Its correlation with the results is between
+  0.00 and 0.05.
+- **Media coverage predicts turnout.** With the coverage of the most covered proposal of a date,
+  the turnout error falls from 6.3 to 4.8 points (22 vote dates, 2018 to 2026). This confirms
+  Simone's idea and matches a 2025 study.
+- **Turnout shifts results in different directions by type of vote.** Higher turnout goes with
+  more yes for initiatives and less yes for referendums. But even the real turnout does not
+  improve the forecast of the yes share.
+- **Turnout forecast for 29 November: about 46 to 49 percent**, with a wide band of plus or minus
+  7 points. Media attention for this date is weak.
+- **The most promising lead is the tone of the media coverage.** It gains 0.4 points, which is
+  inside the noise. It also sits close to our rule against media forecasts, so it needs a decision.
+
+All of this rests on 175 past votes on 67 vote dates, and the four proposals of 29 November are a
+very small sample.
+
+## 1. What the literature says
+
+The papers were opened during the literature search on 24 November, unless marked "not opened".
+Effect sizes are as reported there. Reread a paper before quoting a number on a slide.
+
+### What moves the yes share
+
+| Factor | Finding | Source | In our model? |
+|---|---|---|---|
+| Size of the party coalition behind the government | The strongest documented factor. Even so, national models explain only about a quarter to a third of the variation. | Jaquet, Sciarini and Gava (2021), West European Politics, 323 votes 1981 to 2019. https://archive-ouverte.unige.ch/unige:148423 | Yes, as voter share of the yes and no camps. Tested again in their form: no gain. |
+| Yes share in the National Council | About half a point of popular yes share per point in the council. | Hessami (2016), Kyklos, 153 votes 1978 to 2010. https://kops.uni-konstanz.de/server/api/core/bitstreams/55fcd0f5-6012-44dd-bcd8-9017660f2b16/content | Yes. |
+| Campaign spending (newspaper ads) | Small effects. The government side usually outspends on initiatives. | Jaquet, Sciarini and Gava (2021) | No. The ad series in Swissvotes ends in 2023. |
+| Recommendations of associations | Mostly not significant. | Hessami (2016) | Ben tested them on 23 November: no gain. |
+| Turnout | 0.5 to 0.9 points less yes per point of turnout. | Hessami (2016) | Tested here, see section 6. |
+| Number of proposals on the day | With more proposals, voters follow Parliament more. | Stadelmann and Torgler (2013), PLoS ONE. Abstract only, not opened. | Tested here: no gain. |
+| Complexity of the proposal | Inverse U shape. Hand-coded from the booklets. | Hessami (2016) | Not tested, needs hand-coding. |
+| Economy | In California, good times lower support for redistribution. The effect depends on the topic. No study on a stock index and vote results was found. | Brunner, Ross and Washington (2011), abstract. https://www.nber.org/papers/w14091 | Tested here: no gain. |
+
+Other forecasts without polls: SwissRef (Jean-Luc Jucker) reports a mean error of 8.4 points and
+29 of 36 outcomes right, as of 27 September 2026 (self-reported, code not public,
+https://sites.google.com/view/jeanlucjucker/swissref). Our model misses by 7.6 points on 2018 to
+2026. An error of about 8 points seems to be what a model without polls reaches.
+
+### What moves turnout
+
+| Factor | Finding | Source |
+|---|---|---|
+| The most important proposal of the day | It drives turnout for all proposals of that day. Plus 8.4 points per standard deviation of the top proposal's importance. | Foellmi, Heim and Schmid (2025), Political Science Research and Methods, 68 vote days 1988 to 2016. https://www.cambridge.org/core/product/EC79C51B5ADD31C105AB16B80FA05752/core-reader |
+| Campaign intensity | Raises turnout, mostly among people who vote only sometimes. | Goldberg, Lanz and Sciarini (2019), Electoral Studies. Abstract. https://archive-ouverte.unige.ch/unige:112914 |
+
+Foellmi and co-authors measure importance in surveys after the vote. We use media coverage
+before the vote, which a forecast can use.
+
+## 2. Data we downloaded
+
+All files are in `data/raw/` with URL, date and SHA-256 in `docs/data_sources.md`.
+
+| Data | Source | Covers | Used for |
+|---|---|---|---|
+| SMI, daily | Swiss National Bank data portal, cube `capchstocki`, series `SMISMIDR` | 3 January 1989 to 13 November 2026 | SMI return over 3 and 12 months |
+| Jobless rate, monthly | Swiss National Bank data portal, cube `amarbma`, series `T1` | 1984 to October 2026 | Level and change over a year |
+| Consumer sentiment, quarterly | SECO (link on seco.admin.ch) | October 1972 to October 2026 | Level and change over a year |
+| Media coverage and tone per proposal | Swissvotes columns `mediares-tot`, `mediaton-tot` (from fög, University of Zurich) | 124 proposals, March 2013 to September 2026 | Media tests, turnout model |
+| Media coverage of the four proposals | fög interim report of 18 November 2026 (PDF), figure 1 | 74 proposals since September 2018, nine campaign weeks each | Turnout forecast for 29 November |
+| Turnout, signatures, proposals per date | Swissvotes columns `bet`, `sammeltempo`, `anzahl` | 1990 to 2026 | Turnout model and candidates |
+
+The 74 numbers from the fög figure were read from the PDF text by a script and stored in
+`data/manual/foeg_interim_2026-11_resonance.csv`. Check: they sum to 16,852, the total printed in
+the figure caption, and the four values match the method page of the report.
+
+Looked at and not used:
+
+- **Newspaper ads** (Swissvotes `inserate-*`): the series ends in June 2023.
+- **Campaign budgets** (Swissvotes `finanz-*`): only 23 proposals since 2024, and final accounts
+  come after the vote.
+- **GDELT, Wikipedia page views, Google Trends**: possible attention measures. Not downloaded,
+  because the fög series already measures media attention and is curated.
+- **Swissdox**: needs a licence.
+
+## 3. How we tested
+
+- Same forward validation as the official model. Every vote is forecast by a model trained only
+  on earlier votes. Window from 1990 and penalty 3000 as in the official model, no new tuning.
+- A candidate is "recommended" only if it lowers the mean absolute error on 2005 to 2017 by at
+  least 0.5 points and does not raise it on 2018 to 2026. Below 0.5 points, differences are noise.
+- Every feature uses only data that was public before the vote. Two tests guard this
+  (`tests/test_research.py`).
+- The research code first rebuilds the official forecasts and stops if they differ. They match
+  on all 175 votes.
+- "Gain" below is the official error minus the candidate's error on the same votes. Positive
+  means better. The range is a 90 percent interval from resampling vote dates.
+
+## 4. Results for the yes share
+
+Official model: error 8.62 points on 2005 to 2017 (100 votes), 7.63 on 2018 to 2026 (75 votes).
+
+| Candidate | Gain 2005 to 2017 | Range | Gain 2018 to 2026 | Verdict |
+|---|---|---|---|---|
+| SMI return over 12 months | -0.02 | -0.08 to 0.05 | 0.01 | no gain |
+| SMI return over 3 months | 0.01 | -0.15 to 0.17 | 0.13 | no gain |
+| Both SMI returns | -0.01 | -0.19 to 0.16 | 0.14 | no gain |
+| Jobless rate and its change | -0.07 | -0.19 to 0.05 | 0.03 | no gain |
+| Consumer sentiment and its change | -0.07 | -0.25 to 0.09 | -0.19 | no gain |
+| Number of proposals on the date | -0.07 | -0.13 to -0.02 | -0.02 | no gain |
+| Number of proposals times National Council share | -0.12 | -0.25 to 0.00 | -0.05 | no gain |
+| Size of the government camp | -0.09 | -0.40 to 0.21 | -0.11 | no gain |
+| Council of States yes share | 0.07 | 0.02 to 0.12 | 0.01 | no gain |
+| Signature speed | 0.10 | 0.00 to 0.20 | -0.03 | no gain |
+| Time trend | -0.12 | -0.25 to 0.01 | 0.10 | no gain |
+| Real turnout of the date (upper bound, not usable) | -0.31 | -0.55 to -0.08 | -0.04 | no gain |
+| All of the above at once (without the upper bound) | -0.07 | -0.49 to 0.32 | -0.04 | no gain |
+| Shift by policy field | -0.46 | -0.79 to -0.14 | -0.05 | no gain |
+| Shift by policy field and legal form | -0.42 | -0.82 to -0.02 | 0.16 | no gain |
+| Gradient boosting instead of ridge | -0.80 | -1.69 to 0.07 | -0.77 | no gain |
+
+Each economic series was entered alone, times "Federal Council recommends yes" and times "popular
+initiative".
+
+Robustness: we repeated the data candidates with a ten times weaker and a ten times stronger
+penalty. No verdict changes. The largest gain anywhere is 0.26 points (signature speed with the
+weak penalty), and it turns negative on 2018 to 2026.
+
+### The SMI in detail
+
+| Series | Correlation with the share voting with the Federal Council | With the yes share of initiatives | With the model's error |
+|---|---|---|---|
+| SMI, 12 months | 0.00 | 0.04 | -0.05 |
+| SMI, 3 months | 0.05 | 0.03 | -0.08 |
+| Jobless rate | -0.06 | 0.11 | -0.02 |
+| Jobless rate, change | -0.11 | 0.05 | 0.12 |
+
+175 votes on 67 vote dates, 2005 to 2026. The stock market and the labour market tell us nothing
+about how a vote ends. This fits the literature, where economic effects depend on the topic of a
+proposal and no study links a stock index to results.
+
+## 5. Media coverage and tone
+
+The fög series starts in 2013, so it cannot be tested on 2005 to 2017. We tested it as a
+correction of the official forecast, forward in time, on the 75 votes of 2018 to 2026. This is
+exploratory, because the same period serves to judge and to report.
+
+| Correction | Error | Gain | Range | Outcomes right |
+|---|---|---|---|---|
+| Official model | 7.63 | | | 80% |
+| Plain shift by the mean past error (no media) | 7.49 | 0.14 | -0.50 to 0.77 | 76% |
+| Tone of the coverage | 7.23 | 0.39 | -0.62 to 1.45 | 76% |
+| Tone, own slope for initiatives | 7.22 | 0.41 | -0.68 to 1.53 | 77% |
+| Amount of coverage | 7.49 | 0.13 | -0.36 to 0.64 | 75% |
+| Tone and amount | 7.35 | 0.27 | -0.52 to 1.05 | 77% |
+
+- The tone correlates 0.71 with the real yes share and 0.31 with the model's error. So it holds
+  information the model lacks, but most of it repeats what the party recommendations already say.
+- The gain of 0.4 points is below our bar and its range includes zero. By our rule it does not
+  become a variant.
+- A second run without the small penalty on the tone slope gives 0.35. It was run after the first
+  result was seen and is reported for that reason only.
+- **Decision needed:** the tone measures whether articles carry more arguments for or against. It
+  is not a forecast, but it is close to our rule "no media forecasts", and articles also report
+  polls. It was not used for any forecast. With more votes it may become useful.
+
+For 29 November the fög interim report gives a tone of +5 for the AHV financing, -1 for the War
+Materiel Act, -14 for the married couples initiative and -5 for the fireworks initiative. All four
+are close to zero, so a tone correction would move the forecasts very little.
+
+## 6. Turnout
+
+### Can we predict turnout?
+
+One number per vote date, since all proposals of a date have nearly the same turnout. The
+baseline is the mean turnout of the eight dates before.
+
+| Model | Period | Dates | Baseline error | Model error |
+|---|---|---|---|---|
+| Structure: past turnout, number and type of proposals, signature speed, split in Parliament and among parties | 2005 to 2017 | 40 | 6.4 | 5.8 |
+| Structure | 2018 to 2026 | 27 | 7.1 | 6.5 |
+| Structure, trained from 2013 | 2018 to 2026, dates with media data | 22 | 6.8 | 6.3 |
+| Structure plus coverage of the most covered proposal | same 22 dates | 22 | 6.8 | **4.8** |
+| Structure plus summed coverage of all proposals | same 22 dates | 22 | 6.8 | 5.1 |
+| Past turnout plus coverage of the most covered proposal | same 22 dates | 22 | 6.8 | 4.9 |
+
+- Without media the model barely beats the baseline. What is known from the proposals themselves
+  says little about turnout.
+- With media coverage the error falls by about a quarter. The correlation between forecast and
+  real turnout rises from 0.16 to 0.65.
+- The most covered proposal alone does as well as the sum. One hot proposal lifts the whole date,
+  as Simone expected and as Foellmi, Heim and Schmid (2025) found with survey data.
+- Limits: 22 dates. The media sample of fög changed three times, so we divide each count by the
+  median of earlier votes in the same sample period. Media coverage and turnout may both follow
+  how much people care, so this is a signal for a forecast, not proof of a cause.
+
+### Forecast for 29 November 2026
+
+fög writes that all four proposals get little attention. The AHV financing is the most covered
+one and ranks 29th of 74 proposals since 2018. Its coverage is 1.17 times the median proposal.
+
+| Model | Turnout forecast | 80 percent of past errors within |
+|---|---|---|
+| Past turnout plus top coverage | 45.5% | 7.2 points |
+| Structure plus top coverage | 47.8% | 7.3 points |
+| Structure plus summed coverage | 48.8% | 8.0 points |
+| Structure without media | 47.9% | 10.0 points |
+| Mean of the last eight dates | 47.7% | |
+
+So we expect a turnout of about 46 to 49 percent, an ordinary date. This uses the interim report
+(nine campaign weeks) under the assumption that the four proposals keep their position relative
+to the median until the end. The signature speed of the three proposals with a signature
+collection is not in Swissvotes yet and is replaced by the historical mean.
+
+### Does turnout change the result?
+
+Real turnout of the date against the real yes share, 2005 to 2026:
+
+| Type of vote | Votes | Correlation of turnout with the yes share | Yes points per point of turnout | Correlation with the model's error |
+|---|---|---|---|---|
+| Popular initiative | 85 | 0.32 | +0.51 | 0.29 |
+| Optional referendum | 66 | -0.16 | -0.23 | -0.17 |
+| Mandatory referendum | 14 | -0.33 | -0.58 | -0.20 |
+| All | 175 | -0.02 | -0.04 | 0.04 |
+
+- High turnout goes with more yes for initiatives and less yes for proposals of the authorities.
+  In both cases the side against the Federal Council gains. Hessami (2016) reports the negative
+  sign for all votes together.
+- These are loose links. Dates with high turnout are dates with a hot proposal, and hot proposals
+  differ from quiet ones in many ways.
+- The upper-bound test: we gave the model the real turnout of each date, which no forecast can
+  know. The error got worse (8.94 instead of 8.62 on 2005 to 2017). By our rule the predicted
+  turnout was therefore not tested as a feature.
+- For 29 November the expected turnout is ordinary, so there is no reason to move a forecast.
+
+## 7. Where the model misses
+
+`outputs/research/largest_misses.csv` lists the 15 largest errors since 2005. They are votes where
+the public went against the parties: the 13th AHV pension 2024 (58 percent yes, forecast 37), the
+minaret ban 2009, the rip-off initiative 2013, the pension reforms of 2010 and 2024 (27 and 33
+percent yes, forecasts 54 and 57). Pension votes appear several times.
+
+That matters for proposal 690, the VAT increase for the AHV. The three earlier VAT increases for
+social insurance all ended below the model's forecast:
+
+| Vote | Result | Forecast at the time | Difference |
+|---|---|---|---|
+| 2009, VAT for invalidity insurance | 54.6 | 62.8 | -8.2 |
+| 2017, VAT for old-age insurance | 50.0 | 54.9 | -4.9 |
+| 2022, VAT for old-age insurance | 55.1 | 61.2 | -6.1 |
+
+The official forecast for 690 is 56.5. Three votes are an anecdote, not a correction. We did test
+a general version of this idea (shift by policy field) and it made the model worse. But it is
+worth saying in the presentation that the model has been too optimistic on exactly this kind of
+proposal.
+
+## 8. What we did not test
+
+- **Complexity of the proposal** and **political camp of an initiative's sponsors**: both need
+  hand-coding of about 350 votes.
+- **Campaign spending**: no series that covers both the past and 29 November.
+- **Other attention measures** (GDELT, Wikipedia, Google Trends): would be a second opinion on
+  the fög series for the turnout model.
+- **Turnout per canton**: the turnout model is national only.
+
+## 9. For the presentation
+
+1. We asked what else could explain votes and tested 15 ideas under rules written down before
+   each run. None helped. A model without polls seems to stop at about 8 points error, and a
+   published model of the same kind is at 8.4.
+2. The SMI says nothing about votes. That is a clean negative result.
+3. Media coverage does predict how many people vote, and one hot proposal lifts the whole date.
+4. Higher turnout helps the side against the Federal Council, but it does not make the forecast
+   of the yes share better.
+5. The model cannot see the campaign. Its largest misses are votes where the public left the
+   party lines, and pension votes are among them.
+
+## Reproduce
+
+```bash
+uv run python -m src.download          # adds the SNB, SECO and fög files if missing
+uv run python -m src.research all      # all tests, about two minutes, writes outputs/research/
+uv run pytest -q
+```
+
+The 74 media counts in `data/manual/` were read from the fög PDF by a script on 24 November.

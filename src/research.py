@@ -57,6 +57,14 @@ def jobless_rate() -> pd.Series:
     return s
 
 
+def consumer_sentiment() -> pd.Series:
+    """SECO consumer sentiment index, quarterly, not seasonally adjusted (the adjusted series is
+    revised with later data), indexed by the survey month (January, April, July, October)."""
+    d = pd.read_csv(RAW / "seco" / "ks-seco.csv")
+    q = d[(d["structure"] == "ks_i63_index_q") & (d["type"] == "index") & (d["seas_adj"] == "na")]
+    return pd.Series(q["value"].to_numpy(), index=pd.PeriodIndex(q["date"], freq="M")).sort_index()
+
+
 def date_features(dates: pd.Series) -> pd.DataFrame:
     """Economic features per vote date, from data published before the vote.
 
@@ -65,7 +73,7 @@ def date_features(dates: pd.Series) -> pd.DataFrame:
     is published early in the next month, so two months back is always public), and its change
     over 12 months in percentage points.
     """
-    smi, job = smi_month_end(), jobless_rate()
+    smi, job, cs = smi_month_end(), jobless_rate(), consumer_sentiment()
     rows = []
     for day in sorted(pd.to_datetime(dates.unique())):
         m = pd.Period(day, freq="M")
@@ -73,7 +81,13 @@ def date_features(dates: pd.Series) -> pd.DataFrame:
             a, b = smi.get(m - 1), smi.get(m - 1 - k)
             return float(100.0 * (a / b - 1.0)) if a is not None and b is not None else np.nan
         j, j12 = job.get(m - 2), job.get(m - 14)
+        # consumer sentiment: last survey month at least one month before the vote month (the
+        # survey of a month is published early in the next month), and the survey a year earlier
+        past = cs[cs.index <= m - 1]
+        c0 = float(past.iloc[-1]) if len(past) else np.nan
+        c4 = cs.get(past.index[-1] - 12) if len(past) else None
         rows.append({"date": day, "smi_r12": ret(12), "smi_r3": ret(3),
+                     "sentiment": c0, "sentiment_d4": c0 - float(c4) if c4 is not None else np.nan,
                      "jobless": float(j) if j is not None else np.nan,
                      "jobless_d12": float(j - j12) if j is not None and j12 is not None else np.nan})
     return pd.DataFrame(rows)
@@ -138,7 +152,12 @@ def extended_design() -> tuple[pd.DataFrame, pd.DataFrame]:
     d = d.merge(date_features(d["date"]), on="date", how="left")
     d["year"] = d["date"].dt.year + d["date"].dt.day_of_year / 365.0
     ini = d["lf_popular_initiative"]
-    for c in ("smi_r12", "smi_r3", "jobless", "jobless_d12", "turnout_date"):
+    d["nprop_x_nr"] = d["n_proposals"] * (d["nr_yes_share"] - 0.5)
+    fc = d["fc_yes"]
+    d["gov_camp_national"] = np.where(fc == 1, d["yes_camp_national"], d["no_camp_national"])
+    d["gov_camp_canton"] = np.where(fc == 1, d["yes_camp_canton"], d["no_camp_canton"])
+    d["gov_camp_signed"] = d["gov_camp_canton"] * (2 * fc - 1)      # pushes towards yes if the council says yes
+    for c in ("smi_r12", "smi_r3", "jobless", "jobless_d12", "sentiment", "sentiment_d4", "turnout_date"):
         d[f"{c}_x_fc"] = d[c] * d["fc_yes"]
         d[f"{c}_x_ini"] = d[c] * ini
     return d, vc
@@ -219,6 +238,12 @@ YES_CANDIDATES = {
                 ["smi_r12", "smi_r12_x_fc", "smi_r12_x_ini", "smi_r3", "smi_r3_x_fc", "smi_r3_x_ini"]),
     "jobless": ("jobless rate and its 12-month change, alone, x Federal Council yes, x initiative",
                 ["jobless", "jobless_x_fc", "jobless_x_ini", "jobless_d12", "jobless_d12_x_fc", "jobless_d12_x_ini"]),
+    "consumer_sentiment": ("SECO consumer sentiment and its change over a year, alone, x Federal Council yes, x initiative",
+                           ["sentiment", "sentiment_x_fc", "sentiment_x_ini", "sentiment_d4", "sentiment_d4_x_fc", "sentiment_d4_x_ini"]),
+    "proposals_x_parliament": ("number of proposals on the date, alone and x National Council yes share",
+                               ["n_proposals", "nprop_x_nr"]),
+    "government_camp": ("voter share of the parties on the Federal Council's side, national and canton, signed by its position",
+                        ["gov_camp_national", "gov_camp_canton", "gov_camp_signed"]),
     "council_of_states": ("yes share in the final vote of the Council of States", ["sr_yes_share", "sr_missing"]),
     "signature_speed": ("log of valid signatures per collection day", ["sig_log", "sig_missing"]),
     "n_proposals": ("number of federal proposals on the same date", ["n_proposals"]),
@@ -246,7 +271,7 @@ def run_yes() -> pd.DataFrame:
         cand = forward(d, vc, cols, extra)
         rows.append(score(name, what, base, cand))
         preds = preds.merge(cand[["anr", "pred"]].rename(columns={"pred": name}), on="anr")
-        if "upper_bound" not in name and name != "smi_all":
+        if "upper_bound" not in name and name not in ("smi_all", "proposals_x_parliament"):
             extras_all += extra
     cand = forward(d, vc, cols, extras_all)
     rows.append(score("all_together", "all candidates above at once (without the upper bound)", base, cand))
@@ -350,7 +375,7 @@ def turnout_frame() -> pd.DataFrame:
     v["sig_known"] = v["sig_speed"].notna() | (v["legal_form"] == "mandatory_referendum")
     g = v.groupby("date")
     t = pd.DataFrame({
-        "turnout": g["turnout"].mean(), "n_proposals": g["anr"].nunique().astype(float),
+        "turnout": g["turnout"].mean(), "n_proposals": g["n_proposals"].max(),
         "n_ini": g["is_ini"].sum(), "n_opt": g["is_opt"].sum(),
         # missing if any proposal with a signature collection has no speed yet (as for 29 November 2026)
         "max_sig_log": np.log1p(g["sig_speed"].max().where(g["sig_known"].all())), "max_nr_split": g["nr_split"].max(),

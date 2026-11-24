@@ -178,3 +178,22 @@ Known weaknesses. Add to this file whenever one is found.
 - The combined forecast (50/50 average of silicon and statistical model) has an interval from nine
   backtest votes only. On these votes the statistical model did better than on its 75 test votes
   (MAE 5.6 against 7.6), so the interval is probably too narrow.
+
+## Model research round (24 November)
+- 15 candidates were tested on the same votes. Each had a rule written before its run, but with
+  that many tries one could pass by chance. None did.
+- The economic series (SMI, jobless rate, consumer sentiment) have one value per vote date, so
+  they rest on 67 dates, not on 175 votes.
+- The media tests are exploratory: the series starts in 2013, so 2018 to 2026 serves both to
+  judge and to report. The media sample of fög changed three times. We divide each count by the
+  median of earlier votes of the same sample period, which is a rough fix.
+- The turnout result (error 6.3 to 4.8 points with media coverage) rests on 22 vote dates. Media
+  coverage and turnout may both follow public interest, so it is a forecast signal, not a cause.
+- The turnout forecast for 29 November uses the fög interim report (nine campaign weeks) and
+  assumes the four proposals keep their position relative to the median proposal. The signature
+  speed of three proposals is missing in Swissvotes and replaced by the historical mean.
+- The link between turnout and the yes share by type of vote is a plain correlation over dates
+  that differ in many ways.
+- The literature summary in docs/model_research.md comes from one search on 24 November. Effect
+  sizes were not rechecked against the papers a second time.
+

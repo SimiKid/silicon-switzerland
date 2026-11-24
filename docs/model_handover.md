@@ -4,6 +4,16 @@ For whoever continues the modelling work. It explains what the backtest found, w
 and which decisions are open. Numbers come from `outputs/backtest_report.md` and
 `outputs/silicon_backtest.csv`. Nothing here is decided yet unless it says so.
 
+## Update, 24 November: research round with more data (branch `feat/statmodel-more-data`)
+
+Simone asked whether more data improves the statistical model. 15 candidates were tested under
+rules written before each run: SMI, jobless rate, consumer sentiment, Council of States, signature
+speed, number of proposals, government camp, time trend, shift by policy field, gradient boosting,
+media tone and coverage, and turnout. None improves the forecast of the yes share by the 0.5
+points we require, so the official model is unchanged. Two things did come out: media coverage
+predicts turnout (error 6.3 to 4.8 points), and turnout shifts initiatives and referendums in
+opposite directions. Full write-up with literature, data and tables: `docs/model_research.md`.
+
 ## Update, 23 November: a combined forecast (branch `feat/combined-forecast`)
 
 Next to the two approaches we report a third forecast: the plain average of the official

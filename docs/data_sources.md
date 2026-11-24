@@ -120,6 +120,28 @@ In git: `data/processed/turnout_propensity.csv`, 12 rows of aggregated turnout c
 and education (no respondent rows), so the official turnout-weighted numbers can be rebuilt
 without the ESS download. Derived from ESS11 edition 4.2 (ESS ERIC), licence CC BY-NC-SA 4.0.
 
+## Model research round (24 November 2026)
+
+Downloaded 2026-11-24 by `uv run python -m src.download`. Used only in `src/research.py`, not in
+the official model.
+
+| File | URL | Content | SHA-256 | Use |
+|---|---|---|---|---|
+| `snb/capchstocki.csv` | https://data.snb.ch/api/cube/capchstocki/data/csv/en (Swiss National Bank data portal, release of 2026-11-23) | Swiss stock indices, daily from 1989-01-03 to 2026-11-13. Series `SMISMIDR`: SMI without dividend reinvestment. Series labels from https://data.snb.ch/api/cube/capchstocki/dimensions/en | `7ac6b4465ff2408713b81512ce73f5191635563c38e65d1729976c1c9230a855` | SMI return over 3 and 12 months before a vote |
+| `snb/amarbma.csv` | https://data.snb.ch/api/cube/amarbma/data/csv/en (release of 2026-11-23) | Labour market, monthly. Series `T1`: jobless rate in percent, not seasonally adjusted, 1984-01 to 2026-10 | `eccd592d416c89a00d6b1dae9efabb52b6c950b0ec87824bebbd4903edb70f12` | Jobless rate and its change over a year |
+| `seco/ks-seco.csv` | https://scheduler.swissdatas.ch/scheduled/ks-seco.csv, linked as "Time series data, machine-readable" on https://www.seco.admin.ch/en/consumer-sentiment (page read in a browser) | SECO consumer sentiment, long format. Used: `ks_i63_index_q`, type `index`, `seas_adj` = `na`, quarterly 1972-10 to 2026-10 | `e2660ae5898c114c70f986ac341b1045df736fcb05ecf178f97fc59218725553` | Consumer sentiment and its change over a year |
+| `seco/ch-seco-ks.json` | https://scheduler.swissdatas.ch/scheduled/ch-seco-ks.json | Metadata of the file above | `6d7604c028961a8880c4324cacb3f8b252299fa108530685ebe858d22e0359aa` | Series names |
+| `foeg/Abstimmungsmonitor_ZB_November_2026.pdf` | https://www.foeg.uzh.ch/dam/jcr:e8ca7528-b6fb-4e9a-a866-fe3ed2273e9d/Abstimmungsmonitor_ZB_November_2026.pdf (fög, University of Zurich, interim report dated 18.11.2026) | Figure 1: number of media items in nine campaign weeks for 74 proposals since September 2018, including the four of 29 November 2026 (window 7 September to 8 November 2026) | `3ed230c85ad38e52f3a097d3a2ca3f2a5a065a9dab13985526b893fdb747ba0b` | Media coverage of the four proposals for the turnout forecast |
+
+Derived by hand-run script, not by the pipeline: `data/manual/foeg_interim_2026-11_resonance.csv`
+holds the 74 labels and counts of figure 1, read from the PDF text. The counts sum to 16,852, the
+total in the figure caption. **Leakage note:** the report text also mentions polls. Only the
+counts were taken. Nothing from this report enters a persona prompt or the official model.
+
+Swissvotes columns newly used in the research round (codebook read on 2026-11-24): `anzahl`,
+`sammeltempo`, `bet`, `mediares-tot`, `mediaton-tot`. The media counts are comparable only within
+four media-sample periods (codebook, `mediares-tot`).
+
 ## SRG poll, second wave
 
 Copyright SRF. Used as quoted figures with source.

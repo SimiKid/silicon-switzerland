@@ -73,3 +73,13 @@ What was checked, against what, with what result.
 | 2026-11-23 | Official statistical model after the restructure equals main | outputs/statmodel_forward.csv on main against the branch, 175 votes | Identical: largest difference in forecast and camp baseline 0.0. Forecasts for 690 to 693 unchanged (56.5, 36.0, 43.6, 51.3). |
 | 2026-11-23 | Coverage of the statistical interval | Each vote from 2010 (144 votes) with an interval built only from earlier forward errors | Logit method: 95 percent interval covers 94.4 percent, 80 percent covers 79.9 percent. Old method in points: 95.1 and 77.1 percent. |
 | 2026-11-23 | Association recommendation codes | Swissvotes codebook-de.pdf, pages 21 to 22 | 1 yes, 2 no, 3 no recommendation, 4 blank, 5 free vote, "." unknown. economiesuisse for 690: free vote; for 691: unknown. |
+| 2026-11-24 | Research loop equals the official model | src/research.py forward loop against outputs/statmodel_forward.csv, 175 votes | Largest difference 0.000000. The run stops if this fails. |
+| 2026-11-24 | Official forecasts unchanged by the research round | uv run python -m src.statmodel --predict after all research runs | 56.5, 36.0, 43.6, 51.3 as before. |
+| 2026-11-24 | SMI series | SNB cube capchstocki, dimension labels from the API; value check on a known date | SMISMIDR = SMI without dividends. 12-month return before the vote of 30 November 2008: -31.8 percent, as expected for the financial crisis. |
+| 2026-11-24 | Economic features use only earlier months | tests/test_research.py with made-up series | Changing every later month leaves the features unchanged. |
+| 2026-11-24 | Relative media coverage uses only earlier votes of the same sample period | tests/test_research.py | Passes. |
+| 2026-11-24 | SECO consumer sentiment source | seco.admin.ch consumer sentiment page read in a browser | The page links the CSV at scheduler.swissdatas.ch as its machine-readable time series, dated 6 November 2026. |
+| 2026-11-24 | fög media counts | Figure 1 of the interim report, parsed from the PDF text | 74 counts, ascending as in the figure, sum 16,852 = caption total. The four values (219, 162, 117, 111) equal those on the method page. AHV financing ranks 29th of 74, as the report says. |
+| 2026-11-24 | Swissvotes columns anzahl, sammeltempo, bet, mediares-tot, mediaton-tot | codebook-de.pdf (extracted text) | sammeltempo: 0 for mandatory referendums, "." missing. Media counts comparable only within four sample periods. Tone from -100 to +100. |
+| 2026-11-24 | Tests | uv run pytest -q | 43 pass (2 new). |
+

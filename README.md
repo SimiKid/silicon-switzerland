@@ -33,6 +33,7 @@ uv run python -m src.ess          # Swiss ESS respondents, needs the ESS downloa
 uv run python -m src.personas --base data/processed/personas_backtest_v2.csv --add-attitudes --out data/processed/personas_backtest_v4.csv
 uv run python -m src.statmodel     # forward validation of the statistical model
 uv run python -m src.statmodel --predict   # unfrozen predictions for the four proposals
+uv run python -m src.research all        # research round of 24 November, see docs/model_research.md
 uv run python -m src.silicon show --anr 690 --row 3   # print one full persona prompt (v2), no API call
 uv run pytest
 ```
