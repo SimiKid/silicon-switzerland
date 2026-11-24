@@ -123,9 +123,50 @@ def bfs_results(since: str = "2024-06-01", until: str = "2026-11-01") -> list[Pa
     return sorted(set(out))
 
 
+SNB_RAW = Path("data/raw/snb")
+SNB_API = "https://data.snb.ch/api/cube/{cube}/data/csv/en"
+# Cubes of the Swiss National Bank data portal used in the model research round (src/research.py):
+# capchstocki = Swiss stock indices, daily from 1989 (series SMISMIDR = SMI without dividends);
+# amarbma = labour market, monthly (series T1 = jobless rate in percent, from 1984).
+SNB_CUBES = ("capchstocki", "amarbma")
+
+
+def snb_cube(cube: str) -> Path:
+    """One full cube of the SNB data portal as CSV (semicolon separated, three header lines)."""
+    SNB_RAW.mkdir(parents=True, exist_ok=True)
+    out = SNB_RAW / f"{cube}.csv"
+    if not out.exists():
+        with urllib.request.urlopen(SNB_API.format(cube=cube), timeout=120) as r:
+            out.write_bytes(r.read())
+        time.sleep(0.5)
+    return out
+
+
+# Two single files of the model research round. SECO links the consumer sentiment file from
+# https://www.seco.admin.ch/en/consumer-sentiment (checked 2026-11-24).
+EXTRA_FILES = {
+    Path("data/raw/seco/ks-seco.csv"): "https://scheduler.swissdatas.ch/scheduled/ks-seco.csv",
+    Path("data/raw/seco/ch-seco-ks.json"): "https://scheduler.swissdatas.ch/scheduled/ch-seco-ks.json",
+    Path("data/raw/foeg/Abstimmungsmonitor_ZB_November_2026.pdf"):
+        "https://www.foeg.uzh.ch/dam/jcr:e8ca7528-b6fb-4e9a-a866-fe3ed2273e9d/Abstimmungsmonitor_ZB_November_2026.pdf",
+}
+
+
+def extra_files() -> list[Path]:
+    """SECO consumer sentiment and the fög interim report. Existing files are never replaced."""
+    for path, url in EXTRA_FILES.items():
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with urllib.request.urlopen(url, timeout=120) as r:
+                path.write_bytes(r.read())
+            time.sleep(0.5)
+    return list(EXTRA_FILES)
+
+
 def main() -> None:
     RAW.mkdir(parents=True, exist_ok=True)
-    for f in (party_strength(), election_turnout(), statpop_swiss_adults(), *bfs_results()):
+    for f in (party_strength(), election_turnout(), statpop_swiss_adults(), *bfs_results(),
+              *(snb_cube(c) for c in SNB_CUBES), *extra_files()):
         print(f"{f}  {f.stat().st_size} bytes  sha256 {sha256(f)}")
 
 

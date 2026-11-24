@@ -1,0 +1,2 @@
+date,model,turnout_forecast,lo80,hi80,baseline_last8,missing_inputs
+2026-11-29,structure,47.89134368983149,37.876417057717184,57.90627032194579,47.69739583333333,max_sig_log

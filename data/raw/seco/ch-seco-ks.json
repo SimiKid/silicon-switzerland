@@ -1,0 +1,283 @@
+{
+  "title": {
+    "en": "Consumer sentiment index",
+    "de": "Konsumentenstimmungsindex",
+    "fr": "Indice du climat de consommation",
+    "it": "Indice del clima di fiducia dei consumatori"
+  },
+  "source_name": {
+    "en": "State Secretariat for Economic Affairs (SECO)",
+    "de": "Staatssekretariat für Wirtschaft (SECO)",
+    "fr": "Secrétariat d'Etat à l'économie (SECO)",
+    "it": "Segreteria di Stato dell'economia (SECO)"
+  },
+  "source_url": [
+    "https://www.seco.admin.ch/de/konsumentenstimmung"
+  ],
+  "units": {
+    "type": {
+      "index": {
+        "en": "Index",
+        "de": "Index",
+        "fr": "Indice",
+        "it": "Indice"
+      },
+      "sd": {
+        "en": "Standard deviation",
+        "de": "Standardabweichung",
+        "fr": "Écart-type",
+        "it": "Deviazione standard"
+      }
+    }
+  },
+  "dim_order": [
+    "type",
+    "structure",
+    "seas_adj"
+  ],
+  "hierarchy": {
+    "structure": {
+      "ks_i63_index_m": {},
+      "ks_i11_econ_hist_m": {},
+      "ks_i12_econ_exp_m": {},
+      "ks_i21_price_hist_m": {},
+      "ks_i22_price_exp_m": {},
+      "ks_i23_price_exp_5_m": {},
+      "ks_i31_job_secure_m": {},
+      "ks_i32_unemp_exp_m": {},
+      "ks_i41_fin_pos_hist_m": {},
+      "ks_i42_fin_pos_exp_m": {},
+      "ks_i51_save_m": {},
+      "ks_i52_spend_m": {},
+      "ks_i53_save_exp_m": {},
+      "ks_i54_spend_exp_m": {},
+      "ks_i63_index_q": {},
+      "ks_i11_econ_hist_q": {},
+      "ks_i12_econ_exp_q": {},
+      "ks_i21_price_hist_q": {},
+      "ks_i22_price_exp_q": {},
+      "ks_i31_job_secure_q": {},
+      "ks_i32_unemp_exp_q": {},
+      "ks_i41_fin_pos_hist_q": {},
+      "ks_i42_fin_pos_exp_q": {},
+      "ks_i51_save_q": {},
+      "ks_i52_spend_q": {},
+      "ks_i53_save_exp_q": {}
+    }
+  },
+  "labels": {
+    "dimnames": {
+      "type": {
+        "en": "Index or standard deviation",
+        "de": "Index oder Standardabweichung",
+        "fr": "Indice ou écart-type",
+        "it": "Indice o deviazione standard"
+      },
+      "seas_adj": {
+        "en": "Seasonal adjustment",
+        "de": "Saisonbereinigung",
+        "fr": "Désaisonnalisation",
+        "it": "Destagionalizzazione"
+      },
+      "structure": {
+        "en": "Index",
+        "de": "Index",
+        "fr": "Indice",
+        "it": "Indice"
+      }
+    },
+    "type": {
+      "index": {
+        "en": "Index",
+        "de": "Index",
+        "fr": "Indice",
+        "it": "Indice"
+      },
+      "sd": {
+        "en": "Standard deviation",
+        "de": "Standardabweichung",
+        "fr": "Écart-type",
+        "it": "Deviazione standard"
+      }
+    },
+    "structure": {
+      "ks_i63_index_m": {
+        "en": "6.3 Consumer sentiment index",
+        "de": "6.3 Index der Konsumentenstimmung",
+        "fr": "6.3 Indice du climat de consommation",
+        "it": "6.3 Indice del clima di fiducia dei consumatori"
+      },
+      "ks_i11_econ_hist_m": {
+        "en": "1.1 Past economic situation",
+        "de": "1.1 Vergangene Wirtschaftsentwicklung",
+        "fr": "1.1 Situation économique générale passée",
+        "it": "1.1 Situazione economica negli ultimi mesi"
+      },
+      "ks_i12_econ_exp_m": {
+        "en": "1.2 Economic outlook",
+        "de": "1.2 Erwartete Wirtschaftsentwicklung",
+        "fr": "1.2 Situation économique générale à venir",
+        "it": "1.2 Situazione economica nei prossimi mesi"
+      },
+      "ks_i21_price_hist_m": {
+        "en": "2.1 Past price situation",
+        "de": "2.1 Vergangene Preisentwicklung",
+        "fr": "2.1 Évolution passée des prix",
+        "it": "2.1 Evoluzione dei prezzi negli ultimi mesi"
+      },
+      "ks_i22_price_exp_m": {
+        "en": "2.2 Price outlook, 12 months",
+        "de": "2.2 Erwartete Preisentwicklung, 12 Monate",
+        "fr": "2.2 Évolution des prix à venir, 12 mois",
+        "it": "2.2 Evoluzione futura dei prezzi, 12 mesi"
+      },
+      "ks_i23_price_exp_5_m": {
+        "en": "2.3 Price outlook, 5 years",
+        "de": "2.3 Erwartete Preisentwicklung, 5 Jahre",
+        "fr": "2.3 Évolution des prix à venir, 5 ans",
+        "it": "2.3 Evoluzione futura dei prezzi, 5 anni"
+      },
+      "ks_i31_job_secure_m": {
+        "en": "3.1 Job security situation",
+        "de": "3.1 Sicherheit der Arbeitsplätze",
+        "fr": "3.1 Sécurité de l'emploi",
+        "it": "3.1 Sicurezza degli impieghi"
+      },
+      "ks_i32_unemp_exp_m": {
+        "en": "3.2 Unemployment outlook",
+        "de": "3.2 Entwicklung der Arbeitslosenzahl",
+        "fr": "3.2 Évolution future du chômage",
+        "it": "3.2 Evoluzione della disoccupazione"
+      },
+      "ks_i41_fin_pos_hist_m": {
+        "en": "4.1 Past financial situation",
+        "de": "4.1 Vergangene finanzielle Lage",
+        "fr": "4.1 Situation financière passée",
+        "it": "4.1 Situazione finanziaria negli ultimi mesi"
+      },
+      "ks_i42_fin_pos_exp_m": {
+        "en": "4.2 Financial outlook",
+        "de": "4.2 Erwartete finanzielle Lage",
+        "fr": "4.2 Situation financière à venir",
+        "it": "4.2 Situazione finanziaria nei prossimi mesi"
+      },
+      "ks_i51_save_m": {
+        "en": "5.1 Current savings / debt situation",
+        "de": "5.1 Aktuelle Situation: Sparen / Schulden",
+        "fr": "5.1 Épargner / contracter des dettes : situation actuelle",
+        "it": "5.1 Risparmiare / nuovi debiti: situazione attuale"
+      },
+      "ks_i52_spend_m": {
+        "en": "5.2 Moment to make major purchases",
+        "de": "5.2 Zeitpunkt für grössere Anschaffungen",
+        "fr": "5.2 Moment favorable pour de grandes acquisitions",
+        "it": "5.2 Momento favorevole per grandi acquisti"
+      },
+      "ks_i53_save_exp_m": {
+        "en": "5.3 Savings / debt outlook",
+        "de": "5.3 Erwartete Situation: Sparen / Schulden",
+        "fr": "5.3 Épargner / contracter des dettes : prochains 12 mois",
+        "it": "5.3 Risparmiare / nuovi debiti: prossimi 12 mesi"
+      },
+      "ks_i54_spend_exp_m": {
+        "en": "5.4 Major purchases planned",
+        "de": "5.4 Erwartete Situation: Grössere Anschaffungen",
+        "fr": "5.4 Grandes acquisitions : prochains 12 mois",
+        "it": "5.4 Grandi acquisti: prossimi 12 mesi"
+      },
+      "ks_i63_index_q": {
+        "en": "6.3 Consumer sentiment index",
+        "de": "6.3 Index der Konsumentenstimmung",
+        "fr": "6.3 Indice du climat de consommation",
+        "it": "6.3 Indice del clima di fiducia dei consumatori"
+      },
+      "ks_i11_econ_hist_q": {
+        "en": "1.1 Past economic situation",
+        "de": "1.1 Vergangene Wirtschaftsentwicklung",
+        "fr": "1.1 Situation économique générale passée",
+        "it": "1.1 Situazione economica negli ultimi mesi"
+      },
+      "ks_i12_econ_exp_q": {
+        "en": "1.2 Economic outlook",
+        "de": "1.2 Erwartete Wirtschaftsentwicklung",
+        "fr": "1.2 Situation économique générale à venir",
+        "it": "1.2 Situazione economica nei prossimi mesi"
+      },
+      "ks_i21_price_hist_q": {
+        "en": "2.1 Past price situation",
+        "de": "2.1 Vergangene Preisentwicklung",
+        "fr": "2.1 Évolution passée des prix",
+        "it": "2.1 Evoluzione dei prezzi negli ultimi mesi"
+      },
+      "ks_i22_price_exp_q": {
+        "en": "2.2 Price outlook, 12 months",
+        "de": "2.2 Erwartete Preisentwicklung, 12 Monate",
+        "fr": "2.2 Évolution des prix à venir, 12 mois",
+        "it": "2.2 Evoluzione futura dei prezzi, 12 mesi"
+      },
+      "ks_i31_job_secure_q": {
+        "en": "3.1 Job security situation",
+        "de": "3.1 Sicherheit der Arbeitsplätze",
+        "fr": "3.1 Sécurité de l'emploi",
+        "it": "3.1 Sicurezza degli impieghi"
+      },
+      "ks_i32_unemp_exp_q": {
+        "en": "3.2 Unemployment outlook",
+        "de": "3.2 Entwicklung der Arbeitslosenzahl",
+        "fr": "3.2 Évolution future du chômage",
+        "it": "3.2 Evoluzione della disoccupazione"
+      },
+      "ks_i41_fin_pos_hist_q": {
+        "en": "4.1 Past financial situation",
+        "de": "4.1 Vergangene finanzielle Lage",
+        "fr": "4.1 Situation financière passée",
+        "it": "4.1 Situazione finanziaria negli ultimi mesi"
+      },
+      "ks_i42_fin_pos_exp_q": {
+        "en": "4.2 Financial outlook",
+        "de": "4.2 Erwartete finanzielle Lage",
+        "fr": "4.2 Situation financière à venir",
+        "it": "4.2 Situazione finanziaria nei prossimi mesi"
+      },
+      "ks_i51_save_q": {
+        "en": "5.1 Current savings / debt situation",
+        "de": "5.1 Aktuelle Situation: Sparen / Schulden",
+        "fr": "5.1 Épargner / contracter des dettes : situation actuelle",
+        "it": "5.1 Risparmiare / nuovi debiti: situazione attuale"
+      },
+      "ks_i52_spend_q": {
+        "en": "5.2 Moment to make major purchases",
+        "de": "5.2 Zeitpunkt für grössere Anschaffungen",
+        "fr": "5.2 Moment favorable pour de grandes acquisitions",
+        "it": "5.2 Momento favorevole per grandi acquisti"
+      },
+      "ks_i53_save_exp_q": {
+        "en": "5.3 Savings / debt outlook",
+        "de": "5.3 Erwartete Situation: Sparen / Schulden",
+        "fr": "5.3 Épargner / contracter des dettes : prochains 12 mois",
+        "it": "5.3 Risparmiare / nuovi debiti: prossimi 12 mesi"
+      }
+    },
+    "seas_adj": {
+      "na": {
+        "en": "Not seasonally adjusted",
+        "de": "Nicht saison- oder kalenderbereinigt",
+        "fr": "Données brutes",
+        "it": "Dati grezzi"
+      },
+      "csa": {
+        "en": "Seasonally and calendar adjusted",
+        "de": "Saison- und kalenderbereinigt",
+        "fr": "Données corrigées des influences saisonnières et des effets calendaires",
+        "it": "Dati destagionalizzati e corretti dagli effetti di calendario"
+      }
+    }
+  },
+  "details": {
+    "en": "Consumer Sentiment Survey. Further information can be found in the Methodology document.",
+    "de": "Konsumentenstimmungsindex. Weitere Informationen sind im Methodik-Dokument zu finden.",
+    "fr": "Indice du climat de consommation. Vous trouverez de plus amples informations dans le document méthodologique.",
+    "it": "Indice del clima di fiducia dei consumatori. Per maggiori informazioni leggere il documento sulla metodologia impiegata."
+  },
+  "updated_utc": "2026-11-03 08:00:32"
+}

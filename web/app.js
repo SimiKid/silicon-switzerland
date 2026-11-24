@@ -326,6 +326,65 @@ function drawMap(lang, t, fmt) {
   }
 }
 
+// One bar from 0 to 100 percent that fills up to a value, for the turnout (not a yes or no share)
+function levelBar(value, label, fmt, lo, hi) {
+  const bar = el("div", "level");
+  bar.setAttribute("role", "img");
+  bar.setAttribute("aria-label", label);
+  const filled = el("span", "fill", fmt.pct(value));
+  filled.style.width = `${clamp(value)}%`;
+  filled.setAttribute("aria-hidden", "true");
+  bar.append(filled);
+  if (Number.isFinite(lo) && Number.isFinite(hi)) {
+    const band = el("span", "band");
+    band.setAttribute("aria-hidden", "true");
+    band.style.left = `${clamp(lo)}%`;
+    band.style.width = `${clamp(hi) - clamp(lo)}%`;
+    bar.append(band);
+  }
+  return bar;
+}
+
+// Turnout: the forecast from frozen.json (optional block "turnout") and, after the vote, the
+// official turnout from results.json. Hidden when the frozen file has no turnout forecast.
+function drawTurnout(t, fmt, dates) {
+  const info = frozen?.turnout;
+  const section = document.getElementById("turnout-section");
+  section.hidden = !(info && Number.isFinite(info.forecast));
+  if (section.hidden) return;
+  const real = Number.isFinite(results?.turnout) ? results.turnout : null;
+  const list = document.getElementById("turnout-bars");
+
+  const official = el("li", "k-result is-real");
+  official.append(barHead("result", t.turnout_official, real === null ? t.open : "", null, null));
+  if (real !== null) official.append(levelBar(real, fill(t.turnout_bar_label, { value: fmt.pct(real) }), fmt));
+  else {
+    const empty = el("div", "level is-empty");
+    empty.setAttribute("aria-hidden", "true");
+    official.append(empty, el("p", "bar-note", fill(t.result_pending_bar, dates)));
+  }
+
+  const group = el("li", "predictions");
+  group.append(el("p", "group-title", t.predictions_title));
+  const estimates = el("ul", "bars");
+  const row = el("li", "k-model");
+  const metaBox = el("span", "bar-meta");
+  const hasRange = Number.isFinite(info.lo) && Number.isFinite(info.hi);
+  const range = { lo: fmt.int(info.lo), hi: fmt.int(info.hi), level: fmt.int(info.interval ?? 80) };
+  if (hasRange) {
+    const short = el("span", "", fill(t.range_short, range));
+    short.setAttribute("aria-hidden", "true");
+    metaBox.append(short, el("span", "sr", fill(t.turnout_range_label, range)));
+  }
+  if (real !== null) metaBox.append(el("span", "", fill(t.off_by, { n: fmt.dec(Math.abs(info.forecast - real)) })));
+  row.append(barHead("model", t.turnout_model, "", metaBox, null),
+    levelBar(info.forecast, fill(t.turnout_bar_label, { value: fmt.pct(info.forecast) }), fmt,
+      hasRange ? info.lo : null, hasRange ? info.hi : null));
+  estimates.append(row);
+  group.append(estimates);
+  list.replaceChildren(official, group);
+}
+
 function render(lang, t) {
   const num = (digits) => new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const fmt = { // percent with a non-breaking space in every language, as on the pending scale
@@ -406,6 +465,7 @@ function render(lang, t) {
     list.append(item);
   }
 
+  drawTurnout(t, fmt, dates);
   drawMap(lang, t, fmt);
 }
 
