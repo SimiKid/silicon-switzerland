@@ -1,0 +1,467 @@
+# English proposal texts for additional backtest votes. Keyed by Swissvotes vote number.
+#
+# Same recipe as config/proposal_texts.yaml:
+#   source  = the two "In Kürze" (in brief) pages of the official voting booklet of the
+#             Federal Council (German edition, files in data/raw/proposals/)
+#   summary = translation of the sections "Ausgangslage" and "Die Vorlage / Die Initiative"
+#   arguments_for / arguments_against = translation of the "Ja" and "Nein" paragraphs,
+#             split into three points on both sides
+# Nothing else is added: no poll numbers, no media reports, no campaign events, no results.
+# Recommendations are NOT stored here.
+#
+# Translated and shortened by the engineering assistant. Not official English texts.
+
+status: draft        # written from the booklets on 2026-11-25, not yet reviewed by Simone
+source: "Official voting booklets (Erläuterungen des Bundesrates), German, files in data/raw/proposals/"
+
+proposals:
+
+  # ---------------- 18 June 2023 ----------------
+  "662":
+    title: "Federal decree on a special taxation of large corporate groups (implementation of the OECD/G20 project on the taxation of large corporate groups)"
+    summary: >
+      Together with about 140 other states, Switzerland has committed to the principle that large
+      internationally active corporate groups should pay at least 15 percent tax. If a group pays less
+      in one country, other countries can in future tax it until the 15 percent is reached. In
+      Switzerland some of these groups currently pay lower taxes. The Federal Council and Parliament
+      want to be able to introduce the minimum taxation for large internationally active corporate
+      groups by means of a supplementary tax. Nothing changes for all other companies. If Switzerland
+      does not levy the supplementary tax, other states can collect the difference. The financial
+      effects are hard to estimate. For the first year the revenue is estimated at 1 to 2.5 billion
+      francs. 75 percent would go to the cantons and 25 percent to the Confederation. Through fiscal
+      equalisation all cantons benefit. Higher taxes make Switzerland less attractive as a business
+      location, so the revenue should also be used to promote the location. The change requires an
+      amendment to the Federal Constitution.
+    arguments_for:
+      - "For the Federal Council and Parliament the proposal guarantees stable framework conditions."
+      - "It secures tax revenue and jobs in Switzerland."
+      - "Everyone benefits from this."
+    arguments_against:
+      - "A minority in Parliament opposes the proposal because of how the revenue is distributed."
+      - "A few cantons with attractive taxes and many large companies would receive a large part of the revenue."
+      - "The opportunity to curb tax competition between the cantons was not used."
+    booklet_pages: "pages 4-5"
+
+  "663":
+    title: "Federal Act on Climate Protection Targets, Innovation and Strengthening Energy Security (Climate and Innovation Act, indirect counter-proposal to the Glacier Initiative)"
+    summary: >
+      Switzerland imports about three quarters of its energy. The oil and natural gas used in
+      Switzerland come entirely from abroad. These fossil fuels are not available without limit and put
+      a heavy burden on the climate. To reduce the dependence on other countries and the burden on the
+      environment, the Federal Council and Parliament want to lower the consumption of oil and gas. At
+      the same time more energy should be produced in Switzerland. With the proposal Switzerland reduces
+      its consumption of oil and natural gas step by step. The goal is that Switzerland becomes climate
+      neutral by 2050. The proposal contains measures to reduce energy consumption. Anyone who replaces
+      an oil, gas or electric heating system receives financial relief. Companies that invest in
+      climate-friendly technologies are supported. The proposal is an indirect counter-proposal to the
+      Glacier Initiative. Unlike the initiative it contains no ban on fossil fuels such as petrol,
+      diesel, heating oil and gas. A referendum was called against the proposal.
+    arguments_for:
+      - "For the Federal Council and Parliament the proposal makes the population and the economy less dependent on imports of oil and gas."
+      - "It strengthens climate protection without bans and without new levies."
+      - "Anyone who invests in climate-friendly heating and innovative technology receives financial support."
+    arguments_against:
+      - "The referendum committee warns of a massively rising demand for electricity and exploding electricity prices."
+      - "Converting the energy supply from heating oil, gas, diesel and petrol to electricity is unrealistic."
+      - "The approach has no plan, worsens the electricity shortage, spoils the environment and endangers the security of supply."
+    booklet_pages: "pages 6-7"
+
+  "664":
+    title: "Amendment of 16 December 2022 to the Covid-19 Act"
+    summary: >
+      The coronavirus remains unpredictable. It cannot be ruled out that dangerous variants of the virus
+      appear again. Parliament has therefore extended the legal basis for certain measures in the
+      Covid-19 Act until mid-2024. This allows the authorities to act quickly in an emergency to protect
+      people at particular risk and the health system. With the extended provisions, medicines against
+      severe Covid illness can still be imported and used even if they are not yet approved in
+      Switzerland. The Confederation can still issue a Covid certificate, in particular if it is needed
+      again for travel abroad. It can oblige employers to protect people at particular risk, for example
+      by letting them work from home. If borders are closed, the Confederation must make sure that
+      cross-border commuters can still enter. The SwissCovid app, currently deactivated, can be
+      reactivated if needed. If the extension is rejected, these provisions expire in mid-December 2023.
+      A referendum was called against the extension.
+    arguments_for:
+      - "For the Federal Council and Parliament the Covid-19 Act was important for the Confederation and the cantons."
+      - "It allowed them to contain the Covid-19 pandemic and to cushion its consequences."
+      - "In an emergency they want to be able to use proven instruments to protect people at risk and the health system."
+    arguments_against:
+      - "For the referendum committee the extension of the Covid-19 Act is useless and harmful."
+      - "The act makes it possible to bring back discriminatory measures at any time."
+      - "A no would overcome the division of society and allow a return to normality."
+    booklet_pages: "pages 8-9"
+
+  # ---------------- 3 March 2024 ----------------
+  "665":
+    title: "Popular initiative 'For a better life in old age (Initiative for a 13th OASI (AHV) pension)'"
+    summary: >
+      Old-age and survivors' insurance (OASI, AHV) is the foundation of Swiss retirement provision. More
+      than 2.5 million pensioners currently receive an OASI pension. It is meant to cover basic living
+      costs in old age appropriately. Most pensioners have other income, in particular a pension fund
+      pension. Those who cannot cover their living costs are entitled to supplementary benefits. The
+      initiative wants to raise OASI old-age pensions by one monthly pension, so that a 13th pension is
+      paid every year in addition to the 12 monthly ones. Supplementary benefits must not be reduced
+      because of it. The maximum yearly pension would rise by 2450 francs to 31,850 francs for single
+      persons and by 3675 francs to 47,775 francs for married couples. The cost would be about 4.1
+      billion francs at the start, of which the Confederation would pay about 800 million, and would
+      then rise quickly. The initiative leaves the funding open. OASI benefits are well funded today,
+      but deficits are expected after 2030 even without a 13th pension. With it, the OASI would need
+      additional revenue or would have to cut benefits.
+    arguments_for:
+      - "For the initiative committee the 13th OASI pension is needed because the pension covers less and less."
+      - "Rents, health insurance premiums and food are all getting more expensive, and more and more pensioners struggle to make ends meet."
+      - "According to the committee the money for the 13th OASI pension is available."
+    arguments_against:
+      - "The Federal Council and Parliament see no financial room for a 13th OASI pension. Stabilising the OASI and securing pensions has priority."
+      - "Most pensioners do not depend on a 13th OASI pension."
+      - "For people with little means there are targeted supplementary benefits."
+    booklet_pages: "pages 4-5"
+
+  "666":
+    title: "Popular initiative 'For a secure and sustainable retirement provision (Pension Initiative)'"
+    summary: >
+      OASI (AHV) pensions are securely funded for the next few years. Two reforms in the last five years
+      raised salary contributions and VAT, and the retirement age for women is being raised to 65. This
+      stabilises OASI finances until about 2030. In the medium term the OASI faces large financial
+      challenges. The number of pensioners grows faster than the number of working people who pay in,
+      and with rising life expectancy pensions have to be paid for longer. The initiative wants to
+      secure the funding of the OASI by raising the retirement age. First the retirement age for women
+      and men would rise step by step to 66 by 2033. After that it would be linked to average life
+      expectancy: it would rise automatically when life expectancy rises, by 80 percent of the increase
+      and by at most two months per year. Raising the retirement age to 66 would reduce OASI spending by
+      an estimated 2 billion francs. The automatic adjustments would relieve the OASI further.
+    arguments_for:
+      - "For the initiative committee the OASI is in financial trouble. If nothing is done, pensions are in danger."
+      - "The initiative reduces this danger without pension cuts, additional taxes or more debt."
+      - "It is the best solution: moderate, social and fair for all generations."
+    arguments_against:
+      - "With the initiative the retirement age would in future be set by a mathematical formula alone."
+      - "For the Federal Council and Parliament such an automatic mechanism is too rigid."
+      - "When the retirement age is set, several aspects must always be considered, such as the development of the economy and the labour market."
+    booklet_pages: "pages 6-7"
+
+  # ---------------- 9 June 2024 ----------------
+  "667":
+    title: "Popular initiative 'A maximum of 10% of income for health insurance premiums (Premium Relief Initiative)'"
+    summary: >
+      Everyone in Switzerland receives the medical treatment they need. Compulsory health insurance
+      pays for it. These costs have risen sharply in recent decades, and so have health insurance
+      premiums. The premiums are an increasing burden for part of the population. About a quarter of
+      the population receives a premium reduction, funded by the Confederation and the cantons. The
+      Confederation raises its contribution automatically when costs rise. The cantons do so only in
+      part. The initiative demands that insured persons spend at most 10 percent of their disposable
+      income on premiums. The Confederation and the cantons would have to increase the premium
+      reductions, and the Confederation would cover at least two thirds. This would cause additional
+      costs of several billion francs a year. The Federal Council and Parliament have drawn up an
+      indirect counter-proposal. It obliges the cantons to make a minimum contribution to premium
+      reductions. This would cost the cantons at least 360 million francs more and the Confederation
+      nothing. It takes effect if the initiative is rejected and no referendum is called.
+    arguments_for:
+      - "With the initiative premiums are capped and may not exceed ten percent of disposable income."
+      - "According to the initiative committee this protects people with low wages."
+      - "It also protects families, pensioner couples and people with average incomes."
+    arguments_against:
+      - "For the Federal Council and Parliament the initiative is too expensive, with additional costs of billions every year."
+      - "It contains no incentive to curb health costs."
+      - "The indirect counter-proposal also reduces premiums more strongly and adds an incentive to curb costs."
+    booklet_pages: "pages 4-5"
+
+  "668":
+    title: "Popular initiative 'For lower premiums: a cost brake in the health system (Cost Brake Initiative)'"
+    summary: >
+      Everyone in Switzerland benefits from good medical care and receives the necessary treatment.
+      Compulsory health insurance pays for it. Since it was introduced in 1996, these costs and with
+      them the premiums have risen sharply. Reasons include the ageing of the population, new therapies
+      and medicines and their greater use, but also wrong incentives and inefficient structures. The
+      initiative wants to introduce a cost brake. In future, wage development and economic growth would
+      set the maximum by which the costs of compulsory health insurance may rise. The Confederation,
+      together with the cantons, the health insurers and the service providers, must take measures so
+      that cost growth stays within this limit. The initiative does not say how wages and the economy
+      are measured or which measures are taken. Parliament would have to set this in law. The Federal
+      Council and Parliament have drawn up an indirect counter-proposal: every four years the Federal
+      Council sets a maximum for cost growth, and if it is exceeded, corrective measures must be
+      examined. It takes effect if the initiative is rejected and no referendum is called.
+    arguments_for:
+      - "According to the initiative committee the unchecked growth of health costs is to blame for the premiums that have been rising for years."
+      - "The initiative obliges all actors to agree on measures to lower costs when health costs rise too strongly compared with wages."
+      - "Only a cost brake in the health system can slow the growth of premiums in a lasting way."
+    arguments_against:
+      - "For the Federal Council and Parliament the cost brake is too rigid."
+      - "It does not take into account understandable reasons for higher health costs, for example the ageing of the population or medical progress."
+      - "The indirect counter-proposal of the Federal Council and Parliament takes these reasons into account."
+    booklet_pages: "pages 6-7 and 26"
+
+  "669":
+    title: "Popular initiative 'For freedom and physical integrity'"
+    summary: >
+      In spring 2020 the coronavirus pandemic reached Switzerland. The Federal Council took measures,
+      some of them drastic, to protect the population and to prevent the health system from being
+      overloaded. At the same time researchers worldwide began to develop vaccines. Large parts of the
+      population placed great hope in vaccination as a way out of the pandemic. Others rejected it. In
+      this setting the initiative was launched in autumn 2020. It demands that interventions in a
+      person's physical or mental integrity require that person's consent. Physical and mental
+      integrity is already anchored in the Constitution as a fundamental right that protects the body
+      against actions by the state. According to the initiative, a person who refuses consent may be
+      neither punished nor disadvantaged. The text does not mention vaccinations but speaks generally
+      of interventions in physical and mental integrity. It therefore covers in principle every action
+      of the Confederation, cantons and municipalities that affects the body, such as police work and
+      the prison system. The concrete consequences would depend on implementation and court rulings.
+    arguments_for:
+      - "For the initiative committee the point is that people can continue to decide freely about their own body."
+      - "The body is the last bastion of freedom. A person is only free if they can determine what enters their body."
+      - "Politicians cannot be relied on in this question."
+    arguments_against:
+      - "The Federal Council and Parliament reject the initiative because its core concern, physical integrity, is already anchored in the Constitution as a fundamental right."
+      - "Already today nobody may be vaccinated without consent."
+      - "The consequences of the initiative are unclear, for example for the work of the police and the justice system."
+    booklet_pages: "pages 8-9"
+
+  "670":
+    title: "Federal Act on a Secure Electricity Supply from Renewable Energy Sources"
+    summary: >
+      It has become harder to supply Switzerland with enough energy at all times. The restructuring of
+      the electricity supply in Europe and international conflicts can lead to shortages in the winter
+      months if not enough electricity can be imported. Switzerland also needs more electricity, for
+      example for the economy, electric cars and heat pumps. Parliament has therefore passed this act.
+      It creates the basis for quickly producing more electricity in Switzerland from renewable sources
+      such as water, sun, wind or biomass. The hydropower reserve becomes compulsory to reduce the risk
+      of shortages. The act contains support instruments and new rules for the production, transport,
+      storage and consumption of electricity. Solar power is to be expanded mainly on buildings. In
+      suitable areas, wind and large solar installations that are especially important for the winter
+      supply get easier planning conditions, as do 16 hydropower plants named in the act. This improves
+      the chances that a project is built even if there are appeals. Votes on new energy projects
+      remain possible. A referendum was called against the act.
+    arguments_for:
+      - "For the Federal Council and Parliament the proposal is urgently needed and makes an important contribution to a reliable electricity supply for the country."
+      - "It spares nature and the landscape."
+      - "It is a concrete step towards reducing the use of fossil energy."
+    arguments_against:
+      - "According to the referendum committee the act makes it easier to clear forests and allows landscapes to be spoiled and protected biotopes to be destroyed."
+      - "It restricts the sovereignty of the people and the cantons, if not also of the municipalities."
+      - "There are alternatives for guaranteeing the security of the electricity supply."
+    booklet_pages: "pages 10-11"
+
+  # ---------------- 22 September 2024 ----------------
+  "671":
+    title: "Popular initiative 'For the future of our nature and landscape (Biodiversity Initiative)'"
+    summary: >
+      Biodiversity, the variety of all living beings and habitats, has declined in Switzerland.
+      Landscapes and the appearance of towns and villages are also under pressure. The Confederation
+      and the cantons therefore protect biotopes, threatened species and valuable landscapes and
+      townscapes. They maintain protected areas and promote biodiversity, also in agriculture. The
+      Confederation invests about 600 million francs a year in preserving the variety of species. The
+      Confederation and the cantons are also implementing an action plan for biodiversity. For the
+      initiators these measures do not go far enough. They want additional protection for nature, the
+      landscape and the built heritage. The initiative demands more money and more protected areas for
+      biodiversity. It wants to oblige the cantons in particular to do more to preserve landscapes and
+      townscapes. The defining elements of biotopes, landscapes and townscapes worth protecting should
+      be preserved undiminished. The initiative also wants nature, landscape and built heritage to be
+      treated with care outside the protected areas.
+    arguments_for:
+      - "For the initiative committee the destruction of nature is alarming. Beautiful landscapes and townscapes are being destroyed too."
+      - "The consequences for health, the economy and the future of our children are serious."
+      - "The initiative counters this. It obliges the Confederation and the cantons to do more for the natural foundations of life."
+    arguments_against:
+      - "For the Federal Council and Parliament the initiative goes too far."
+      - "Valuable biotopes, landscapes and townscapes are already protected today, and biodiversity is promoted."
+      - "If it is accepted, important concerns such as energy supply, agriculture or settlement development would be restricted too much."
+    booklet_pages: "pages 4-5"
+
+  "672":
+    title: "Amendment to the Federal Act on Occupational Old Age, Survivors' and Invalidity Pension Provision (reform of occupational pensions)"
+    summary: >
+      For many people the occupational pension (2nd pillar) is an important addition to the OASI (AHV,
+      1st pillar). During their working life they and their employers pay contributions into a pension
+      fund and build up retirement savings, which later pay the pension. Up to a certain income the law
+      sets how much pension must at least be paid per franc saved. Because of low returns on the
+      financial markets and rising life expectancy, pensions in this compulsory part are no longer
+      sufficiently funded. This affects mainly pension funds that offer only the legal minimum or a
+      little more. A second problem: people who earn little later get no pension fund pension or a
+      very small one. Many of them are women, who often work part-time or in low-wage sectors. The
+      reform contains measures to fund future pensions more securely. Many low earners will later
+      receive a higher pension. For this they and their employers pay higher savings contributions
+      every month. Most employees have a pension fund that offers clearly more than the legal minimum.
+      In this respect the reform has little effect on them. The pensions of people already retired are
+      not affected.
+    arguments_for:
+      - "For the Federal Council and Parliament the reform is needed so that future pensions of the compulsory occupational scheme are again sufficiently funded for the long term."
+      - "People who earn little are better protected in old age."
+      - "Women in particular benefit from this."
+    arguments_against:
+      - "According to the referendum committee pension fund pensions have been falling for years and are too low for many employees. The reform threatens further pension cuts."
+      - "Insured persons would pay more but receive less pension."
+      - "The financial industry skims off billions at the expense of the insured."
+    booklet_pages: "pages 6-7"
+
+  # ---------------- 24 November 2024 ----------------
+  "673":
+    title: "Federal decree on the 2023 expansion step for the national roads"
+    summary: >
+      The population and the economy depend on modern and efficient transport infrastructure. The
+      Confederation therefore invests continuously in the rail and road networks. Traffic on the
+      national roads (motorways) has more than doubled since 1990, so there are regular traffic jams in
+      various places. Lorries and cars then switch to roads through villages and residential areas.
+      This reduces the safety and quality of life of the population. With the 2023 expansion step the
+      Federal Council and Parliament want to remove bottlenecks on six sections: the A1 between Le
+      Vengeron and Nyon, between Bern-Wankdorf and Schönbühl, and between Schönbühl and Kirchberg, the
+      A2 near Basel (new Rhine tunnel), the A4 near Schaffhausen (second tube of the Fäsenstaub tunnel)
+      and the A1 near St. Gallen (third tube of the Rosenberg tunnel). 4.9 billion francs are planned.
+      The projects are paid for by motorised traffic through the earmarked fund for national roads and
+      agglomeration traffic. The approval procedure does not change: people, municipalities and
+      associations directly affected can comment and appeal to a court. A referendum was called against
+      the expansion step.
+    arguments_for:
+      - "For the Federal Council and Parliament the national roads are overloaded in various places and traffic keeps increasing."
+      - "The consequences are traffic jams and high costs for the population and the economy."
+      - "Six projects remove bottlenecks in a targeted way, so that lorries and cars do not switch to residential areas and villages."
+    arguments_against:
+      - "For the referendum committee the planned expansion is overpriced and uses too much land."
+      - "Existing traffic problems would not be solved. Expansion would cause additional traffic, more jams, more air pollution, noise and rising CO2 emissions."
+      - "What is needed is transport planning with a sense of proportion."
+    booklet_pages: "pages 4-5"
+
+  "674":
+    title: "Amendment to the Code of Obligations (tenancy law: subletting)"
+    summary: >
+      Tenants may temporarily sublet their flat or individual rooms. The same applies to business
+      premises. Sometimes, however, the required consent of the landlord is missing or the flat is
+      sublet at too high a price. Parliament wants to prevent such abuses and change the rules in the
+      Code of Obligations. In future, tenants who want to sublet rooms must submit the request to the
+      landlord in writing. They must also have the landlord's written consent for the subletting. The
+      landlord may newly refuse a subletting in particular if it is to last more than two years. If the
+      tenant violates the duties connected with subletting, the landlord can issue a written warning. If
+      the warning has no effect, the landlord can terminate the tenancy agreement with a notice period
+      of 30 days. A referendum was called against the proposal.
+    arguments_for:
+      - "For the Federal Council and Parliament the amendment is meant to prevent abuses in subletting."
+      - "This is necessary because developments on the rental housing market and the spread of online platforms have led to more abuses."
+      - "Tenants still have a right to sublet."
+    arguments_against:
+      - "According to the referendum committee the proposal massively restricts subletting, which has proven itself. This harassment affects hundreds of thousands and is part of a large attack on tenant protection."
+      - "In future tenants would risk termination because of trivial matters."
+      - "The aim is to terminate more easily and then raise rents even more."
+    booklet_pages: "pages 6-7"
+
+  "675":
+    title: "Amendment to the Code of Obligations (tenancy law: termination for the owner's own use)"
+    summary: >
+      The Code of Obligations provides that owners of rented flats or business premises can quickly use
+      them themselves. This own use matters in three cases in particular. First, anyone who buys a
+      property may give tenants notice with the legal period of three months for flats and six months
+      for business premises, even if the existing agreement provides for a longer period. Second, in
+      the case of own use owners may also give notice during the three-year protection period that can
+      apply after a legal dispute with the tenants. Third, own use plays a role in the extension of a
+      tenancy in cases of hardship, which allows tenants to stay longer after a termination. Today the
+      condition for own use is strict: the need must be urgent. With the new rule it is enough that the
+      need is significant and current. The owner can prove this more easily and therefore terminate
+      more easily. The new rule also leads to shorter extensions of tenancies. A referendum was called
+      against the proposal.
+    arguments_for:
+      - "The protection of property is an important value for the Federal Council and Parliament."
+      - "Owners of flats or business premises should be able to use them quickly themselves when they need them."
+      - "The proposal makes it easier to claim own use. This can shorten the often long legal proceedings."
+    arguments_against:
+      - "The referendum committee argues that termination for the owner's own use is already possible today."
+      - "In reality the new rule serves to terminate tenancies more easily and then raise rents even more."
+      - "This is part of a large attack on tenant protection."
+    booklet_pages: "pages 8-9"
+
+  "676":
+    title: "Amendment to the Federal Act on Health Insurance (uniform financing of services)"
+    summary: >
+      In Switzerland the services covered by compulsory health insurance are not financed in a uniform
+      way. For outpatient treatment (at a doctor's practice, with a therapist or in hospital without an
+      overnight stay) the health insurer pays. For inpatient treatment (in hospital with an overnight
+      stay) the canton covers at least 55 percent of the costs, and for care at home or in a nursing
+      home just under half. The health insurer covers the rest. This creates wrong incentives: patients
+      are treated as inpatients unnecessarily often, even when outpatient treatment would make more
+      medical sense and be cheaper overall. Parliament has decided that all services of compulsory
+      health insurance are financed jointly by health insurers and cantons according to the same
+      formula. The cantons cover at least 26.9 percent of the costs of all services and the health
+      insurers at most 73.1 percent. This is meant to reduce wrong incentives and to promote outpatient
+      treatment and cooperation between doctors, therapists, nurses and pharmacists. It should also
+      relieve those who pay premiums. A referendum was called against the reform.
+    arguments_for:
+      - "For the Federal Council and Parliament uniform financing reduces wrong incentives that drive up costs in the health system."
+      - "It promotes outpatient treatment and helps to avoid unnecessary hospital stays."
+      - "This improves the quality of medical care and saves costs."
+    arguments_against:
+      - "For the referendum committee the reform gives the health insurers too much control over the health system."
+      - "It forces the population to pay even higher premiums and promotes two-tier medicine."
+      - "It speeds up the reduction of services in care at home and in nursing homes."
+    booklet_pages: "pages 10-11"
+
+  # ---------------- 8 March 2026 ----------------
+  "683":
+    title: "Popular initiative '200 francs are enough! (SRG Initiative)'"
+    summary: >
+      Private households today pay a radio and television fee of 335 francs a year. Companies subject
+      to VAT also pay a fee if their turnover is 500,000 francs or more. The amount depends on the
+      turnover. The fee mainly finances the public service mandate of the Swiss Broadcasting
+      Corporation (SRG). Because of the initiative the Federal Council saw a need for action and drew
+      up an alternative. It has decided to lower the fee for private households step by step to 300
+      francs by 2029. Companies are relieved too: from 2027 only about 20 percent of the companies
+      subject to VAT still pay a fee. The SRG therefore has to save and provide a reduced but still
+      good service. The initiative wants to cut the SRG's funds more than the Federal Council does. The
+      SRG should limit itself to an "indispensable service for the general public". The initiative
+      demands that the fee for private households is limited to 200 francs a year and that all
+      companies are exempt. It concerns only the SRG. Local radio and regional television stations that
+      receive money from the fee are not affected.
+    arguments_for:
+      - "According to the initiative committee the population and many companies in Switzerland pay the highest fees in the world. This level is not justified."
+      - "The initiative relieves households and small and medium-sized companies, and everyone has more money left to live on."
+      - "The SRG must concentrate on its core mandate again."
+    arguments_against:
+      - "For the Federal Council and Parliament the initiative goes too far."
+      - "The Federal Council has decided on an alternative that also relieves households and companies."
+      - "Unlike the initiative it is moderate, so the SRG can continue to secure the public service in all language regions."
+    booklet_pages: "pages 10-11"
+
+  "684":
+    title: "Popular initiative 'For a fair energy and climate policy: investing for prosperity, work and the environment (Climate Fund Initiative)'"
+    summary: >
+      With the Climate and Innovation Act Switzerland has decided to reduce its greenhouse gas emissions
+      to net zero by 2050. In line with the Paris Agreement this is its contribution to global climate
+      protection. The Confederation has about 2 billion francs a year available for climate protection
+      and the conversion of the energy system. This money can support, for example, solar installations
+      and the replacement of oil heating by heat pumps. The initiative demands that the Confederation
+      spends considerably more on fighting climate change and its consequences. It should set up a fund
+      and pay in an amount of 0.5 to 1 percent of Swiss economic output every year. This corresponds to
+      about 4 to 8 billion francs. With the fund the Confederation should support in particular the
+      reduction of greenhouse gas emissions, economical and efficient energy use and the expansion of
+      renewable energy. It should also promote the removal and storage of CO2 and biodiversity, and
+      support the training of the skilled workers needed. The initiative demands that funding and
+      implementation are socially fair.
+    arguments_for:
+      - "For the initiative committee Switzerland must act now, all the more because it is especially strongly affected by climate change."
+      - "The initiative makes targeted investments possible in renewable energy, building renovation and climate-friendly technologies."
+      - "By replacing oil and gas it makes Switzerland more independent."
+    arguments_against:
+      - "For the Federal Council and Parliament the Confederation already has about 2 billion francs a year available for climate protection."
+      - "The Confederation relies on a balanced mix of proven instruments."
+      - "The initiative relies one-sidedly on subsidies and would put too heavy a burden on the federal budget."
+    booklet_pages: "pages 12-13"
+
+  "685":
+    title: "Federal Act on Individual Taxation (indirect counter-proposal to the Tax Fairness Initiative)"
+    summary: >
+      Today married couples are taxed jointly and unmarried couples individually. Different tax rates
+      also apply. As a result married and unmarried couples pay different amounts of tax. This unequal
+      treatment is to be abolished, so Parliament has passed the Federal Act on Individual Taxation.
+      With the proposal married people are also taxed individually in future. Every person pays tax on
+      their own income and wealth, and the same tax rates apply to everyone. Married couples and
+      comparable unmarried couples then pay the same amount of tax. Many couples benefit, but some have
+      to pay more. So that couples with children and single parents are not burdened too much, the
+      child deduction for the direct federal tax is raised. The proposal relieves taxpayers by an
+      estimated 630 million francs a year in direct federal tax. The cantons must introduce individual
+      taxation too, but each canton still sets its own tax rates and child deductions. The proposal is
+      an indirect counter-proposal to the popular initiative for individual taxation independent of
+      marital status. A referendum was called against it.
+    arguments_for:
+      - "For the Federal Council and Parliament the act makes sure that married and unmarried people are treated equally for tax purposes."
+      - "It abolishes both the marriage penalty and the marriage bonus in taxation."
+      - "It strengthens the financial independence of women and men by removing tax obstacles to paid work."
+    arguments_against:
+      - "The opponents, among them 10 cantons, warn of new inequalities."
+      - "Married couples with only one income would be burdened more, while well-earning couples with two incomes would benefit."
+      - "The administration would have to process about 1.7 million more tax returns, so administrative effort and costs would rise strongly."
+    booklet_pages: "pages 14-15"

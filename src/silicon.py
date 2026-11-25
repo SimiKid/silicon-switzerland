@@ -136,7 +136,15 @@ def load_config() -> dict:
 
 
 def load_texts() -> dict:
-    return {str(k): v for k, v in yaml.safe_load(Path("config/proposal_texts.yaml").read_text())["proposals"].items()}
+    """Proposal texts by vote number. config/proposal_texts.yaml holds the reviewed texts; the
+    extra backtest votes of 25 November are in config/proposal_texts_extra.yaml and never replace
+    a reviewed text."""
+    texts = {}
+    extra = Path("config/proposal_texts_extra.yaml")
+    if extra.exists():
+        texts |= {str(k): v for k, v in yaml.safe_load(extra.read_text())["proposals"].items()}
+    texts |= {str(k): v for k, v in yaml.safe_load(Path("config/proposal_texts.yaml").read_text())["proposals"].items()}
+    return texts
 
 
 def load_votes() -> pd.DataFrame:

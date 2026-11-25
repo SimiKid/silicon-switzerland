@@ -7,7 +7,7 @@ Code: `src/research.py`. Result files: `outputs/research/`. Rules: `docs/decisio
 
 ## Result in short
 
-- **The forecast of the yes share did not get better.** We tested 36 candidates. None lowers the
+- **The forecast of the yes share did not get better.** We tested 38 candidates. None lowers the
   error by the 0.5 points we set as the bar. The official model and its four forecasts are
   unchanged.
 - **Finer categories of proposals come closest.** With the 45 second-level policy fields the
@@ -152,7 +152,7 @@ proposal.
 - **The 12 broad fields are worth almost nothing.** Without them the model is as good as with
   them. A field like "social policy" holds 55 votes that have little in common.
 - **The finer fields help a little.** The second level gains 0.44 points on 2005 to 2017 and 0.16
-  on 2018 to 2026. That is the largest gain of all 36 candidates, but it is under our bar of 0.5
+  on 2018 to 2026. That is the largest gain of all 38 candidates, but it is under our bar of 0.5
   and its range includes zero. By the rule it is "no gain".
 - **Where the gain comes from:** on the 23 social insurance votes since 2005 the official model
   was 3.1 points too high on average. With the second-level fields this falls to 0.2.
@@ -322,6 +322,27 @@ What is left is how the public sees the specific proposal. Two left-wing initiat
 same opponents ended at 18 and at 68 percent. That difference is not in the recommendations. It
 shows in polls (section 11: about 2 points gained), and the simulated voters are our attempt to
 get at it without one.
+
+### 4g. A neural network as the model (25 November)
+
+Simone asked why we do not use a neural network. We tested two fixed versions on the official
+features (`uv run python -m src.research network`, scikit-learn MLPRegressor).
+
+| Model | Error 2005 to 2017 | Error 2018 to 2026 | Gain 2018 to 2026 | Range |
+|---|---|---|---|---|
+| Ridge regression (official) | 8.62 | 7.63 | | |
+| Small network, 8 hidden units | 8.47 | 7.90 | -0.27 | -0.85 to 0.31 |
+| Medium network, 32 and 16 hidden units | 9.46 | 8.44 | -0.82 | -2.06 to 0.44 |
+
+No gain, and the larger network is clearly worse. A network learns interactions a linear model
+cannot, but it has to learn them from 335 votes, and the canton rows of one vote are not
+independent examples. With that little data the extra freedom fits noise. Gradient boosting
+showed the same. And section 4f shows there is little to find: the model is already at the floor
+of what its inputs can tell.
+
+For the weights of a combination the case is even clearer. Two weights from 9 or 27 votes are
+two numbers. A linear fit is exactly a network with no hidden layer; anything larger would have
+more weights than votes.
 
 ### 4d. Everything that helped a little, combined
 
@@ -510,7 +531,7 @@ proposal.
 
 ## 9. For the presentation
 
-1. We asked what else could explain votes and tested 36 ideas under rules written down before
+1. We asked what else could explain votes and tested 38 ideas under rules written down before
    each run. None helped. A model without polls seems to stop at about 8 points error, and a
    published model of the same kind is at 8.4.
 2. The SMI says nothing about votes. That is a clean negative result.

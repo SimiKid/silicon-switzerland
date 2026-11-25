@@ -1166,6 +1166,40 @@ def run_structure() -> pd.DataFrame:
     return table
 
 
+# ---------------------------------------------------------------- a neural network as the model
+
+def run_neural_network() -> pd.DataFrame:
+    """The official features with a small neural network in place of the ridge regression."""
+    from sklearn.neural_network import MLPRegressor
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    d, vc = extended_design()
+    cols = feature_columns(d, "full")
+    base = forward(d, vc, cols, [])
+    check_official(base)
+    nets = {
+        "network_small": ("one hidden layer of 8 units, weight penalty 10",
+                          lambda: make_pipeline(StandardScaler(), MLPRegressor(hidden_layer_sizes=(8,), alpha=10.0, max_iter=400,
+                                                                               early_stopping=True, random_state=0))),
+        "network_medium": ("two hidden layers of 32 and 16 units, weight penalty 1",
+                           lambda: make_pipeline(StandardScaler(), MLPRegressor(hidden_layer_sizes=(32, 16), alpha=1.0, max_iter=400,
+                                                                                early_stopping=True, random_state=0))),
+    }
+    rows = [score("official", "ridge regression", base, base)]
+    keep = base[["anr", "date", "legal_form", "actual", "pred"]].rename(columns={"pred": "official"})
+    for name, (what, make) in nets.items():
+        cand = forward(d, vc, cols, [], make_model=make)
+        rows.append(score(name, what, base, cand))
+        keep = keep.merge(cand[["anr", "pred"]].rename(columns={"pred": name}), on="anr")
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "neural_network.csv", index=False)
+    keep.to_csv(OUT / "neural_network_forward.csv", index=False)
+    show = ["candidate", "sel_mae", "sel_gain", "sel_gain_lo", "sel_gain_hi", "test_mae", "test_gain", "test_gain_lo", "test_gain_hi", "test_hit"]
+    print(table[show].round(2).to_string(index=False))
+    return table
+
+
 # ---------------------------------------------------------------- turnout forecast for the site
 
 OFFICIAL_TURNOUT_MODEL = "structure_media_max"   # lowest forward error of the turnout models (docs/decisions.md)
@@ -1182,7 +1216,7 @@ def official_turnout() -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "sponsor", "combined", "splits", "properties", "structure", "describe", "all"])
+    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "sponsor", "combined", "splits", "properties", "structure", "network", "describe", "all"])
     a = ap.parse_args()
     if a.part in ("yes", "all"):
         run_yes()
@@ -1205,6 +1239,8 @@ def main() -> None:
         run_proposal_properties()
     if a.part in ("structure", "all"):
         run_structure()
+    if a.part in ("network", "all"):
+        run_neural_network()
     if a.part in ("describe", "all"):
         run_describe()
     if a.part in ("turnout", "all"):
