@@ -301,6 +301,8 @@ IDEA_FILES = [
     ("sponsor_complexity.csv", ["sponsor_camp", "sponsor_camp_initiatives", "complexity_fields", "complexity_title"]),
     ("field_shift.csv", ["field_shift", "field_and_form_shift"]),
     ("model_class.csv", ["gradient_boosting"]),
+    ("party_splits.csv", ["split_counts", "split_governing"]),
+    ("proposal_properties.csv", ["coded_money", "coded_all"]),
 ]
 
 

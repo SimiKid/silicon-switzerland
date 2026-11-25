@@ -207,3 +207,7 @@ Known weaknesses. Add to this file whenever one is found.
 - The recalibration shifts the poll down by its past overshoot. In the period it learned from, many initiatives lost support late. A date on which that does not happen is forecast too low.
 - A forecast that contains the poll cannot be compared with the poll as an independent forecast.
 - The label map from poll labels to votes was written by hand (56 entries). A wrong entry would attach a poll to the wrong vote; the check against 13 polls from SRF covers the last five vote dates only.
+
+## Coded proposal properties (25 November)
+- A language model coded the properties from the title alone. It knows how the votes before June 2026 ended, so the coding can carry hindsight; only two votes are free of that.
+- Titles say little. Single codings are wrong, for example the War Materiel Act as a restriction. Nobody checked the 344 codings one by one.

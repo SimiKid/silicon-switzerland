@@ -7,7 +7,7 @@ Code: `src/research.py`. Result files: `outputs/research/`. Rules: `docs/decisio
 
 ## Result in short
 
-- **The forecast of the yes share did not get better.** We tested 25 candidates. None lowers the
+- **The forecast of the yes share did not get better.** We tested 30 candidates. None lowers the
   error by the 0.5 points we set as the bar. The official model and its four forecasts are
   unchanged.
 - **Finer categories of proposals come closest.** With the 45 second-level policy fields the
@@ -152,7 +152,7 @@ proposal.
 - **The 12 broad fields are worth almost nothing.** Without them the model is as good as with
   them. A field like "social policy" holds 55 votes that have little in common.
 - **The finer fields help a little.** The second level gains 0.44 points on 2005 to 2017 and 0.16
-  on 2018 to 2026. That is the largest gain of all 25 candidates, but it is under our bar of 0.5
+  on 2018 to 2026. That is the largest gain of all 30 candidates, but it is under our bar of 0.5
   and its range includes zero. By the rule it is "no gain".
 - **Where the gain comes from:** on the 23 social insurance votes since 2005 the official model
   was 3.1 points too high on average. With the second-level fields this falls to 0.2.
@@ -227,6 +227,58 @@ What the sponsor coding shows on its own, 2005 to 2026:
 For 29 November the coding gives: fireworks initiative left and green (animal protection
 groups), married couples initiative centre and business (Die Mitte), War Materiel Act referendum
 left and green plus centre (SP, Greens, EVP and others).
+
+### 4e. Splits inside the parties and what a yes would do (25 November)
+
+Two more ideas without polls, aimed at the model's known weakness: votes where people leave the
+party line. Rules in `docs/decisions.md`, fixed before the runs.
+
+**Splits inside the parties.** Swissvotes records every cantonal section that deviates from its
+national party. We counted them over the six large parties (`uv run python -m src.research splits`).
+
+| Candidate | Gain 2005 to 2017 | Range | Gain 2018 to 2026 | Range | Verdict |
+|---|---|---|---|---|---|
+| Sections deviating to yes, to no, to a free vote | 0.11 | -0.13 to 0.36 | 0.09 | -0.16 to 0.33 | no gain |
+| Per governing party: sections to yes minus to no | -0.09 | -0.37 to 0.19 | 0.15 | -0.14 to 0.42 | no gain |
+| Both | -0.10 | -0.39 to 0.21 | 0.14 | -0.18 to 0.43 | no gain |
+
+The signal points the right way: the more sections deviate towards yes, the more the result lies
+above the forecast (correlation 0.20). But it is weak, and the canton-level camps already use the
+same deviations canton by canton. For 29 November only a handful of deviations are recorded, and
+more can still be added before the vote.
+
+**What a yes would do.** A language model (Claude Haiku 5.5) read the official title, keyword and
+type of each of the 344 votes since 1990 and coded eight properties of a yes
+(`src/proposal_coding.py`, cost USD 0.06, answers cached in `outputs/research/proposal_coding.jsonl`).
+
+| Candidate | Gain 2005 to 2017 | Range | Gain 2018 to 2026 | Range | Two votes after the cutoff | Verdict |
+|---|---|---|---|---|---|---|
+| Official model | | | | | 3.1 | |
+| Gives money, costs money, cuts a benefit | -0.12 | -0.40 to 0.14 | 0.12 | -0.16 to 0.42 | 3.1 | no gain |
+| All eight properties | 0.24 | -0.19 to 0.67 | 0.18 | -0.23 to 0.60 | 5.8 | no gain |
+
+- No gain by the rule. On the two votes the language model cannot know, the version with all
+  eight properties is clearly worse (5.8 against 3.1), which fits the warning written before the
+  run: a small gain on older votes may be hindsight.
+- The coding is useful as a description of where the model misses
+  (`outputs/research/proposal_properties_errors.csv`, 2005 to 2026):
+
+| A yes would... | Votes | Result minus forecast, with | without |
+|---|---|---|---|
+| be tougher on migration or security | 29 | +8.3 | +1.6 |
+| tie Switzerland closer to, or move it away from, other countries | 19 | +6.2 | +2.3 |
+| ban or restrict behaviour | 78 | +4.4 | +1.3 |
+| cut an existing benefit | 11 | -4.4 | +3.2 |
+| cost most voters money | 21 | -0.8 | +3.2 |
+| give most voters money | 39 | +0.8 | +3.3 |
+
+  The model underrates proposals that are tougher on migration or security by about 8 points, and
+  it overrates proposals that cut a benefit. That is a finding for the presentation even though
+  it does not improve the forecast: with so few votes per property the model cannot learn it
+  reliably forward in time.
+- A title is thin evidence. The War Materiel Act, which loosens export rules, was coded as
+  "restricts behaviour". Reading the booklets would be better, but they exist as files for seven
+  vote dates only.
 
 ### 4d. Everything that helped a little, combined
 
@@ -415,7 +467,7 @@ proposal.
 
 ## 9. For the presentation
 
-1. We asked what else could explain votes and tested 25 ideas under rules written down before
+1. We asked what else could explain votes and tested 30 ideas under rules written down before
    each run. None helped. A model without polls seems to stop at about 8 points error, and a
    published model of the same kind is at 8.4.
 2. The SMI says nothing about votes. That is a clean negative result.

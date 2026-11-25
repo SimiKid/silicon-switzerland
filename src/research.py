@@ -931,6 +931,115 @@ def run_combined() -> pd.DataFrame:
     return table
 
 
+# ---------------------------------------------------------------- splits inside the parties
+
+SPLIT_PARTIES = {"svp": "svp", "sps": "sps", "fdp": "fdp", "cvp": "centre", "mitte": "centre", "gps": "gps", "glp": "glp"}
+GOVERNING = ["svp", "sps", "fdp", "centre"]
+
+
+def party_splits() -> pd.DataFrame:
+    """Per vote: how many cantonal sections of the six large parties deviate from their national
+    party (Swissvotes pdev-<party>_<canton>: 1 deviating yes, 2 deviating no, 3 none, 4 blank,
+    5 free vote). National youth parties and associations are not counted."""
+    import re
+
+    r = pd.read_csv(RAW / "swissvotes" / "swissvotes_dataset.csv", sep=";", encoding="utf-8-sig", dtype=str)
+    out = pd.DataFrame({"anr": r["anr"], "split_yes_n": 0.0, "split_no_n": 0.0, "split_free_n": 0.0,
+                        **{f"split_{g}": 0.0 for g in GOVERNING}})
+    for c in r.columns:
+        m = re.fullmatch(r"pdev-([a-z]+)_([A-Z]{2})", c)
+        if not m or m[1] not in SPLIT_PARTIES or m[2] == "CH":
+            continue
+        party = SPLIT_PARTIES[m[1]]
+        yes, no = (r[c] == "1").astype(float), (r[c] == "2").astype(float)
+        out["split_yes_n"] += yes
+        out["split_no_n"] += no
+        out["split_free_n"] += r[c].isin(["3", "4", "5"]).astype(float)
+        if party in GOVERNING:
+            out[f"split_{party}"] += yes - no
+    return out
+
+
+def run_party_splits() -> pd.DataFrame:
+    d, vc = extended_design()
+    cols = feature_columns(d, "full")
+    sp = party_splits()
+    d = d.merge(sp, on="anr", how="left").copy()
+    base = forward(d, vc, cols, [])
+    check_official(base)
+    sets = {
+        "split_counts": ("sections deviating to yes, to no, to a free vote", ["split_yes_n", "split_no_n", "split_free_n"]),
+        "split_governing": ("per governing party: sections to yes minus sections to no", [f"split_{g}" for g in GOVERNING]),
+        "split_all": ("both", ["split_yes_n", "split_no_n", "split_free_n", *[f"split_{g}" for g in GOVERNING]]),
+    }
+    rows = [score("official", "the official model", base, base)]
+    keep = base[["anr", "date", "legal_form", "actual", "pred"]].rename(columns={"pred": "official"})
+    for name, (what, extra) in sets.items():
+        cand = forward(d, vc, cols, extra)
+        rows.append(score(name, what, base, cand))
+        keep = keep.merge(cand[["anr", "pred"]].rename(columns={"pred": name}), on="anr")
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "party_splits.csv", index=False)
+    keep.to_csv(OUT / "party_splits_forward.csv", index=False)
+    show = ["candidate", "sel_mae", "sel_gain", "sel_gain_lo", "sel_gain_hi", "test_mae", "test_gain", "test_gain_lo", "test_gain_hi", "test_hit"]
+    print(table[show].round(2).to_string(index=False))
+    # descriptive: do deviating sections go with the model's error?
+    f = base.merge(sp, on="anr")
+    f["error"] = f["actual"] - f["pred"]
+    f["net"] = f["split_yes_n"] - f["split_no_n"]
+    print(f"correlation of (sections to yes minus sections to no) with the result minus the forecast: {f['net'].corr(f['error']):.2f}; "
+          f"with the result itself: {f['net'].corr(f['actual']):.2f} ({len(f)} votes)")
+    now = sp[sp["anr"].isin(["690", "691", "692", "693"])]
+    print(now.to_string(index=False))
+    return table
+
+
+# ---------------------------------------------------------------- what a yes would do (coded by a language model)
+
+def run_proposal_properties() -> pd.DataFrame:
+    """Properties of each proposal coded by a language model from the title (src/proposal_coding.py).
+    Suspect by construction: the model knows the results of the votes before June 2026."""
+    from src.proposal_coding import PROPERTIES, load as load_coding
+
+    d, vc = extended_design()
+    cols = feature_columns(d, "full")
+    coding = load_coding().rename(columns={k: f"coded_{k}" for k in PROPERTIES})
+    d = d.merge(coding, on="anr", how="left").copy()
+    base = forward(d, vc, cols, [])
+    check_official(base)
+    money = ["coded_gives_money", "coded_costs_money", "coded_cuts_benefit"]
+    sets = {
+        "coded_money": ("gives money, costs money, cuts a benefit", money),
+        "coded_all": ("all eight coded properties", [f"coded_{k}" for k in PROPERTIES]),
+    }
+    rows = [score("official", "the official model", base, base)]
+    keep = base[["anr", "date", "legal_form", "actual", "pred"]].rename(columns={"pred": "official"})
+    for name, (what, extra) in sets.items():
+        cand = forward(d, vc, cols, extra)
+        rows.append(score(name, what, base, cand))
+        keep = keep.merge(cand[["anr", "pred"]].rename(columns={"pred": name}), on="anr")
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "proposal_properties.csv", index=False)
+    keep.to_csv(OUT / "proposal_properties_forward.csv", index=False)
+    show = ["candidate", "sel_mae", "sel_gain", "sel_gain_lo", "sel_gain_hi", "test_mae", "test_gain", "test_gain_lo", "test_gain_hi", "test_hit"]
+    print(table[show].round(2).to_string(index=False))
+    # the two votes after the language model's knowledge cutoff, where the coding cannot carry hindsight
+    clean = keep[keep["anr"].isin(["688", "689"])]
+    print("votes after the cutoff:", {c: round(float((clean[c] - clean["actual"]).abs().mean()), 1) for c in ["official", *sets]})
+    # descriptive: how does the official model miss, by coded property? (2005 to 2026)
+    f = base.merge(coding, on="anr")
+    f["error"] = f["actual"] - f["pred"]
+    by = pd.DataFrame([{"property": k, "votes_with_it": int((f[f"coded_{k}"] != 0).sum()),
+                        "mean_yes_with": f.loc[f[f"coded_{k}"] != 0, "actual"].mean(),
+                        "result_minus_forecast_with": f.loc[f[f"coded_{k}"] != 0, "error"].mean(),
+                        "result_minus_forecast_without": f.loc[f[f"coded_{k}"] == 0, "error"].mean()} for k in PROPERTIES])
+    by.to_csv(OUT / "proposal_properties_errors.csv", index=False)
+    print(by.round(1).to_string(index=False))
+    now = coding[coding["anr"].isin(["690", "691", "692", "693"])]
+    print(now.to_string(index=False))
+    return table
+
+
 # ---------------------------------------------------------------- turnout forecast for the site
 
 OFFICIAL_TURNOUT_MODEL = "structure_media_max"   # lowest forward error of the turnout models (docs/decisions.md)
@@ -947,7 +1056,7 @@ def official_turnout() -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "sponsor", "combined", "describe", "all"])
+    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "sponsor", "combined", "splits", "properties", "describe", "all"])
     a = ap.parse_args()
     if a.part in ("yes", "all"):
         run_yes()
@@ -964,6 +1073,10 @@ def main() -> None:
         run_sponsor_complexity()
     if a.part in ("combined", "all"):
         run_combined()
+    if a.part in ("splits", "all"):
+        run_party_splits()
+    if a.part in ("properties", "all"):
+        run_proposal_properties()
     if a.part in ("describe", "all"):
         run_describe()
     if a.part in ("turnout", "all"):
