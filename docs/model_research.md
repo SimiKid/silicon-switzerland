@@ -669,6 +669,54 @@ initiatives lost support late. A forecast with the poll cannot be compared with 
 independent benchmark. The official model, the simulated voters and the frozen file do not use
 any of this.
 
+## 12. More backtest votes for the simulated voters, and a learned combination (25 November)
+
+Nine votes were too few to learn how to combine the model and the simulated voters. Simone
+approved 18 more: every federal vote from June 2023 to March 2026 not yet in the backtest,
+without the cash initiative and its counter-proposal. Same official setup (prompt v4, Sonnet 5.5,
+1,000 personas, turnout weighting). Texts from the official booklets
+(`config/proposal_texts_extra.yaml`, draft, not yet reviewed by Simone). 18,000 answers, none
+failed, USD 15.69, total spend USD 37.43 of 50.
+
+**The simulated voters look much better on older votes** (`outputs/silicon_backtest_by_period.csv`):
+
+| Votes | Number | Simulated voters, average miss | Model, average miss |
+|---|---|---|---|
+| June 2023 to November 2024 | 15 | 4.5 | 9.3 |
+| February 2025 to June 2026 | 10 | 5.0 | 6.0 |
+| September 2026, after the language model's knowledge cutoff | 2 | 7.8 | 3.1 |
+
+On the 18 new votes alone they miss by 4.4 points against 8.6 for the model, and they call 17 of
+18 outcomes right against 14. They get exactly the votes right that surprised everyone: the 13th
+AHV pension (54.0 against a result of 58.3, model 36.7), the occupational pension reform (38.3
+against 32.9, model 56.8), the OECD minimum tax (77.6 against 78.5, model 58.1).
+
+**This is most likely hindsight, not skill.** All 18 votes lie before June 2026, and the famous
+surprises are the ones a language model has read most about. The further a vote lies before the
+cutoff, the better the simulated voters look; on the two votes after it they are worse than the
+model. Their errors are unrelated to the model's on the old votes (correlation 0.03), which also
+fits a source that knows the answer. Two clean votes cannot prove it, but the pattern is the one
+contamination would produce.
+
+**The learned combination fails the rule.** Fitted forward in time and scored on the 12 votes
+that have at least 12 earlier ones:
+
+| Forecast | Average miss | Two votes after the cutoff |
+|---|---|---|
+| Model alone | 5.55 | 3.10 |
+| Simulated voters alone | 5.46 | 7.77 |
+| 50/50 average | 5.29 | 5.44 |
+| Learned combination | 6.12 | 6.49 |
+
+The learned combination is 0.83 points worse than the plain average. It learns from the old,
+contaminated votes to trust the simulated voters almost completely (weights fitted on all 27:
+simulated voters 0.78, model 0.06) and then fails on the recent ones. **The 50/50 average stays**
+in the frozen file, as the rule fixed before the run requires.
+
+For the presentation this is one of the clearest results of the project: a backtest of simulated
+voters on past votes cannot be trusted, because the language model may know how they ended. Only
+votes after its knowledge cutoff count, and that is why Sunday matters.
+
 ## Reproduce
 
 ```bash

@@ -23,3 +23,5 @@ timestamp,run_id,purpose,model,batch,calls,input_tokens,cache_read_tokens,output
 2026-11-22T22:33:16,smoke_final_v4_sonnet,smoke 20 personas final v4 sonnet,claude-sonnet-5-5,0,20,16533,12120,1646,0.0548,11.0483
 2026-11-22T22:49:16,final_v4_sonnet,"final official: prompt v4 sonnet, 3000 personas x 4 proposals",claude-sonnet-5-5,1,12000,5011795,12213852,990639,10.5777,21.6260
 2026-11-25T12:18:22,proposal_coding,research: code proposal properties from titles,claude-haiku-5-5,0,344,431795,0,28299,0.0573,21.6833
+2026-11-25T14:09:57,smoke_v4_sonnet_extra,smoke 20 personas extra backtest v4 sonnet,claude-sonnet-5-5,0,20,17092,12972,1574,0.0555,21.7388
+2026-11-25T14:29:34,backtest_v4_sonnet_extra,"extra backtest: prompt v4 sonnet, 1000 personas x 18 votes",claude-sonnet-5-5,1,18000,7530448,18468988,1444609,15.6862,37.4250
