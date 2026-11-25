@@ -7,7 +7,7 @@ Code: `src/research.py`. Result files: `outputs/research/`. Rules: `docs/decisio
 
 ## Result in short
 
-- **The forecast of the yes share did not get better.** We tested 30 candidates. None lowers the
+- **The forecast of the yes share did not get better.** We tested 36 candidates. None lowers the
   error by the 0.5 points we set as the bar. The official model and its four forecasts are
   unchanged.
 - **Finer categories of proposals come closest.** With the 45 second-level policy fields the
@@ -152,7 +152,7 @@ proposal.
 - **The 12 broad fields are worth almost nothing.** Without them the model is as good as with
   them. A field like "social policy" holds 55 votes that have little in common.
 - **The finer fields help a little.** The second level gains 0.44 points on 2005 to 2017 and 0.16
-  on 2018 to 2026. That is the largest gain of all 30 candidates, but it is under our bar of 0.5
+  on 2018 to 2026. That is the largest gain of all 36 candidates, but it is under our bar of 0.5
   and its range includes zero. By the rule it is "no gain".
 - **Where the gain comes from:** on the 23 social insurance votes since 2005 the official model
   was 3.1 points too high on average. With the second-level fields this falls to 0.2.
@@ -279,6 +279,49 @@ type of each of the 344 votes since 1990 and coded eight properties of a yes
 - A title is thin evidence. The War Materiel Act, which loosens export rules, was coded as
   "restricts behaviour". Reading the booklets would be better, but they exist as files for seven
   vote dates only.
+
+### 4f. Changing the model's structure, and where its floor is (25 November)
+
+All earlier candidates added data to the same model. Simone did not accept that nothing helps,
+so we changed what the model can express (`uv run python -m src.research structure`).
+
+| Candidate | Gain 2005 to 2017 | Range | Gain 2018 to 2026 | Range | Verdict |
+|---|---|---|---|---|---|
+| S1 each large party with its own weight | -0.88 | -1.43 to -0.37 | -0.36 | -0.70 to -0.03 | worse |
+| S2 mean result of earlier votes with the same coalition pattern | 0.01 | -0.01 to 0.04 | 0.05 | -0.01 to 0.10 | no gain |
+| S3 earlier votes count less (half-life 10 years) | -0.14 | -0.43 to 0.15 | -0.12 | -0.41 to 0.16 | no gain |
+| S4 one row per vote, national share directly | -0.09 | -0.33 to 0.14 | -0.02 | -0.33 to 0.33 | no gain |
+| S1 and S2 | -0.84 | -1.39 to -0.34 | -0.34 | -0.69 to 0.00 | worse |
+| S1, S2 and S3 | -0.55 | -1.01 to -0.13 | -0.21 | -0.62 to 0.22 | worse |
+
+None helps. But this test explains why nothing does.
+
+**The model already equals "what usually happens with this party line-up".** Its forecasts
+correlate 0.94 with the plain mean of earlier votes that had the same type and the same
+recommendations of SVP, SP, FDP and Centre.
+
+**And results with the same line-up spread widely** (`outputs/research/coalition_patterns.csv`,
+votes since 1990):
+
+| Line-up | Votes | Mean yes | Lowest | Highest |
+|---|---|---|---|---|
+| Initiative, SP for it, SVP, FDP and Centre against | 84 | 36.3 | 18.0 | 68.0 |
+| Referendum, SP against, the other three for it | 49 | 52.3 | 27.3 | 78.4 |
+| Referendum, SVP against, the other three for it | 31 | 55.6 | 27.6 | 68.7 |
+| Initiative, SVP for it, the other three against | 31 | 40.3 | 23.7 | 63.5 |
+| Mandatory referendum, all four for it | 27 | 72.7 | 45.6 | 91.6 |
+| Initiative, all four against | 15 | 23.4 | 8.0 | 32.4 |
+
+**The floor.** Even with hindsight, knowing every result, a vote lies on average 7.9 points from
+the mean of its own line-up (335 votes). The model's forward error is 7.6 to 8.6 points, and
+scored on the very votes it was fitted on it is 8.3. So the model is at the floor of what party
+positions can tell. Thirty-six candidates did not fail by bad luck: there is nothing left in this
+kind of information.
+
+What is left is how the public sees the specific proposal. Two left-wing initiatives against the
+same opponents ended at 18 and at 68 percent. That difference is not in the recommendations. It
+shows in polls (section 11: about 2 points gained), and the simulated voters are our attempt to
+get at it without one.
 
 ### 4d. Everything that helped a little, combined
 
@@ -467,7 +510,7 @@ proposal.
 
 ## 9. For the presentation
 
-1. We asked what else could explain votes and tested 30 ideas under rules written down before
+1. We asked what else could explain votes and tested 36 ideas under rules written down before
    each run. None helped. A model without polls seems to stop at about 8 points error, and a
    published model of the same kind is at 8.4.
 2. The SMI says nothing about votes. That is a clean negative result.

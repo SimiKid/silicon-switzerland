@@ -166,7 +166,7 @@ def extended_design() -> tuple[pd.DataFrame, pd.DataFrame]:
 # ---------------------------------------------------------------- forward validation
 
 def forward(d: pd.DataFrame, vc: pd.DataFrame, cols: list[str], extra: list[str], first_test: str = SEL[0],
-            make_model=None) -> pd.DataFrame:
+            make_model=None, half_life_years: float | None = None) -> pd.DataFrame:
     """Forward validation as in src.statmodel, for the official columns plus `extra`.
 
     A missing extra feature is replaced by its mean in the training votes of that step, so the
@@ -184,7 +184,14 @@ def forward(d: pd.DataFrame, vc: pd.DataFrame, cols: list[str], extra: list[str]
             train[extra], test[extra] = train[extra].fillna(means), test[extra].fillna(means)
             if test[extra].isna().any().any():   # feature has no value at all before this date
                 train[extra], test[extra] = train[extra].fillna(0.0), test[extra].fillna(0.0)
-        if make_model is None:
+        if half_life_years is not None:   # earlier votes count less: weight halves every half_life_years
+            from sklearn.pipeline import make_pipeline
+            from sklearn.preprocessing import StandardScaler
+
+            age = (pd.Timestamp(day) - train["date"]).dt.days / 365.25
+            model = make_pipeline(StandardScaler(), Ridge(alpha=ALPHA)).fit(
+                train[allc].to_numpy(), logit(train["yes_share"]), ridge__sample_weight=0.5 ** (age / half_life_years))
+        elif make_model is None:
             model = fit(train, allc, ALPHA)
         else:
             model = make_model().fit(train[allc].to_numpy(), logit(train["yes_share"]))
@@ -1040,6 +1047,125 @@ def run_proposal_properties() -> pd.DataFrame:
     return table
 
 
+# ---------------------------------------------------------------- structure: who is in the camp
+
+BIG_PARTIES = {"svp": ["svp"], "sps": ["sps"], "fdp": ["fdp"], "centre": ["mitte", "cvp"], "gps": ["gps"], "glp": ["glp"]}
+PATTERN_PARTIES = ["svp", "sps", "fdp", "centre"]
+PULL = 5   # a coalition pattern with n earlier votes gets weight n / (n + PULL), the type of vote the rest
+
+
+def structure_design() -> tuple[pd.DataFrame, pd.DataFrame, list[str], dict[str, list[str]]]:
+    """The official design plus party-specific features and the coalition pattern prior."""
+    votes, vc = load()
+    d = design(votes, vc)
+    cols = feature_columns(d, "full")
+    v = votes.set_index("anr")
+    sign = pd.DataFrame(index=v.index)
+    for party, names in BIG_PARTIES.items():
+        rec = v[f"rec_{names[0]}"]
+        for other in names[1:]:
+            rec = rec.fillna(v[f"rec_{other}"])
+        sign[f"sign_{party}"] = rec.map({"yes": 1.0, "no": -1.0}).fillna(0.0)
+
+    # coalition pattern prior, from earlier votes only
+    info = v.loc[v["legal_form"].isin(["mandatory_referendum", "optional_referendum", "popular_initiative", "counter_proposal"])
+                 & v["yes_national"].notna() | v.index.isin(["690", "691", "692", "693"]), ["date", "legal_form", "yes_national"]].copy()
+    info = info.join(sign[[f"sign_{p}" for p in PATTERN_PARTIES]])
+    info["pattern"] = info["legal_form"] + "|" + info[[f"sign_{p}" for p in PATTERN_PARTIES]].astype(int).astype(str).agg(",".join, axis=1)
+    info["target"] = logit(info["yes_national"])
+    info = info.sort_values("date")
+    prior, seen = [], []
+    for anr, row in info.iterrows():
+        past = info[(info["date"] < row["date"]) & info["target"].notna()]
+        same_type = past[past["legal_form"] == row["legal_form"]]
+        same = same_type[same_type["pattern"] == row["pattern"]]
+        base = same_type["target"].mean() if len(same_type) else past["target"].mean() if len(past) else 0.0
+        n = len(same)
+        prior.append((n * same["target"].mean() + PULL * base) / (n + PULL) if n else base)
+        seen.append(n)
+    info["pattern_prior"], info["pattern_n"] = prior, seen
+
+    ps = pd.read_csv("data/processed/party_strength.csv")
+    strength = {(int(r.year), r.canton, r.party): r.strength for r in ps.itertuples()}
+    d = d.merge(sign.reset_index(), on="anr", how="left").merge(info[["pattern_prior", "pattern_n", "pattern"]].reset_index(), on="anr", how="left")
+    ey = d["anr"].map(v["election_year"])
+    for party, names in BIG_PARTIES.items():
+        st = [sum(strength.get((int(y), kt, n), 0.0) for n in names) if pd.notna(y) else np.nan for y, kt in zip(ey, d["canton"])]
+        d[f"pull_{party}"] = d[f"sign_{party}"] * np.array(st)
+    groups = {"S1": [f"pull_{p}" for p in BIG_PARTIES] + [f"sign_{p}" for p in BIG_PARTIES], "S2": ["pattern_prior"]}
+    return d.copy(), vc, cols, groups
+
+
+def national_forward(d: pd.DataFrame, vc: pd.DataFrame, extra: list[str], alpha: float = 100.0) -> pd.DataFrame:
+    """S4: one row per vote, the national yes share forecast directly."""
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    feats = [c for c in d.columns if c.startswith(("lf_", "pa_")) and "_x_" not in c] + [
+        "fc_yes", "parl_yes", "nr_yes_share", "nr_missing", "yes_camp_national", "no_camp_national"] + extra
+    truth = actual_national(vc)
+    one = d.drop_duplicates("anr").copy()
+    one["actual"] = one["anr"].map(truth)
+    known = one[(one["date"] >= f"{WINDOW}-01-01") & one["actual"].notna()].dropna(subset=feats)
+    rows = []
+    for day in sorted(known.loc[known["date"] >= SEL[0], "date"].unique()):
+        train, test = known[known["date"] < day], known[known["date"] == day]
+        model = make_pipeline(StandardScaler(), Ridge(alpha=alpha)).fit(train[feats].to_numpy(), logit(train["actual"]))
+        pred = inv_logit(model.predict(test[feats].to_numpy()))
+        rows += [{"anr": a, "date": day, "legal_form": lf, "actual": y, "pred": float(p), "canton_mae": np.nan}
+                 for a, lf, y, p in zip(test["anr"], test["legal_form"], test["actual"], pred)]
+    return pd.DataFrame(rows)
+
+
+def run_structure() -> pd.DataFrame:
+    d, vc, cols, groups = structure_design()
+    base = forward(d, vc, cols, [])
+    check_official(base)
+    s1, s2 = groups["S1"], groups["S2"]
+    runs = {
+        "S1_party_specific": ("each large party with its own weight", lambda: forward(d, vc, cols, s1)),
+        "S2_coalition_pattern": ("mean result of earlier votes with the same coalition pattern", lambda: forward(d, vc, cols, s2)),
+        "S3_recency": ("earlier votes count less, half-life 10 years", lambda: forward(d, vc, cols, [], half_life_years=10.0)),
+        "S4_national_model": ("one row per vote, national share directly", lambda: national_forward(d, vc, [])),
+        "S1_S2": ("party-specific weights and coalition pattern", lambda: forward(d, vc, cols, s1 + s2)),
+        "S1_S2_S3": ("party-specific weights, coalition pattern and recency", lambda: forward(d, vc, cols, s1 + s2, half_life_years=10.0)),
+    }
+    rows = [score("official", "the official model", base, base)]
+    keep = base[["anr", "date", "legal_form", "actual", "pred"]].rename(columns={"pred": "official"})
+    for name, (what, run) in runs.items():
+        cand = run()
+        cand = cand[cand["anr"].isin(base["anr"])]
+        b = base[base["anr"].isin(cand["anr"])]
+        rows.append(score(name, what, b, cand))
+        keep = keep.merge(cand[["anr", "pred"]].rename(columns={"pred": name}), on="anr", how="left")
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "structure.csv", index=False)
+    keep.to_csv(OUT / "structure_forward.csv", index=False)
+    show = ["candidate", "sel_mae", "sel_gain", "sel_gain_lo", "sel_gain_hi", "test_mae", "test_gain", "test_gain_lo", "test_gain_hi", "test_hit", "verdict"]
+    print(table[show].round(2).to_string(index=False))
+    # where is the floor? how far do results spread among votes with the same party line-up
+    one = d.drop_duplicates("anr").set_index("anr")
+    v = one[one["date"] >= f"{WINDOW}-01-01"].join(actual_national(vc).rename("actual")).dropna(subset=["actual"])
+    grp = v.groupby("pattern")["actual"]
+    spread = grp.agg(votes="size", mean_yes="mean", sd="std", lowest="min", highest="max").sort_values("votes", ascending=False)
+    spread.to_csv(OUT / "coalition_patterns.csv")
+    floor = float((v["actual"] - grp.transform("mean")).abs().mean())
+    b = base.set_index("anr").join(one[["pattern_prior"]])
+    alone = {label: float((inv_logit(g["pattern_prior"]) - g["actual"]).abs().mean())
+             for label, g in (("2005-2017", period(b, SEL)), ("2018-2026", period(b, TEST)))}
+    pd.DataFrame([{"votes": len(v), "mean_distance_from_own_pattern_mean_with_hindsight": floor,
+                   "pattern_mean_alone_forward_2005_2017": alone["2005-2017"], "pattern_mean_alone_forward_2018_2026": alone["2018-2026"],
+                   "correlation_official_with_pattern_mean": float(base.set_index("anr")["pred"].corr(inv_logit(b["pattern_prior"])))}]
+                 ).to_csv(OUT / "coalition_floor.csv", index=False)
+    print(spread[spread["votes"] >= 10].round(1).to_string())
+    print(f"mean distance of a result from the mean of its own coalition pattern, with hindsight: {floor:.2f} points over {len(v)} votes; "
+          f"pattern mean alone, forward: {alone['2005-2017']:.2f} and {alone['2018-2026']:.2f}")
+    pat = d.drop_duplicates("anr").set_index("anr").loc[["690", "691", "692", "693"], ["pattern", "pattern_n", "pattern_prior"]]
+    pat["pattern_prior_percent"] = inv_logit(pat["pattern_prior"])
+    print(pat.round(2).to_string())
+    return table
+
+
 # ---------------------------------------------------------------- turnout forecast for the site
 
 OFFICIAL_TURNOUT_MODEL = "structure_media_max"   # lowest forward error of the turnout models (docs/decisions.md)
@@ -1056,7 +1182,7 @@ def official_turnout() -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "sponsor", "combined", "splits", "properties", "describe", "all"])
+    ap.add_argument("part", choices=["yes", "media", "turnout", "model", "field", "categories", "sponsor", "combined", "splits", "properties", "structure", "describe", "all"])
     a = ap.parse_args()
     if a.part in ("yes", "all"):
         run_yes()
@@ -1077,6 +1203,8 @@ def main() -> None:
         run_party_splits()
     if a.part in ("properties", "all"):
         run_proposal_properties()
+    if a.part in ("structure", "all"):
+        run_structure()
     if a.part in ("describe", "all"):
         run_describe()
     if a.part in ("turnout", "all"):
