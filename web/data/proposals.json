@@ -13,6 +13,10 @@
       "short": {
         "de": "AHV-Zusatzfinanzierung"
       },
+      "compact": {
+        "de": "AHV-Zusatzfinanzierung",
+        "en": "VAT increase in favour of the old-age insurance"
+      },
       "legal_form": "mandatory_referendum",
       "double_majority": true
     },
@@ -25,6 +29,10 @@
       },
       "short": {
         "de": "Feuerwerksinitiative"
+      },
+      "compact": {
+        "de": "Feuerwerksinitiative",
+        "en": "Fireworks Initiative"
       },
       "legal_form": "popular_initiative",
       "double_majority": true
@@ -39,6 +47,10 @@
       "short": {
         "de": "Ehepaarbesteuerung"
       },
+      "compact": {
+        "de": "Ehepaarbesteuerung",
+        "en": "Initiative on the taxation of married couples"
+      },
       "legal_form": "popular_initiative",
       "double_majority": true
     },
@@ -51,6 +63,10 @@
       },
       "short": {
         "de": "Kriegsmaterialgesetz"
+      },
+      "compact": {
+        "de": "Kriegsmaterialgesetz",
+        "en": "Amendment to the War Materiel Act"
       },
       "legal_form": "optional_referendum",
       "double_majority": false

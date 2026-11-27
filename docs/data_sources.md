@@ -142,6 +142,18 @@ Swissvotes columns newly used in the research round (codebook read on 2026-11-24
 `sammeltempo`, `bet`, `mediares-tot`, `mediaton-tot`. The media counts are comparable only within
 four media-sample periods (codebook, `mediares-tot`).
 
+## Canton borders for the website map
+
+| File | URL | Content | SHA-256 | Use |
+|---|---|---|---|---|
+| `swisstopo/swissboundaries3d_2026-01_2056_5728.shp.zip` | https://data.geo.admin.ch/ch.swisstopo.swissboundaries3d/swissboundaries3d_2026-01/swissboundaries3d_2026-01_2056_5728.shp.zip (Federal Office of Topography swisstopo, found through the STAC API https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissboundaries3d). Downloaded 2026-11-24. | swissBOUNDARIES3D, edition 2026-01, shapefiles in Swiss coordinates LV95. Used: layer `TLM_KANTONSGEBIET`, fields `KANTONSNUM` and `NAME`. | `a467d7eec8395d746253c68095c75a2540b52064bc83a6b35cf101efb625733d` | Shapes of the 26 cantons for the map on the results page |
+
+Not in git (36 MB). `uv run --with pyshp --with "shapely>=2.1" python -m src.build_map` turns it
+into `web/data/cantons_map.json` (50 kB, borders simplified to about 500 metres), which is in git.
+swisstopo publishes its geodata as open government data; the site names the source under the map.
+The licence text was not read in full: the STAC entry only says "proprietary", so check the terms
+of use at swisstopo before the site is used beyond this course.
+
 ## SRG poll, second wave
 
 Copyright SRF. Used as quoted figures with source.

@@ -419,6 +419,9 @@ def main() -> None:
     bfs = {v["vorlagenId"]: {t["langKey"]: t["text"] for t in v["vorlagenTitel"]}
            for v in json.loads(BFS.read_text())["schweiz"]["vorlagen"]}
 
+    # Compact names for buttons and tables: the Confederation's short name in German; in English,
+    # where no official short name exists, the short English title of Swissvotes (titel_kurz_e).
+    swissvotes = pd.read_csv("data/processed/votes.csv", dtype={"anr": str}).set_index("anr")
     proposals = []
     for p in sorted(cfg["proposals"], key=lambda x: x["order"]):
         titles = bfs[p["bfs_vorlagen_id"]]
@@ -430,6 +433,7 @@ def main() -> None:
             "order": p["order"],
             "title": {lang: titles[lang] for lang in LANGS},
             "short": {lang: p["short_official"][lang] for lang in LANGS if lang in p["short_official"]},
+            "compact": {"de": p["short_official"]["de"], "en": swissvotes.at[str(p["swissvotes_anr"]), "title_en"]},
             "legal_form": p["legal_form"],
             "double_majority": bool(p["double_majority"]),
         })

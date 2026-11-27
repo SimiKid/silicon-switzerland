@@ -218,26 +218,59 @@ h2 {
 .more a:hover { text-decoration: underline; }
 
 /* Canton pixel map */
-.canton-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; margin-bottom: 18px; }
-.field { display: grid; gap: 6px; min-width: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
-.field select {
-  appearance: none; width: 100%; min-height: 44px; padding: 0 40px 0 14px;
-  border: 0; border-radius: 12px; background-color: var(--bg); color: var(--text);
-  font: 500 15px var(--sans);
+.map-controls { display: grid; gap: 10px; justify-items: start; margin-bottom: 16px; }
+.map-controls .seg button { min-height: 34px; padding: 4px 11px; text-align: left; line-height: 1.2; }
+.seg-menu {
+  display: none; appearance: none; width: 100%; min-height: 44px; padding: 0 40px 0 14px;
+  border: 0; border-radius: 12px; background-color: var(--track); color: var(--text);
+  font: 600 15px var(--sans);
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position: calc(100% - 20px) 19px, calc(100% - 15px) 19px; background-size: 5px 5px; background-repeat: no-repeat;
 }
+@media (max-width: 560px) { /* phones: dropdowns instead of wrapping buttons */
+  .map-controls { justify-items: stretch; }
+  .map-controls .seg { display: none; }
+  .map-controls .seg-menu { display: block; }
+}
+.map-headline { margin: 0 0 14px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; max-width: 60ch; }
 .pixel-map svg { display: block; width: 100%; max-width: 620px; height: auto; }
-.pixel-map .halo { font-size: 9px; fill: var(--text); stroke: var(--card); stroke-width: 2px; paint-order: stroke; stroke-linejoin: round; }
-.pixel-map .corner { font-size: 9px; font-weight: 700; }
-.pixel-map text { font: 700 11px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.pixel-map .v { font-weight: 400; font-size: 10px; }
-.scale-key { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 13px; }
-.scale-key .ramp { flex: 1; max-width: 360px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--no), var(--track), var(--yes)); }
-.map-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--muted); }
-.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.map-legend svg { width: 14px; height: 14px; }
-.map-legend polygon { fill: var(--text); }
+.pixel-map text { font-family: var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.pixel-map .abbr { font-size: 8px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.85; }
+.pixel-map .v { font-size: 15px; font-weight: 700; }
+.pixel-map .half { font-size: 7px; font-weight: 700; opacity: 0.8; }
+.pixel-map .tile { cursor: pointer; outline: none; }
+.pixel-map .tile rect { stroke: transparent; stroke-width: 2; }
+.pixel-map .tile:hover rect, .pixel-map .tile:focus-visible rect, .pixel-map .tile.is-picked rect { stroke: var(--text); }
+/* The real map: canton shapes with a thin white border; the picked or pointed-at canton gets a dark outline */
+.pixel-map svg.is-geo { max-width: 720px; }
+.pixel-map svg.is-geo path { stroke: var(--card); stroke-width: 1.6; stroke-linejoin: round; }
+.pixel-map svg.is-geo .tile:hover path, .pixel-map svg.is-geo .tile:focus-visible path,
+.pixel-map svg.is-geo .tile.is-picked path { stroke: var(--text); stroke-width: 3; }
+.pixel-map .touch { fill: transparent; stroke: none; }
+/* Dark card with the values of one canton */
+.canton-card { margin-top: 14px; max-width: 380px; min-height: 148px; padding: 16px 18px; border-radius: 14px; background: #2c2c2e; color: #ffffff; }
+.canton-card.is-hint { display: flex; align-items: center; color: rgba(255, 255, 255, 0.72); font-size: 15px; }
+.canton-card.is-hint p { margin: 0; }
+.canton-card .card-title { margin: 0 0 12px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.canton-card .card-title small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: rgba(255, 255, 255, 0.72); }
+.canton-card .card-row + .card-row { margin-top: 12px; }
+.canton-card .card-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.canton-card .card-top b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.canton-card .card-gap { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
+.canton-card .is-yes { color: #7db5ff; }
+.canton-card .is-no { color: #ff8f86; }
+.minibar { display: flex; height: 8px; margin-top: 5px; border-radius: 4px; overflow: hidden; }
+.minibar .y { background: #4f97f5; }
+.minibar .n { flex: 1; background: #e5564a; }
+#map-source { margin-top: 12px; }
+/* What the colours mean: one bar with the steps and a few marks under it */
+.map-steps { margin: 16px 0 0; max-width: 380px; font-size: 13px; color: var(--muted); }
+.map-steps .scale-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; }
+.map-steps .scale-bar span { flex: 1; }
+.map-steps .scale-ticks { position: relative; height: 18px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.map-steps .scale-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.map-steps .note { margin: 6px 0 0; }
+.present .pixel-map svg, .present .pixel-map svg.is-geo { max-width: 920px; }
 .map-note { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
 .map-note:empty { display: none; }
 
