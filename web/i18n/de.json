@@ -105,11 +105,11 @@
     "ju": "Jura"
   },
   "map_view_label": "Was die Karte zeigt",
-  "map_view_silicon": "Simulierte",
+  "map_view_silicon": "Simulierte Stimmberechtigte",
   "map_view_model": "Modell",
   "map_view_result": "Resultat",
-  "map_view_diff": "Simulierte minus Modell",
-  "map_view_miss_silicon": "Simulierte minus Resultat",
+  "map_view_diff": "Simuliert minus Modell",
+  "map_view_miss_silicon": "Simuliert minus Resultat",
   "map_view_miss_model": "Modell minus Resultat",
   "map_headline_needed": "{source}: {votes} von {total} Standesstimmen sagen Ja. Diese Vorlage braucht {needed}.",
   "map_headline_not_needed": "{source}: {votes} von {total} Standesstimmen sagen Ja. Diese Vorlage braucht nur das Volksmehr.",
@@ -120,9 +120,6 @@
   "map_pick_hint": "Zeige auf einen Kanton oder tippe ihn an, um seine Werte zu sehen.",
   "half_canton": "Halbkanton, zählt halb",
   "map_gap_sign": "Plus heisst, {a} liegt höher, Minus heisst, {b} liegt höher.",
-  "step_under": "unter {hi}",
-  "step_between": "{lo} bis {hi}",
-  "step_from": "{lo} und mehr",
   "points_word": "Punkte",
   "map_source": "Grenzen: Bundesamt für Landestopografie swisstopo."
 }

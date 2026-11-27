@@ -220,6 +220,18 @@ h2 {
 /* Canton pixel map */
 .map-controls { display: grid; gap: 10px; justify-items: start; margin-bottom: 16px; }
 .map-controls .seg button { min-height: 34px; padding: 4px 11px; text-align: left; line-height: 1.2; }
+.seg-menu {
+  display: none; appearance: none; width: 100%; min-height: 44px; padding: 0 40px 0 14px;
+  border: 0; border-radius: 12px; background-color: var(--track); color: var(--text);
+  font: 600 15px var(--sans);
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 19px, calc(100% - 15px) 19px; background-size: 5px 5px; background-repeat: no-repeat;
+}
+@media (max-width: 560px) { /* phones: dropdowns instead of wrapping buttons */
+  .map-controls { justify-items: stretch; }
+  .map-controls .seg { display: none; }
+  .map-controls .seg-menu { display: block; }
+}
 .map-headline { margin: 0 0 14px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; max-width: 60ch; }
 .pixel-map svg { display: block; width: 100%; max-width: 620px; height: auto; }
 .pixel-map text { font-family: var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
@@ -251,10 +263,13 @@ h2 {
 .minibar .y { background: #4f97f5; }
 .minibar .n { flex: 1; background: #e5564a; }
 #map-source { margin-top: 12px; }
-.map-steps { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
-.map-steps li { display: inline-flex; align-items: center; gap: 6px; }
-.map-steps .swatch { width: 14px; height: 14px; border-radius: 4px; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
-.map-steps .note { flex-basis: 100%; }
+/* What the colours mean: one bar with the steps and a few marks under it */
+.map-steps { margin: 16px 0 0; max-width: 380px; font-size: 13px; color: var(--muted); }
+.map-steps .scale-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; }
+.map-steps .scale-bar span { flex: 1; }
+.map-steps .scale-ticks { position: relative; height: 18px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.map-steps .scale-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.map-steps .note { margin: 6px 0 0; }
 .present .pixel-map svg, .present .pixel-map svg.is-geo { max-width: 920px; }
 .map-note { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
 .map-note:empty { display: none; }

@@ -237,6 +237,7 @@ function gapColour(step) {
   return { fill: `color-mix(in srgb, var(--text) ${GAP_MIX[step]}%, var(--card))`, ink: GAP_MIX[step] >= 50 ? "#ffffff" : "var(--text)" };
 }
 
+// Buttons on wide screens and the same choice as a dropdown on phones, where the buttons would wrap
 function segButtons(id, label, options, value, onChange) {
   const box = document.getElementById(id);
   box.setAttribute("aria-label", label);
@@ -247,6 +248,20 @@ function segButtons(id, label, options, value, onChange) {
     b.addEventListener("click", () => onChange(v));
     return b;
   }));
+  let menu = document.getElementById(`${id}-menu`);
+  if (!menu) {
+    menu = el("select", "seg-menu");
+    menu.id = `${id}-menu`;
+    box.after(menu);
+  }
+  menu.setAttribute("aria-label", label);
+  menu.replaceChildren(...options.map(([v, text]) => {
+    const option = el("option", "", text);
+    option.value = v;
+    option.selected = v === value;
+    return option;
+  }));
+  menu.onchange = () => onChange(menu.value);
 }
 
 // The views of the canton map: one source at a time, or the gap between two
@@ -385,23 +400,24 @@ function drawMap(lang, t, fmt) {
   showCard(mapCanton);
   document.getElementById("map-source").textContent = shapes ? t.map_source : "";
 
-  // what the colours mean
+  // what the colours mean: one bar of colour steps with marks at a few borders
   const steps = document.getElementById("map-steps");
-  const swatch = (colour, label) => {
-    const li = el("li"), box = el("span", "swatch");
-    box.style.background = colour.fill;
-    li.append(box, label);
-    return li;
-  };
-  const ranges = (borders, text) => [...borders, null].map((hi, i) => {
-    const lo = i ? borders[i - 1] : null;
-    return lo === null ? fill(t.step_under, { hi: text(hi) }) : hi === null ? fill(t.step_from, { lo: text(lo) })
-      : fill(t.step_between, { lo: text(lo), hi: text(hi) });
-  });
-  steps.replaceChildren(...(isGap
-    ? ranges(GAP_STEPS, (v) => fmt.int(v)).map((label, i) => swatch(gapColour(i), `${label} ${t.points_word}`))
-    : ranges(YES_STEPS, (v) => fmt.pct0(v)).map((label, i) => swatch(yesColour(i), label))));
-  if (isGap) steps.append(el("li", "note", fill(t.map_gap_sign, { a: t[`col_${view.gap[0]}`], b: t[`col_${view.gap[1]}`] })));
+  const colours = isGap ? GAP_MIX.map((_, i) => gapColour(i)) : YES_MIX.map((_, i) => yesColour(i));
+  const borders = isGap ? GAP_STEPS : YES_STEPS;
+  const marked = isGap ? GAP_STEPS : [35, 50, 65];
+  const bar = el("div", "scale-bar"), ticks = el("div", "scale-ticks");
+  for (const colour of colours) {
+    const step = el("span");
+    step.style.background = colour.fill;
+    bar.append(step);
+  }
+  for (const b of marked) {
+    const mark = el("span", "", isGap ? `${fmt.int(b)} ${t.points_word}` : fmt.pct0(b));
+    mark.style.left = `${((borders.indexOf(b) + 1) / colours.length) * 100}%`;
+    ticks.append(mark);
+  }
+  steps.replaceChildren(bar, ticks);
+  if (isGap) steps.append(el("p", "note", fill(t.map_gap_sign, { a: t[`col_${view.gap[0]}`], b: t[`col_${view.gap[1]}`] })));
 }
 
 // What each source says about a proposal: yes share and whether that means accepted

@@ -120,9 +120,6 @@
   "map_pick_hint": "Point at a canton or tap it to see its values.",
   "half_canton": "half canton, counts half",
   "map_gap_sign": "Plus means {a} is higher, minus means {b} is higher.",
-  "step_under": "under {hi}",
-  "step_between": "{lo} to {hi}",
-  "step_from": "{lo} and more",
   "points_word": "points",
   "map_source": "Borders: Federal Office of Topography swisstopo."
 }
