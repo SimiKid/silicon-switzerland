@@ -1,7 +1,7 @@
 {
   "page_title": "Methode und Ergebnisse · Silicon Switzerland",
   "headline": "Methode und Ergebnisse",
-  "lede": "Wie die beiden Vorhersagen entstehen, wie gut sie bei früheren Abstimmungen waren, was wir ohne Erfolg versucht haben und wo die Grenzen liegen.",
+  "lede": "Eine Studie im Voraus: zwei Vorhersagen der eidgenössischen Abstimmung vom 29. November 2026, vor der Abstimmung festgelegt, und was das Resultat über sie sagt.",
   "contents": "Auf dieser Seite",
   "labels": {
     "vote": "Abstimmung",
@@ -37,7 +37,25 @@
     "v3_haiku": "Fragt nach einer Wahrscheinlichkeit, kleines Modell",
     "v4_haiku": "Mit echten Einstellungen aus einer Befragung, kleines Modell",
     "v4_sonnet": "Mit echten Einstellungen aus einer Befragung, grösseres Modell (offiziell)",
-    "table_note_points": "Alle Werte in Prozentpunkten des Ja-Anteils."
+    "table_note_points": "Alle Werte in Prozentpunkten des Ja-Anteils.",
+    "proposal": "Vorlage",
+    "accepted_word": "angenommen",
+    "rejected_word": "abgelehnt",
+    "miss": "Mittlere Abweichung",
+    "largest": "Grösste Abweichung",
+    "outcomes_right": "Ausgang richtig",
+    "of": "{n} von {total}",
+    "period": "Abstimmungen",
+    "n_votes": "Anzahl",
+    "period_old": "Juni 2023 bis November 2024",
+    "period_recent": "Februar 2025 bis Juni 2026",
+    "period_after_cutoff": "September 2026, nach dem Wissensstand",
+    "period_vote": "29. November 2026",
+    "lineup": "Parteienkonstellation",
+    "mean_yes": "Mittleres Ja",
+    "lowest": "Tiefstes",
+    "highest": "Höchstes",
+    "not_frozen_title": "Vor der Abstimmung geprüft, nicht eingefroren"
   },
   "ideas": {
     "smi_r12": "Schweizer Aktienindex (SMI), letzte 12 Monate",
@@ -68,18 +86,114 @@
     "split_counts": "Spaltungen in den Parteien, Anzahl abweichender Kantonalsektionen",
     "split_governing": "Spaltungen in jeder Bundesratspartei",
     "coded_money": "Was ein Ja für das Portemonnaie bedeutet, von einem Sprachmodell codiert",
-    "coded_all": "Acht Eigenschaften der Vorlage, von einem Sprachmodell codiert"
+    "coded_all": "Acht Eigenschaften der Vorlage, von einem Sprachmodell codiert",
+    "split_all": "Spaltungen in den Parteien, beide Masse",
+    "S1_party_specific": "Jede grosse Partei mit eigenem Gewicht",
+    "S2_coalition_pattern": "Mittleres Resultat früherer Abstimmungen mit derselben Parteienkonstellation",
+    "S3_recency": "Ältere Abstimmungen zählen weniger",
+    "S4_national_model": "Ein nationales Modell statt 26 Kantonszeilen",
+    "S1_S2": "Eigene Parteigewichte und Konstellationsmittel",
+    "S1_S2_S3": "Eigene Parteigewichte, Konstellationsmittel und Aktualität",
+    "network_small": "Neuronales Netz, klein",
+    "network_medium": "Neuronales Netz, mittel",
+    "A_picked_on_2005_2017": "Alle Ideen, die ein wenig halfen, kombiniert"
   },
   "sections": [
     {
-      "id": "question",
-      "title": "Die Frage",
+      "id": "short",
+      "title": "Kurz gesagt",
       "blocks": [
         {
-          "p": "Kann ein Sprachmodell, das Schweizer Stimmberechtigte spielt, eine eidgenössische Abstimmung vorhersagen? Wir vergleichen es mit einem klassischen Ansatz, einem Modell, das mit früheren Abstimmungen trainiert wurde, und mit der letzten SRG-Umfrage."
+          "list": [
+            "Wir wollten wissen, ob ein Sprachmodell, das Schweizer Stimmberechtigte spielt, eine eidgenössische Abstimmung vorhersagen kann. Am 29. November 2026 konnte es das nicht. Die simulierten Stimmberechtigten lagen beim Ja-Anteil im Mittel {sil_miss} Punkte daneben und hatten {sil_right} von {n_props} Ausgängen richtig.",
+            "Ein einfaches Modell, das mit früheren Abstimmungen trainiert wurde, war etwa gleich gut, mit {model_miss} Punkten. Die letzte SRG-Umfrage lag {poll_miss} Punkte daneben und hatte alle vier Ausgänge richtig.",
+            "Bei früheren Abstimmungen hatten die simulierten Stimmberechtigten gut ausgesehen. Wir halten das heute für Rückschau: Das Sprachmodell weiss, wie alte Abstimmungen ausgegangen sind.",
+            "Ein Modell, das auf den Positionen der Parteien beruht, kommt kaum unter {floor_spread} Punkte. Wir haben {ideas_tested} Wege geprüft, es zu verbessern, und keiner hat funktioniert.",
+            "Vier Vorlagen an einem Tag sind eine sehr kleine Stichprobe. Das ist eine Fallstudie, kein Beweis."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question",
+      "title": "Die Frage und der Aufbau",
+      "blocks": [
+        {
+          "p": "Sprachmodelle können antworten, als wären sie eine Person mit bestimmten Merkmalen. Wenn Tausende solcher simulierten Personen einer Bevölkerung gleichen, könnten ihre Antworten eine Umfrage ersetzen. Wir haben diese Idee an einem Fall geprüft, bei dem die Wahrheit bekannt wird und sich nicht im Voraus erraten lässt: an einer eidgenössischen Abstimmung."
         },
         {
-          "p": "Beide Vorhersagen wurden am {frozen_at} festgelegt, vor der Abstimmung. Vier Vorlagen sind eine sehr kleine Stichprobe. Das ist ein Vergleich, kein Beweis."
+          "p": "Wir haben den nationalen Ja-Anteil von vier Vorlagen zweimal vorhergesagt. Ansatz A verwendete simulierte Stimmberechtigte. Ansatz B verwendete ein statistisches Modell, das mit früheren Abstimmungen trainiert wurde, als klassischen Vergleich. Beide wurden am offiziellen Resultat gemessen, und an der zweiten SRG-Umfrage als dritter Vorhersage."
+        },
+        {
+          "list": [
+            "Beide Vorhersagen wurden am {frozen_at} in eine Datei geschrieben, vor der Abstimmung. Ihr Fingerabdruck steht auf der Resultatseite.",
+            "Keiner der Ansätze sah eine Umfrage oder eine Prognose aus den Medien. Das Sprachmodell hatte keinen Internetzugang.",
+            "Beide Ansätze verwendeten dieselben Parolen und dieselben Gewichte für die Kantone.",
+            "Für jeden späteren Test wurde die Hürde aufgeschrieben, bevor er lief."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": "Was die bisherige Forschung sagt",
+      "blocks": [
+        {
+          "p": "Zu simulierten Befragten: Argyle und Mitautoren zeigten, dass ein Sprachmodell mit den Merkmalen echter US-Befragter deren Wahlentscheid gut wiedergibt, vor allem bei Personen mit starker Parteibindung. Spätere Studien fanden die Grenzen. Simulierte Antworten streuen viel weniger als echte (Bisbee und Mitautoren), folgen groben Parteilinien und verfehlen den Rest (von der Heyde und Mitautoren) und driften ab, wenn das Modell Details der Personen selbst erfindet (Li und Mitautoren). Personen, die aus echten Einstellungen gebaut sind, schneiden besser ab als solche aus reinen demografischen Merkmalen (Li und Conrad). Für die Schweiz fand Barmettler, dass mehrere Sprachmodelle bei eidgenössischen Vorlagen zum Nein neigen, unabhängig vom Inhalt."
+        },
+        {
+          "refs": [
+            [
+              "Argyle et al. (2023). Out of One, Many: Using Language Models to Simulate Human Samples. Political Analysis.",
+              "https://arxiv.org/abs/2209.06899"
+            ],
+            [
+              "Bisbee et al. (2024). Synthetic Replacements for Human Survey Data? Political Analysis.",
+              "https://www.cambridge.org/core/product/B92267DC26195C7F36E63EA04A47D2FE"
+            ],
+            [
+              "von der Heyde, Haensch and Wenz (2025). Language model personas built from the German election study. Social Science Computer Review.",
+              "https://arxiv.org/abs/2407.08563"
+            ],
+            [
+              "Li et al. (2025). LLM Generated Persona is a Promise with a Catch. Preprint.",
+              "https://arxiv.org/abs/2503.16527"
+            ],
+            [
+              "Li and Conrad (2026). Persona-Based Simulation of Human Opinion at Population Scale. Preprint.",
+              "https://arxiv.org/abs/2603.27056"
+            ],
+            [
+              "Barmettler (2026). Progressive in Principle, Centrist in Practice. Preprint.",
+              "https://arxiv.org/html/2606.00048"
+            ]
+          ]
+        },
+        {
+          "p": "Zu Schweizer Abstimmungen: Am besten sagt ein Resultat voraus, wie viel der Parteienlandschaft hinter der Position der Regierung steht, zusammen mit der Abstimmung im Parlament (Jaquet, Sciarini und Gava; Hessami). Trotzdem erklären diese Grössen nur einen Teil der Unterschiede. Die Stimmbeteiligung steigt mit der Bedeutung der wichtigsten Vorlage eines Abstimmungstages (Foellmi, Heim und Schmid) und mit der Intensität der Kampagne (Goldberg, Lanz und Sciarini)."
+        },
+        {
+          "refs": [
+            [
+              "Jaquet, Sciarini and Gava (2021). Can't buy me votes? Campaign spending and the outcome of direct democratic votes. West European Politics.",
+              "https://archive-ouverte.unige.ch/unige:148423"
+            ],
+            [
+              "Hessami (2016). How do voters react to complex choices in a direct democracy? Evidence from Switzerland. Kyklos.",
+              "https://kops.uni-konstanz.de/server/api/core/bitstreams/55fcd0f5-6012-44dd-bcd8-9017660f2b16/content"
+            ],
+            [
+              "Foellmi, Heim and Schmid (2025). Voter turnout and selective abstention in concurrent votes. Political Science Research and Methods.",
+              "https://www.cambridge.org/core/product/EC79C51B5ADD31C105AB16B80FA05752/core-reader"
+            ],
+            [
+              "Goldberg, Lanz and Sciarini (2019). Mobilizing different types of voters. Electoral Studies.",
+              "https://archive-ouverte.unige.ch/unige:112914"
+            ]
+          ]
+        },
+        {
+          "p": "Wir haben keine Studie gefunden, die simulierte Stimmberechtigte an einer Abstimmung geprüft hat, bevor sie stattfand, mit im Voraus festgelegten Vorhersagen. Das ist der Beitrag dieses Projekts."
         }
       ]
     },
@@ -88,22 +202,16 @@
       "title": "Ansatz A: simulierte Stimmberechtigte",
       "blocks": [
         {
-          "p": "Wir haben {personas} erfundene Stimmberechtigte gebaut. Jede Person hat einen Kanton, eine Altersgruppe, ein Geschlecht, einen Gemeindetyp, eine Sprachregion, einen Bildungsstand und eine Parteibindung. Die Zusammensetzung folgt der offiziellen Schweizer Statistik. So gleicht die Gruppe den Schweizerinnen und Schweizern, die abstimmen dürfen."
+          "p": "Wir haben {personas} erfundene Stimmberechtigte gebaut. Jede Person hat einen Kanton, eine Altersgruppe, ein Geschlecht, einen Gemeindetyp, eine Sprachregion, einen Bildungsstand und eine Parteibindung, so gezogen, dass die Gruppe der offiziellen Statistik der Schweizer Bürgerinnen und Bürger entspricht."
         },
         {
-          "p": "Jede simulierte Person erhält zusätzlich die Antworten einer echten befragten Person aus dem European Social Survey mit derselben Partei und Region, zum Beispiel zu links und rechts, zur EU, zur Zuwanderung und zum Vertrauen ins Parlament. So unterscheiden sich die Personen auch innerhalb einer Partei."
+          "p": "Jede simulierte Person erhielt zusätzlich die Antworten einer echten befragten Person aus dem European Social Survey mit derselben Partei und Region, zu links und rechts, zur EU, zur Zuwanderung, zum Vertrauen ins Parlament, zu Einkommensunterschieden, zum Klima und zur Religion."
         },
         {
-          "p": "Ein Sprachmodell antwortet dann als jede Person, für jede Vorlage. Es liest eine neutrale Zusammenfassung mit drei Argumenten dafür und drei dagegen aus dem Abstimmungsbüchlein sowie die Empfehlung des Bundesrats, des Parlaments und der eigenen Partei der Person. Es gibt einen Satz Begründung und eine Wahrscheinlichkeit für ein Ja."
+          "p": "Ein Sprachmodell (Claude Sonnet 5.5) antwortete dann als jede Person. Es las eine neutrale Zusammenfassung der Vorlage mit drei Argumenten dafür und drei dagegen aus dem Abstimmungsbüchlein sowie die Empfehlung des Bundesrats, des Parlaments und der eigenen Partei der Person. Es gab einen Satz Begründung und eine Wahrscheinlichkeit für ein Ja. Die Antworten wurden pro Kanton gemittelt, gewichtet danach, wie wahrscheinlich eine solche Person abstimmt, und die Kantone nach ihrem üblichen Anteil an den Stimmen zusammengezählt."
         },
         {
-          "p": "Die Antworten werden pro Kanton gemittelt, gewichtet danach, wie wahrscheinlich eine solche Person abstimmt. Die Kantone werden nach ihrem üblichen Anteil an den Stimmen zusammengezählt."
-        },
-        {
-          "p": "Das Sprachmodell hat keinen Internetzugang und sieht keine Umfrage und keine Prognose aus den Medien."
-        },
-        {
-          "p": "Wir haben den Aufbau schrittweise verbessert und jeden Schritt an neun früheren Abstimmungen geprüft."
+          "p": "Zu diesem Aufbau kamen wir in Schritten, jeder an neun früheren Abstimmungen geprüft:"
         },
         {
           "table": "versions"
@@ -115,73 +223,81 @@
       "title": "Ansatz B: ein Modell, trainiert mit früheren Abstimmungen",
       "blocks": [
         {
-          "p": "Ein statistisches Modell lernt aus den eidgenössischen Abstimmungen seit 1990, wie das Resultat mit dem zusammenhängt, was im Voraus bekannt ist: die Art der Vorlage, die Position des Bundesrats, die Abstimmung im Parlament, die Parolen der Parteien und die Stärke jeder Partei in jedem Kanton."
+          "p": "Eine Ridge-Regression lernte aus den eidgenössischen Abstimmungen seit 1990, wie der Ja-Anteil in jedem Kanton mit dem zusammenhängt, was im Voraus bekannt ist: die Art der Vorlage, die Position des Bundesrats, die Abstimmung im Parlament, die Parolen der Parteien und die Stärke jeder Partei im Kanton."
         },
         {
-          "p": "Wir haben es ehrlich geprüft. Jede der {n_all} Abstimmungen von 2005 bis 2026 wurde von einem Modell vorhergesagt, das nur frühere Abstimmungen gesehen hatte."
+          "p": "Wir haben es vorwärts in der Zeit geprüft. Jede der {n_all} Abstimmungen von 2005 bis 2026 wurde von einem Modell vorhergesagt, das nur frühere Abstimmungen gesehen hatte."
         },
         {
           "table": "model"
-        },
-        {
-          "p": "Das Modell sagt den Ausgang in {model_hit} Prozent der Fälle richtig voraus. Es sieht den Abstimmungskampf nicht. Am weitesten daneben liegt es bei Abstimmungen, in denen das Volk von den Parteilinien abwich."
         }
       ]
     },
     {
-      "id": "rules",
-      "title": "Die Regeln für einen fairen Vergleich",
+      "id": "result",
+      "title": "Was am 29. November geschah",
       "blocks": [
+        {
+          "table": "result_votes"
+        },
+        {
+          "table": "result_summary"
+        },
         {
           "list": [
-            "Beide Vorhersagen werden vor der Abstimmung in eine Datei geschrieben. Ihr Fingerabdruck steht öffentlich auf der Resultatseite. So kann niemand nachträglich eine Zahl ändern, ohne dass es auffällt.",
-            "Keine Umfrage fliesst in einen der Ansätze ein. Die SRG-Umfrage ist nur der Vergleichswert.",
-            "Beide Ansätze verwenden dieselben Parolen und dieselben Gewichte für die Kantone.",
-            "Für jede Änderung an den simulierten Stimmberechtigten wurde die Hürde aufgeschrieben, bevor sie geprüft wurde.",
-            "Frühere Abstimmungen, die das Sprachmodell vielleicht schon kennt, werden getrennt ausgewiesen."
+            "Beide Ansätze lagen bei der AHV-Zusatzfinanzierung und bei der Feuerwerksinitiative falsch, in dieselbe Richtung. Bei den anderen zwei waren sie nah.",
+            "Die simulierten Stimmberechtigten waren nicht besser als das einfache Modell. Die einfacheren Varianten der simulierten Stimmberechtigten, mit einem kleineren Sprachmodell, waren leicht besser als der offizielle Aufbau ({haiku_miss} gegenüber {sil_miss} Punkten).",
+            "Das Resultat lag bei {sil_inside} von {n_props} Vorlagen im 95-Prozent-Bereich der simulierten Stimmberechtigten, und bei {model_inside} im breiteren Bereich des Modells.",
+            "Die Umfrage war bei allen vier nah. Sie war die einzige Quelle, die echte Menschen zu genau diesen Vorlagen befragt hat."
           ]
+        },
+        {
+          "p": "Das Resultat ist das provisorische offizielle Resultat des Bundesamts für Statistik, alle Kantone sind ausgezählt."
         }
       ]
     },
     {
-      "id": "backtest",
-      "title": "Wie gut es bei früheren Abstimmungen war",
+      "id": "hindsight",
+      "title": "Warum frühere Abstimmungen simulierte Stimmberechtigte nicht prüfen können",
       "blocks": [
         {
-          "p": "Wir haben beide Ansätze auf neun Abstimmungen von 2025 und 2026 angewendet und mit dem Resultat und der damaligen zweiten SRG-Umfrage verglichen."
+          "p": "Vor der Abstimmung haben wir die simulierten Stimmberechtigten an 27 früheren Abstimmungen geprüft. Das Wissen des Sprachmodells endet im Juni 2026. Bei fast allen kann es also gelesen haben, wie sie ausgegangen sind."
         },
         {
-          "table": "backtest_votes"
+          "table": "by_period"
         },
         {
-          "table": "backtest_summary"
+          "p": "Je älter eine Abstimmung, desto besser sahen die simulierten Stimmberechtigten aus. Bei Abstimmungen von 2023 und 2024 lagen sie {old_sil} Punkte daneben, weit besser als das Modell mit {old_model}, und sie trafen genau die bekannten Überraschungen. Bei den zwei Abstimmungen nach dem Wissensstand lagen sie {cut_sil} Punkte daneben, und am 29. November {sil_miss}."
         },
         {
-          "p": "Bei diesen neun Abstimmungen lag die Umfrage im Mittel {poll_bias} Punkte zu hoch. Initiativen verlieren in den letzten Wochen an Zustimmung, und die Umfrage wird rund drei Wochen vor der Abstimmung erhoben."
-        },
-        {
-          "p": "Der Vergleich schmeichelt den simulierten Stimmberechtigten. Das Sprachmodell kennt das Resultat von sieben der neun Abstimmungen vielleicht schon. Bei den zwei, die es nicht kennen kann, sind die Umfrage und das Modell besser."
+          "p": "Wir lesen das als Rückschau, nicht als Können. Zwei saubere Abstimmungen beweisen es nicht, aber die Abstimmung vom 29. November weist in dieselbe Richtung. Die Folge reicht über dieses Projekt hinaus: Ein Sprachmodell lässt sich nicht als Prognostiker an Ereignissen prüfen, die es vielleicht schon kennt."
         }
       ]
     },
     {
-      "id": "ideas",
-      "title": "Was wir ohne Erfolg versucht haben",
+      "id": "floor",
+      "title": "Wo ein Modell ohne Umfragen aufhört",
       "blocks": [
         {
-          "p": "Das Modell liegt im Mittel rund {model_error_test} Punkte daneben. Wir haben in der Forschungsliteratur gesucht, was Abstimmungen sonst noch beeinflusst, die Daten beschafft und {ideas_tested} Ideen geprüft. Eine Idee zählte nur, wenn sie die Abweichung von 2005 bis 2017 um mindestens einen halben Punkt senkte und sie von 2018 bis 2026 nicht erhöhte. Keine hat das geschafft."
+          "p": "Das statistische Modell liegt bei früheren Abstimmungen rund {model_error_test} Punkte daneben. Wir haben in der Literatur gesucht, was Abstimmungen sonst noch bewegt, und {ideas_tested} Varianten geprüft, jede gegen eine im Voraus festgelegte Hürde von einem halben Punkt: Wirtschaftsdaten samt dem Schweizer Aktienindex, feinere Themen, die Urheber der Vorlage, Spaltungen in den Parteien, Eigenschaften der Vorlage, andere Modellstrukturen und ein neuronales Netz. Keine hat die Hürde genommen."
+        },
+        {
+          "p": "Der Grund ist eine Untergrenze. Die Vorhersagen des Modells sind fast dasselbe wie das mittlere Resultat früherer Abstimmungen mit derselben Parteienkonstellation (Korrelation {floor_corr}). Aber Abstimmungen mit derselben Konstellation enden sehr verschieden:"
+        },
+        {
+          "table": "patterns"
+        },
+        {
+          "p": "Selbst im Rückblick liegt ein Resultat im Mittel {floor_spread} Punkte vom Durchschnitt seiner eigenen Konstellation entfernt ({floor_votes} Abstimmungen). Was eine Initiative mit 18 Prozent von einer mit 68 unterscheidet, steht in keiner Parole. Es ist, wie die Bevölkerung genau diese eine Vorlage sieht."
+        },
+        {
+          "p": "Eine Umfrage enthält diese Information. Mit beiden SRG-Umfragen der letzten fünf Jahre liegt ein Modell, das die Umfrage sieht, bei {pm_n} früheren Vorlagen {pm_with} Punkte daneben, gegenüber {pm_without} ohne sie. Die Umfrage allein, um ihre übliche Überschätzung korrigiert, erreicht {pm_corrected}."
+        },
+        {
+          "p": "Alle Varianten, die wir bewertet haben:"
         },
         {
           "table": "ideas"
-        },
-        {
-          "p": "Die Börse sagt uns nichts. Die Korrelation zwischen dem Schweizer Aktienindex und dem Anteil, der mit dem Bundesrat stimmt, beträgt {smi_corr}."
-        },
-        {
-          "p": "Feinere Themenkategorien kamen am nächsten. Wir weisen sie als Variante aus, nicht als offizielle Vorhersage."
-        },
-        {
-          "p": "Ein Modell ohne Umfragen scheint etwa auf diesem Niveau stehen zu bleiben. Ein anderes veröffentlichtes Modell dieser Art gibt eine ähnliche Abweichung an."
         }
       ]
     },
@@ -190,34 +306,49 @@
       "title": "Stimmbeteiligung",
       "blocks": [
         {
-          "p": "Wie viele Leute abstimmen, hängt davon ab, wie viel Aufmerksamkeit ein Abstimmungstermin erhält. Mit der Medienresonanz der meistbeachteten Vorlage sinkt die Abweichung einer Vorhersage der Stimmbeteiligung von {turnout_without} auf {turnout_with} Punkte, gemessen an {turnout_dates} Abstimmungsterminen. Eine Vorlage mit viel Aufmerksamkeit hebt die Beteiligung für alle Vorlagen des Tages."
+          "p": "Als Nebenergebnis haben wir die Stimmbeteiligung aus der Beteiligung früherer Termine und der Medienresonanz der meistbeachteten Vorlage vorhergesagt. An {turnout_dates} früheren Abstimmungsterminen senkte das die Abweichung von {turnout_without} auf {turnout_with} Punkte. Für den 29. November lautete die Vorhersage {turnout_forecast} Prozent, die echte Beteiligung war {turnout_real}."
         },
         {
-          "p": "Für den 29. November erwarten wir eine Stimmbeteiligung von {turnout_forecast} Prozent, wahrscheinlich zwischen {turnout_lo} und {turnout_hi}. Die Medienresonanz ist für alle vier Vorlagen schwach."
-        },
-        {
-          "p": "Eine höhere Stimmbeteiligung geht mit mehr Ja bei Initiativen und weniger Ja bei Behördenvorlagen einher."
+          "p": "Eine höhere Stimmbeteiligung geht mit mehr Ja bei Initiativen und weniger Ja bei Behördenvorlagen einher. Die Vorhersage des Ja-Anteils wurde aber nicht besser, wenn man die Beteiligung kannte."
         },
         {
           "table": "turnout_effect"
+        }
+      ]
+    },
+    {
+      "id": "interpretation",
+      "title": "Interpretation",
+      "blocks": [
+        {
+          "p": "Für diesen Abstimmungstermin lautet die Antwort auf unsere Frage Nein. Simulierte Stimmberechtigte haben das Resultat nicht vorhergesagt, und sie waren nicht besser als ein Modell, das nur die Parolen der Parteien kennt."
         },
         {
-          "p": "Trotzdem hat selbst die echte Stimmbeteiligung die Vorhersage des Ja-Anteils nicht verbessert. Sie ist deshalb in keinem der beiden Ansätze enthalten."
+          "p": "Unsere Lesart: Die simulierten Stimmberechtigten und das Modell schöpfen aus derselben Information. Das Sprachmodell folgt den Parolen, die es sieht, in etwa neun von zehn Antworten. Darüber hinaus hat es wenig Eigenes zu einer Vorlage beizutragen, über die es noch nie eine Diskussion gesehen hat. Beide Ansätze verfehlten deshalb dieselben zwei Abstimmungen in dieselbe Richtung, und ihr Durchschnitt brachte nichts."
+        },
+        {
+          "p": "Die zwei Fehler sind verschiedener Art. Bei der AHV-Finanzierung stimmten die Leute gegen eine Steuererhöhung, die die meisten Parteien unterstützten. Bei der Feuerwerksinitiative war ein Anliegen von ausserhalb der Parteien viel beliebter, als die Positionen der Parteien vermuten liessen. In beiden Fällen verliess die Bevölkerung die Parteilinie, und das sieht keiner der beiden Ansätze."
+        },
+        {
+          "p": "Die Umfrage sah es, weil sie Menschen gefragt hat. Damit ist die Umfrage der Massstab, den es zu schlagen gilt, und an diesem Termin kam nichts von dem, was wir gebaut haben, in ihre Nähe."
+        },
+        {
+          "p": "Was wir nicht schliessen können: dass simulierte Stimmberechtigte nie funktionieren. Ein Sprachmodell, eine Art, Personen zu bauen, vier Vorlagen und ein Abstimmungstermin entscheiden das nicht. Bei zwei der vier Vorlagen lagen die simulierten Stimmberechtigten nah. Ein fairer Test braucht viele Abstimmungen nach dem Wissensstand eines Modells, jedes Mal mit im Voraus festgelegten Vorhersagen."
         }
       ]
     },
     {
       "id": "limits",
-      "title": "Grenzen",
+      "title": "Grenzen und unsere eigenen Schwachstellen",
       "blocks": [
         {
           "list": [
             "Vier Vorlagen können nicht zeigen, welcher Ansatz allgemein besser ist.",
-            "Die simulierten Stimmberechtigten folgen meist ihrer Partei. Sie verfehlen Abstimmungen, in denen die Leute gegen die Parteien stimmen.",
-            "Beide Ansätze verwenden dieselben Parolen und liegen deshalb oft bei denselben Abstimmungen daneben.",
-            "Das Sprachmodell wurde mit Texten bis Juni 2026 trainiert und kennt die Resultate älterer Abstimmungen vielleicht.",
-            "Die simulierten Stimmberechtigten sind keine echten Personen, und ihre Antworten sind nicht die Meinungen echter Schweizer Stimmberechtigter.",
-            "Die wahrscheinlichen Bereiche beruhen auf wenigen früheren Abstimmungen und sind vermutlich zu eng."
+            "Wir haben den offiziellen Aufbau der simulierten Stimmberechtigten an früheren Abstimmungen gewählt, die das Sprachmodell nach unserer heutigen Einschätzung kannte. Die Wahl kann von Rückschau getrieben gewesen sein. Am 29. November waren die einfacheren Varianten leicht besser.",
+            "Wir haben {ideas_tested} Varianten des statistischen Modells an denselben früheren Abstimmungen bewertet. Bei so vielen Versuchen könnte eine zufällig bestehen. Keine hat bestanden, was das negative Ergebnis glaubwürdiger macht, nicht weniger.",
+            "Die Vorhersagen mit Umfrage wurden vor der Abstimmung geprüft, aber nie eingefroren. Sie sind ein Was-wäre-wenn und keine Vorhersage.",
+            "Der 95-Prozent-Bereich der simulierten Stimmberechtigten war zu eng. Er stammte aus neun früheren Abstimmungen, die ihnen schmeichelten.",
+            "Die simulierten Stimmberechtigten sind keine echten Personen, und ihre Antworten sind nicht die Meinungen echter Schweizer Stimmberechtigter."
           ]
         }
       ]
@@ -230,11 +361,11 @@
           "list": [
             "Abstimmungsresultate, Parolen und Medienresonanz: Swissvotes, Universität Bern, und Bundesamt für Statistik.",
             "Bevölkerung und Wahlresultate: Bundesamt für Statistik.",
-            "Einstellungen: European Social Survey, Runde 11.",
-            "Parteibindung: Schweizer Wahlstudie (Selects), FORS.",
+            "Einstellungen: European Social Survey, Runde 11. Parteibindung: Schweizer Wahlstudie (Selects), FORS.",
             "Aktienindex und Arbeitslosenquote: Schweizerische Nationalbank. Konsumentenstimmung: SECO.",
             "Medienresonanz der vier Vorlagen: fög, Universität Zürich.",
-            "Umfrage: gfs.bern im Auftrag der SRG SSR, gemäss SRF.",
+            "Umfragen: gfs.bern im Auftrag der SRG SSR.",
+            "Kantonsgrenzen: Bundesamt für Landestopografie swisstopo.",
             "Sprachmodelle: Claude Sonnet 5.5 und Claude Haiku 5.5 von Anthropic. Alle Aufrufe zusammen kosteten {cost} US-Dollar."
           ]
         },
@@ -243,5 +374,24 @@
         }
       ]
     }
-  ]
+  ],
+  "forecasts": {
+    "silicon": "Simulierte Stimmberechtigte",
+    "model": "Mit früheren Abstimmungen trainiertes Modell",
+    "poll": "SRG-Umfrage",
+    "combined": "50/50-Durchschnitt beider Ansätze",
+    "silicon_haiku_v1": "Simulierte Stimmberechtigte, kleineres Modell, erster Prompt",
+    "silicon_haiku_v3": "Simulierte Stimmberechtigte, kleineres Modell, späterer Prompt",
+    "model_flags_shift": "Modellvariante mit Koalitionsmerkmalen",
+    "model_second_level_fields": "Modellvariante mit feineren Themen",
+    "not frozen: poll corrected for its overshoot": "Umfrage, um ihre übliche Überschätzung korrigiert",
+    "not frozen: model with poll": "Modell mit Umfrage",
+    "not frozen: learned combination": "Gelernte Kombination beider Ansätze"
+  },
+  "patterns": {
+    "popular_initiative|-1,1,-1,-1": "Initiative: SP dafür, SVP, FDP und Mitte dagegen",
+    "optional_referendum|1,-1,1,1": "Referendum: SP dagegen, die anderen drei dafür",
+    "optional_referendum|-1,1,1,1": "Referendum: SVP dagegen, die anderen drei dafür",
+    "popular_initiative|1,-1,-1,-1": "Initiative: SVP dafür, die anderen drei dagegen"
+  }
 }

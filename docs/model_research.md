@@ -7,7 +7,7 @@ Code: `src/research.py`. Result files: `outputs/research/`. Rules: `docs/decisio
 
 ## Result in short
 
-- **The forecast of the yes share did not get better.** We tested 38 candidates. None lowers the
+- **The forecast of the yes share did not get better.** We tested 39 variants. None lowers the
   error by the 0.5 points we set as the bar. The official model and its four forecasts are
   unchanged.
 - **Finer categories of proposals come closest.** With the 45 second-level policy fields the
@@ -152,7 +152,7 @@ proposal.
 - **The 12 broad fields are worth almost nothing.** Without them the model is as good as with
   them. A field like "social policy" holds 55 votes that have little in common.
 - **The finer fields help a little.** The second level gains 0.44 points on 2005 to 2017 and 0.16
-  on 2018 to 2026. That is the largest gain of all 38 candidates, but it is under our bar of 0.5
+  on 2018 to 2026. That is the largest gain of all 39 variants, but it is under our bar of 0.5
   and its range includes zero. By the rule it is "no gain".
 - **Where the gain comes from:** on the 23 social insurance votes since 2005 the official model
   was 3.1 points too high on average. With the second-level fields this falls to 0.2.
@@ -531,7 +531,7 @@ proposal.
 
 ## 9. For the presentation
 
-1. We asked what else could explain votes and tested 38 ideas under rules written down before
+1. We asked what else could explain votes and tested 39 ideas under rules written down before
    each run. None helped. A model without polls seems to stop at about 8 points error, and a
    published model of the same kind is at 8.4.
 2. The SMI says nothing about votes. That is a clean negative result.

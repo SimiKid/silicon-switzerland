@@ -179,8 +179,10 @@ no version and can stay cached for a short time.
 
 ### Method and findings page
 
-`method.html` explains both approaches, the rules, the backtest, the 25 ideas that did not help,
-turnout, limits and sources. Text in `web/i18n/method.en.json` and `method.de.json`. The text
+`method.html` is written as a finished study since 29 November: summary, question and design, earlier
+research with links, both methods, the result of the vote, why past votes cannot test simulated
+voters, where a model without polls stops (with all 39 scored variants), turnout, interpretation,
+limits and sources. Text in `web/i18n/method.en.json` and `method.de.json`. The text
 holds placeholders like `{personas}`; every number comes from
 `web/data/method.json` (written by `src/export_web.py` from the files in `outputs/`) or from
 `frozen.json`. Run `uv run python -m src.export_web` after any change to the outputs.

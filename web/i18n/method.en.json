@@ -1,7 +1,7 @@
 {
   "page_title": "Method and findings · Silicon Switzerland",
   "headline": "Method and findings",
-  "lede": "How the two predictions are made, how well they did on past votes, what we tried that did not help, and where the limits are.",
+  "lede": "A study in advance: two predictions of the Swiss federal vote of 29 November 2026, fixed before the vote, and what the result says about them.",
   "contents": "On this page",
   "labels": {
     "vote": "Vote",
@@ -37,7 +37,25 @@
     "v3_haiku": "Asks for a probability, small model",
     "v4_haiku": "Adds real survey attitudes, small model",
     "v4_sonnet": "Adds real survey attitudes, larger model (official)",
-    "table_note_points": "All values in percentage points of the yes share."
+    "table_note_points": "All values in percentage points of the yes share.",
+    "proposal": "Proposal",
+    "accepted_word": "accepted",
+    "rejected_word": "rejected",
+    "miss": "Average miss",
+    "largest": "Largest miss",
+    "outcomes_right": "Outcomes right",
+    "of": "{n} of {total}",
+    "period": "Votes",
+    "n_votes": "Number",
+    "period_old": "June 2023 to November 2024",
+    "period_recent": "February 2025 to June 2026",
+    "period_after_cutoff": "September 2026, after the knowledge cutoff",
+    "period_vote": "29 November 2026",
+    "lineup": "Party line-up",
+    "mean_yes": "Average yes",
+    "lowest": "Lowest",
+    "highest": "Highest",
+    "not_frozen_title": "Tested before the vote, not frozen"
   },
   "ideas": {
     "smi_r12": "Swiss stock index (SMI), last 12 months",
@@ -68,18 +86,114 @@
     "split_counts": "Splits inside the parties, number of deviating cantonal sections",
     "split_governing": "Splits inside each governing party",
     "coded_money": "What a yes does to people's money, coded by a language model",
-    "coded_all": "Eight properties of the proposal, coded by a language model"
+    "coded_all": "Eight properties of the proposal, coded by a language model",
+    "split_all": "Splits inside the parties, both measures",
+    "S1_party_specific": "Each large party with its own weight",
+    "S2_coalition_pattern": "Average result of past votes with the same party line-up",
+    "S3_recency": "Older votes count less",
+    "S4_national_model": "One national model in place of 26 canton rows",
+    "S1_S2": "Own party weights and line-up average",
+    "S1_S2_S3": "Own party weights, line-up average and recency",
+    "network_small": "Neural network, small",
+    "network_medium": "Neural network, medium",
+    "A_picked_on_2005_2017": "All ideas that helped a little, combined"
   },
   "sections": [
     {
-      "id": "question",
-      "title": "The question",
+      "id": "short",
+      "title": "In short",
       "blocks": [
         {
-          "p": "Can a language model that plays Swiss voters predict a federal vote? We compare it with a classic approach, a model trained on past votes, and with the last SRG poll."
+          "list": [
+            "We asked whether a language model that plays Swiss voters can predict a federal vote. On 29 November 2026 it could not. The simulated voters missed the yes share by {sil_miss} points on average and called {sil_right} of {n_props} outcomes right.",
+            "A simple model trained on past votes did about as well, with {model_miss} points. The last SRG poll missed by {poll_miss} points and called all four outcomes right.",
+            "On past votes the simulated voters had looked good. We now think that was hindsight: the language model knows how old votes ended.",
+            "A model built on party positions cannot get much below {floor_spread} points. We tested {ideas_tested} ways to improve it and none worked.",
+            "Four proposals on one day are a very small sample. This is a case study, not proof."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question",
+      "title": "The question and the design",
+      "blocks": [
+        {
+          "p": "Language models can answer as if they were a person with given traits. If thousands of such simulated people resemble a population, their answers could replace a survey. We tested this idea on a case where the truth becomes known and cannot be guessed in advance: a Swiss federal vote."
         },
         {
-          "p": "Both predictions were fixed on {frozen_at}, before the vote. Four proposals are a very small sample. This is a comparison, not proof."
+          "p": "We made two predictions of the national yes share of four proposals. Approach A used simulated voters. Approach B used a statistical model trained on past votes, as a classic comparison. Both were measured against the official result, and against the second SRG poll as a third forecast."
+        },
+        {
+          "list": [
+            "Both predictions were written to one file on {frozen_at}, before the vote. Its fingerprint is on the results page.",
+            "Neither approach saw a poll or a media forecast. The language model had no internet access.",
+            "Both approaches used the same party recommendations and the same weights for the cantons.",
+            "Every later test had its pass mark written down before it was run."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": "What earlier research says",
+      "blocks": [
+        {
+          "p": "On simulated respondents: Argyle and co-authors showed that a language model given the traits of real US survey respondents reproduces their vote choice well, above all for strong partisans. Later studies found the limits. Simulated answers vary far less than real ones (Bisbee and co-authors), follow broad party lines and miss the rest (von der Heyde and co-authors), and drift when the model invents persona details itself (Li and co-authors). Personas built from real attitudes do better than personas built from demographics alone (Li and Conrad). For Switzerland, Barmettler found that several language models voting on federal proposals lean towards no, whatever the content."
+        },
+        {
+          "refs": [
+            [
+              "Argyle et al. (2023). Out of One, Many: Using Language Models to Simulate Human Samples. Political Analysis.",
+              "https://arxiv.org/abs/2209.06899"
+            ],
+            [
+              "Bisbee et al. (2024). Synthetic Replacements for Human Survey Data? Political Analysis.",
+              "https://www.cambridge.org/core/product/B92267DC26195C7F36E63EA04A47D2FE"
+            ],
+            [
+              "von der Heyde, Haensch and Wenz (2025). Language model personas built from the German election study. Social Science Computer Review.",
+              "https://arxiv.org/abs/2407.08563"
+            ],
+            [
+              "Li et al. (2025). LLM Generated Persona is a Promise with a Catch. Preprint.",
+              "https://arxiv.org/abs/2503.16527"
+            ],
+            [
+              "Li and Conrad (2026). Persona-Based Simulation of Human Opinion at Population Scale. Preprint.",
+              "https://arxiv.org/abs/2603.27056"
+            ],
+            [
+              "Barmettler (2026). Progressive in Principle, Centrist in Practice. Preprint.",
+              "https://arxiv.org/html/2606.00048"
+            ]
+          ]
+        },
+        {
+          "p": "On Swiss votes: the strongest known predictor of a result is how much of the party landscape backs the government's position, together with the vote in Parliament (Jaquet, Sciarini and Gava; Hessami). Even so, these explain only part of the variation. Turnout rises with the importance of the most prominent proposal of a vote day (Foellmi, Heim and Schmid) and with campaign intensity (Goldberg, Lanz and Sciarini)."
+        },
+        {
+          "refs": [
+            [
+              "Jaquet, Sciarini and Gava (2021). Can't buy me votes? Campaign spending and the outcome of direct democratic votes. West European Politics.",
+              "https://archive-ouverte.unige.ch/unige:148423"
+            ],
+            [
+              "Hessami (2016). How do voters react to complex choices in a direct democracy? Evidence from Switzerland. Kyklos.",
+              "https://kops.uni-konstanz.de/server/api/core/bitstreams/55fcd0f5-6012-44dd-bcd8-9017660f2b16/content"
+            ],
+            [
+              "Foellmi, Heim and Schmid (2025). Voter turnout and selective abstention in concurrent votes. Political Science Research and Methods.",
+              "https://www.cambridge.org/core/product/EC79C51B5ADD31C105AB16B80FA05752/core-reader"
+            ],
+            [
+              "Goldberg, Lanz and Sciarini (2019). Mobilizing different types of voters. Electoral Studies.",
+              "https://archive-ouverte.unige.ch/unige:112914"
+            ]
+          ]
+        },
+        {
+          "p": "We found no study that tested simulated voters on a vote before it took place, with predictions fixed in advance. That is what this project adds."
         }
       ]
     },
@@ -88,22 +202,16 @@
       "title": "Approach A: simulated voters",
       "blocks": [
         {
-          "p": "We built {personas} made-up voters. Each has a canton, an age band, a sex, a type of municipality, a language region, an education level and a party tie. The mix follows official Swiss statistics, so the group resembles the Swiss citizens who can vote."
+          "p": "We built {personas} made-up voters. Each has a canton, an age band, a sex, a type of municipality, a language region, an education level and a party tie, drawn so that the group matches official statistics on Swiss citizens."
         },
         {
-          "p": "Each simulated voter also gets the answers of one real respondent of the European Social Survey with the same party and region, for example on left and right, the EU, immigration and trust in Parliament. This makes the voters differ within a party."
+          "p": "Each simulated voter also received the answers of one real respondent of the European Social Survey with the same party and region, on left and right, the EU, immigration, trust in Parliament, income differences, climate and religion."
         },
         {
-          "p": "A language model then answers as each person, for each proposal. It reads a neutral summary with three arguments for and three against, taken from the official booklet, and the recommendation of the Federal Council, of Parliament and of the person's own party. It gives one sentence of reasoning and a probability of voting yes."
+          "p": "A language model (Claude Sonnet 5.5) then answered as each person. It read a neutral summary of the proposal with three arguments for and three against, taken from the official booklet, and the recommendation of the Federal Council, of Parliament and of the person's own party. It gave one sentence of reasoning and a probability of voting yes. The answers were averaged per canton, weighted by how likely such a person is to vote, and the cantons were added up by their usual share of the votes."
         },
         {
-          "p": "The answers are averaged per canton, weighted by how likely each kind of person is to vote, and the cantons are added up by their usual share of the votes."
-        },
-        {
-          "p": "The language model has no internet access and sees no poll and no media forecast."
-        },
-        {
-          "p": "We improved the setup in steps and tested each step on nine past votes."
+          "p": "We reached this setup in steps, each tested on nine past votes:"
         },
         {
           "table": "versions"
@@ -115,73 +223,81 @@
       "title": "Approach B: a model trained on past votes",
       "blocks": [
         {
-          "p": "A statistical model learns from federal votes since 1990 how the result relates to what is known in advance: the type of vote, the position of the Federal Council, the vote in Parliament, the recommendations of the parties and how strong each party is in each canton."
+          "p": "A ridge regression learned from federal votes since 1990 how the yes share in each canton relates to what is known in advance: the type of vote, the position of the Federal Council, the vote in Parliament, the recommendations of the parties and the strength of each party in the canton."
         },
         {
-          "p": "We tested it the honest way. Each of {n_all} votes from 2005 to 2026 was predicted by a model that had only seen earlier votes."
+          "p": "We tested it forward in time. Each of {n_all} votes from 2005 to 2026 was predicted by a model that had only seen earlier votes."
         },
         {
           "table": "model"
-        },
-        {
-          "p": "The model calls the outcome right in {model_hit} percent of cases. It cannot see the campaign. Its largest misses are votes where the public left the party lines."
         }
       ]
     },
     {
-      "id": "rules",
-      "title": "The rules that keep it fair",
+      "id": "result",
+      "title": "What happened on 29 November",
       "blocks": [
+        {
+          "table": "result_votes"
+        },
+        {
+          "table": "result_summary"
+        },
         {
           "list": [
-            "Both predictions are written to one file before the vote. Its fingerprint is public on the results page, so nobody can change a number afterwards without it showing.",
-            "No poll enters either approach. The SRG poll is only what we compare against.",
-            "Both approaches use the same recommendations and the same weights for the cantons.",
-            "Each change to the simulated voters had its pass mark written down before it was tested.",
-            "Past votes that the language model may already know are reported separately."
+            "Both approaches called the old-age pension financing and the fireworks initiative wrong, in the same direction. They were close on the other two.",
+            "The simulated voters did not beat the simple model. The simpler variants of the simulated voters, with a smaller language model, did slightly better than the official setup ({haiku_miss} against {sil_miss} points).",
+            "The result lay inside the simulated voters' 95 percent range for {sil_inside} of {n_props} proposals, and inside the model's wider range for {model_inside}.",
+            "The poll was close on all four. It was the only source that asked real people about these specific proposals."
           ]
+        },
+        {
+          "p": "The result is the provisional official result of the Federal Statistical Office, with all cantons counted."
         }
       ]
     },
     {
-      "id": "backtest",
-      "title": "How well it worked on past votes",
+      "id": "hindsight",
+      "title": "Why past votes cannot test simulated voters",
       "blocks": [
         {
-          "p": "We ran both approaches on nine votes of 2025 and 2026 and compared them with the result and with the second SRG poll of the time."
+          "p": "Before the vote we tested the simulated voters on 27 past votes. The language model's knowledge ends in June 2026, so for almost all of them it may have read how they ended."
         },
         {
-          "table": "backtest_votes"
+          "table": "by_period"
         },
         {
-          "table": "backtest_summary"
+          "p": "The older a vote, the better the simulated voters looked. On votes of 2023 and 2024 they missed by {old_sil} points, far better than the model with {old_model}, and they got exactly the famous surprises right. On the two votes after the knowledge cutoff they missed by {cut_sil} points, and on 29 November by {sil_miss}."
         },
         {
-          "p": "On these nine votes the poll was {poll_bias} points too high on average. Initiatives lose support in the last weeks, and the poll is taken about three weeks before the vote."
-        },
-        {
-          "p": "The comparison flatters the simulated voters. The language model may already know the result of seven of the nine votes. On the two it cannot know, the poll and the model are better."
+          "p": "We read this as hindsight, not skill. Two clean votes cannot prove it, but the vote of 29 November points the same way. The consequence reaches beyond this project: a language model cannot be tested as a forecaster on events it may already know about."
         }
       ]
     },
     {
-      "id": "ideas",
-      "title": "What we tried that did not help",
+      "id": "floor",
+      "title": "Where a model without polls stops",
       "blocks": [
         {
-          "p": "The model misses by about {model_error_test} points. We searched the research literature for what else moves votes, collected the data and tested {ideas_tested} ideas. An idea counted only if it lowered the miss by at least half a point on 2005 to 2017 and did not raise it on 2018 to 2026. None did."
+          "p": "The statistical model misses by about {model_error_test} points on past votes. We searched the literature for what else moves votes and tested {ideas_tested} variants, each against a pass mark of half a point fixed in advance: economic data including the Swiss stock index, finer topics, who launched the proposal, splits inside the parties, properties of the proposal, other model structures and a neural network. None passed."
+        },
+        {
+          "p": "The reason is a floor. The model's forecasts are nearly the same as the average result of past votes with the same party line-up (correlation {floor_corr}). But votes with the same line-up end very differently:"
+        },
+        {
+          "table": "patterns"
+        },
+        {
+          "p": "Even with hindsight, a result lies on average {floor_spread} points from the average of its own line-up ({floor_votes} votes). What separates an initiative that gets 18 percent from one that gets 68 is not in any recommendation. It is how the public sees that one proposal."
+        },
+        {
+          "p": "A poll carries that information. With both SRG polls of the last five years, a model that sees the poll misses by {pm_with} points on {pm_n} past proposals, against {pm_without} without it. The poll alone, corrected for its usual overshoot, reaches {pm_corrected}."
+        },
+        {
+          "p": "All variants we scored:"
         },
         {
           "table": "ideas"
-        },
-        {
-          "p": "The stock market tells us nothing. The correlation between the Swiss stock index and how many people vote with the Federal Council is {smi_corr}."
-        },
-        {
-          "p": "Finer topic categories came closest. We report them as a variant, not as the official prediction."
-        },
-        {
-          "p": "A model without polls seems to stop at about this level. Another published model of this kind reports a similar miss."
         }
       ]
     },
@@ -190,34 +306,49 @@
       "title": "Turnout",
       "blocks": [
         {
-          "p": "How many people vote depends on how much attention a vote date gets. With the media coverage of the most covered proposal, the miss of a turnout forecast falls from {turnout_without} to {turnout_with} points, measured on {turnout_dates} vote dates. One proposal that gets a lot of attention lifts the turnout for all proposals of that day."
+          "p": "As a side result we predicted turnout from the turnout of earlier dates and the media coverage of the most covered proposal. On {turnout_dates} past vote dates this lowered the miss from {turnout_without} to {turnout_with} points. For 29 November the forecast was {turnout_forecast} percent and the real turnout {turnout_real}."
         },
         {
-          "p": "For 29 November we expect a turnout of {turnout_forecast} percent, likely between {turnout_lo} and {turnout_hi}. Media attention for all four proposals is weak."
-        },
-        {
-          "p": "Higher turnout goes with more yes for initiatives and less yes for proposals of the authorities."
+          "p": "Higher turnout goes with more yes for initiatives and less yes for proposals of the authorities, but knowing the turnout did not improve the forecast of the yes share."
         },
         {
           "table": "turnout_effect"
+        }
+      ]
+    },
+    {
+      "id": "interpretation",
+      "title": "Interpretation",
+      "blocks": [
+        {
+          "p": "For this vote date the answer to our question is no. Simulated voters did not predict the result, and they were no better than a model that only knows what the parties recommend."
         },
         {
-          "p": "Still, even knowing the real turnout did not improve the prediction of the yes share, so turnout is not part of either approach."
+          "p": "Our reading is that the simulated voters and the model draw on the same information. The language model follows the party recommendations it is shown, in about nine of ten answers. It then has little of its own to add about a proposal it has never seen discussed. Both approaches therefore missed the same two votes in the same direction, and averaging them gained nothing."
+        },
+        {
+          "p": "The two misses are of different kinds. On the pension financing, people voted against a tax increase that most parties supported. On the fireworks initiative, a proposal from outside the parties was far more popular than the party positions suggested. In both cases the public left the party line, which neither approach can see."
+        },
+        {
+          "p": "The poll saw it, because it asked people. That makes the poll the benchmark to beat, and on this date nothing we built came close."
+        },
+        {
+          "p": "What we cannot conclude: that simulated voters never work. One language model, one way of building personas, four proposals and one vote date do not settle that. The simulated voters were close on two of the four proposals. A fair test needs many votes after a model's knowledge cutoff, with predictions fixed in advance each time."
         }
       ]
     },
     {
       "id": "limits",
-      "title": "Limits",
+      "title": "Limits, and our own weak spots",
       "blocks": [
         {
           "list": [
             "Four proposals cannot show which approach is better in general.",
-            "The simulated voters mostly follow their party. They miss votes where people go against the parties.",
-            "Both approaches use the same recommendations, so they tend to miss the same votes.",
-            "The language model was trained on text up to June 2026 and may know the results of older votes.",
-            "The simulated voters are not real people, and their answers are not the views of real Swiss voters.",
-            "The likely ranges come from a small number of past votes and are probably too narrow."
+            "We chose the official setup of the simulated voters on past votes that we now believe the language model knew. The choice may have been driven by hindsight. On 29 November the simpler variants did slightly better.",
+            "We scored {ideas_tested} variants of the statistical model on the same past votes. With that many tries one could pass by chance. None did, which makes the negative result more credible, not less.",
+            "The forecasts with a poll were tested before the vote but never frozen, so they are a what-if and not a prediction.",
+            "The simulated voters' 95 percent range was too narrow. It came from nine past votes that flattered them.",
+            "The simulated voters are not real people, and their answers are not the views of real Swiss voters."
           ]
         }
       ]
@@ -230,11 +361,11 @@
           "list": [
             "Vote results, recommendations and media coverage: Swissvotes, University of Bern, and the Federal Statistical Office.",
             "Population and election results: Federal Statistical Office.",
-            "Attitudes: European Social Survey, round 11.",
-            "Party ties: Swiss Election Study (Selects), FORS.",
+            "Attitudes: European Social Survey, round 11. Party ties: Swiss Election Study (Selects), FORS.",
             "Stock index and jobless rate: Swiss National Bank. Consumer sentiment: SECO.",
             "Media coverage of the four proposals: fög, University of Zurich.",
-            "Poll: gfs.bern for SRG SSR, as reported by SRF.",
+            "Polls: gfs.bern for SRG SSR.",
+            "Canton borders: Federal Office of Topography swisstopo.",
             "Language models: Claude Sonnet 5.5 and Claude Haiku 5.5 by Anthropic. All calls together cost {cost} US dollars."
           ]
         },
@@ -243,5 +374,24 @@
         }
       ]
     }
-  ]
+  ],
+  "forecasts": {
+    "silicon": "Simulated voters",
+    "model": "Model trained on past votes",
+    "poll": "SRG poll",
+    "combined": "50/50 average of both approaches",
+    "silicon_haiku_v1": "Simulated voters, smaller model, first prompt",
+    "silicon_haiku_v3": "Simulated voters, smaller model, later prompt",
+    "model_flags_shift": "Model variant with coalition flags",
+    "model_second_level_fields": "Model variant with finer topics",
+    "not frozen: poll corrected for its overshoot": "Poll corrected for its usual overshoot",
+    "not frozen: model with poll": "Model with poll",
+    "not frozen: learned combination": "Learned combination of both approaches"
+  },
+  "patterns": {
+    "popular_initiative|-1,1,-1,-1": "Initiative: SP for it, SVP, FDP and Centre against",
+    "optional_referendum|1,-1,1,1": "Referendum: SP against, the other three for it",
+    "optional_referendum|-1,1,1,1": "Referendum: SVP against, the other three for it",
+    "popular_initiative|1,-1,-1,-1": "Initiative: SVP for it, the other three against"
+  }
 }
