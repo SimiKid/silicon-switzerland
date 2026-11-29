@@ -7,7 +7,7 @@
   <meta name="description" content="Can simulated voters predict a Swiss vote? Two predictions for the federal vote of 29 November 2026, fixed before the polls close.">
   <title>Silicon Switzerland</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23d52b1e'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=8b9168048e">
+  <link rel="stylesheet" href="styles.css?v=40b01f3398">
 </head>
 <body>
   <main>
@@ -67,14 +67,15 @@
       <h2 id="cantons-heading" data-i18n="cantons_heading"></h2>
       <p class="hint" data-i18n="cantons_hint"></p>
       <div class="card">
-        <div class="canton-controls">
-          <label class="field"><span id="canton-proposal-label"></span><select id="canton-proposal"></select></label>
-          <label class="field"><span id="canton-a-label"></span><select id="canton-a"></select></label>
-          <label class="field"><span id="canton-b-label"></span><select id="canton-b"></select></label>
+        <div class="map-controls">
+          <div class="seg" id="canton-proposal" role="group"></div>
+          <div class="seg" id="canton-view" role="group"></div>
         </div>
+        <p class="map-headline" id="map-headline"></p>
         <div class="pixel-map" id="pixel-map"></div>
-        <div class="map-legend" id="map-legend" hidden></div>
-        <div class="scale-key" id="scale-key" aria-hidden="true"><span id="scale-lo"></span><span class="ramp"></span><span id="scale-hi"></span></div>
+        <div class="canton-card" id="canton-detail" aria-live="polite"></div>
+        <div class="map-steps" id="map-steps"></div>
+        <p class="bar-note" id="map-source"></p>
       </div>
     </section>
 
@@ -93,6 +94,6 @@
     </footer>
   </main>
   <noscript><p style="padding:20px">This page needs JavaScript to show its content.</p></noscript>
-  <script src="app.js?v=348cd83f82" defer></script>
+  <script src="app.js?v=ee08a14b30" defer></script>
 </body>
 </html>

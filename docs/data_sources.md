@@ -81,6 +81,14 @@ Structure: `schweiz.vorlagen[]` with `vorlagenId`, `vorlagenArtId`, `doppeltesMe
 (`jaStimmenInProzent`, `jaStimmenAbsolut`, `neinStimmenAbsolut`, `gueltigeStimmen`), `staende`, and
 `kantone[]` (26 entries) with the same `resultat` block, plus districts and municipalities.
 
+### Official result of 29 November 2026
+
+| File | URL | Content | SHA-256 |
+|---|---|---|---|
+| `bfs/result_20261129_as_of_20261129T152557.json` | https://ogd-static.voteinfo-app.ch/v1/ogd/sd-t-17-02-20261129-eidgAbstimmung.json, downloaded 2026-11-29 about 17:00 | Result of the four proposals, national, cantons and municipalities. Timestamp in the file 2026-11-29T15:25:57, all cantons counted, `provisorisch: true` | `c03b8fb63a5b8916346858b61e3ea5b1b57a6ab64fadc56f4d1d1928a6a9d5fe` |
+
+The same URL served the pre-vote file `bfs/sd-t-17-02-20261129-eidgAbstimmung.json` on 22 November (titles only). Each download is kept under its own name.
+
 ## BFS canton data
 
 | File | Table | Reference year | SHA-256 | Use |
@@ -163,6 +171,18 @@ SHA-256 of every file: `data/raw/gfs/manifest.csv`. Which label means which vote
 `data/benchmarks/srg_polls_label_map.yaml` (written by hand). Result:
 `data/benchmarks/srg_polls_history.csv`, 57 votes with both polls. Copyright gfs.bern and SRG SSR;
 the numbers are used as quoted figures with source, the pages are kept only as evidence.
+
+## Canton borders for the website map
+
+| File | URL | Content | SHA-256 | Use |
+|---|---|---|---|---|
+| `swisstopo/swissboundaries3d_2026-01_2056_5728.shp.zip` | https://data.geo.admin.ch/ch.swisstopo.swissboundaries3d/swissboundaries3d_2026-01/swissboundaries3d_2026-01_2056_5728.shp.zip (Federal Office of Topography swisstopo, found through the STAC API https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissboundaries3d). Downloaded 2026-11-24. | swissBOUNDARIES3D, edition 2026-01, shapefiles in Swiss coordinates LV95. Used: layer `TLM_KANTONSGEBIET`, fields `KANTONSNUM` and `NAME`. | `a467d7eec8395d746253c68095c75a2540b52064bc83a6b35cf101efb625733d` | Shapes of the 26 cantons for the map on the results page |
+
+Not in git (36 MB). `uv run --with pyshp --with "shapely>=2.1" python -m src.build_map` turns it
+into `web/data/cantons_map.json` (50 kB, borders simplified to about 500 metres), which is in git.
+swisstopo publishes its geodata as open government data; the site names the source under the map.
+The licence text was not read in full: the STAC entry only says "proprietary", so check the terms
+of use at swisstopo before the site is used beyond this course.
 
 ## SRG poll, second wave
 

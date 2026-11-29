@@ -14,3 +14,6 @@ api/data/
 # ESS data: download it yourself (docs/data_sources.md); derived respondent table stays local too
 data/raw/ess/
 data/processed/ess_ch.csv
+
+# swisstopo boundaries: 36 MB, download it yourself (docs/data_sources.md); the small map file in web/data/ is in git
+data/raw/swisstopo/
