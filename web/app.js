@@ -600,7 +600,8 @@ function render(lang, t) {
   document.documentElement.lang = lang;
   document.title = t.page_title;
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t[node.dataset.i18n];
-  document.getElementById("lede").textContent = fill(t.lede, dates);
+  // after the vote the introduction speaks in the past tense
+  document.getElementById("lede").textContent = fill(results && t.lede_result ? t.lede_result : t.lede, dates);
   document.getElementById("languages").setAttribute("aria-label", t.language_label);
   for (const button of document.querySelectorAll("#languages button")) {
     const active = button.dataset.lang === lang;

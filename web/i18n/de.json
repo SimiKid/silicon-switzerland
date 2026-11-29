@@ -122,5 +122,6 @@
   "map_gap_sign": "Plus heisst, {a} liegt höher, Minus heisst, {b} liegt höher.",
   "points_word": "Punkte",
   "map_source": "Grenzen: Bundesamt für Landestopografie swisstopo.",
-  "result_provisional": "Das Resultat ist provisorisch, bis der Bund es bestätigt; alle Kantone sind ausgezählt."
+  "result_provisional": "Das Resultat ist provisorisch, bis der Bund es bestätigt; alle Kantone sind ausgezählt.",
+  "lede_result": "Die Schweiz hat am {date} über vier eidgenössische Vorlagen abgestimmt. Wir haben den Ja-Anteil jeder Vorlage zweimal vorhergesagt: mit simulierten Stimmberechtigten, deren Antworten ein Sprachmodell gab, und mit einem Modell, das mit früheren Abstimmungen trainiert wurde. Beide Vorhersagen wurden vor der Abstimmung festgelegt. Hier stehen sie neben dem offiziellen Resultat und der letzten SRG-Umfrage."
 }

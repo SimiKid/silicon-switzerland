@@ -122,5 +122,6 @@
   "map_gap_sign": "Plus means {a} is higher, minus means {b} is higher.",
   "points_word": "points",
   "map_source": "Borders: Federal Office of Topography swisstopo.",
-  "result_provisional": "The result is provisional until the Confederation confirms it; all cantons are counted."
+  "result_provisional": "The result is provisional until the Confederation confirms it; all cantons are counted.",
+  "lede_result": "Switzerland voted on four federal proposals on {date}. We predicted the yes share of each one twice: with simulated voters answered by a language model, and with a model trained on past votes. Both predictions were fixed before the vote. Here they stand next to the official result and the last SRG poll."
 }

@@ -1155,7 +1155,7 @@ def run_structure() -> pd.DataFrame:
              for label, g in (("2005-2017", period(b, SEL)), ("2018-2026", period(b, TEST)))}
     pd.DataFrame([{"votes": len(v), "mean_distance_from_own_pattern_mean_with_hindsight": floor,
                    "pattern_mean_alone_forward_2005_2017": alone["2005-2017"], "pattern_mean_alone_forward_2018_2026": alone["2018-2026"],
-                   "correlation_official_with_pattern_mean": float(base.set_index("anr")["pred"].corr(inv_logit(b["pattern_prior"])))}]
+                   "correlation_official_with_pattern_mean": float(b["pred"].corr(pd.Series(inv_logit(b["pattern_prior"]), index=b.index)))}]
                  ).to_csv(OUT / "coalition_floor.csv", index=False)
     print(spread[spread["votes"] >= 10].round(1).to_string())
     print(f"mean distance of a result from the mean of its own coalition pattern, with hindsight: {floor:.2f} points over {len(v)} votes; "

@@ -301,8 +301,11 @@ IDEA_FILES = [
     ("sponsor_complexity.csv", ["sponsor_camp", "sponsor_camp_initiatives", "complexity_fields", "complexity_title"]),
     ("field_shift.csv", ["field_shift", "field_and_form_shift"]),
     ("model_class.csv", ["gradient_boosting"]),
-    ("party_splits.csv", ["split_counts", "split_governing"]),
+    ("party_splits.csv", ["split_counts", "split_governing", "split_all"]),
     ("proposal_properties.csv", ["coded_money", "coded_all"]),
+    ("structure.csv", ["S1_party_specific", "S2_coalition_pattern", "S3_recency", "S4_national_model", "S1_S2", "S1_S2_S3"]),
+    ("neural_network.csv", ["network_small", "network_medium"]),
+    ("combined.csv", ["A_picked_on_2005_2017"]),
 ]
 
 
@@ -349,6 +352,36 @@ def build_method() -> dict:
         "effect": [{"type": k, "n": int(te.at[k, "n"]), "yes_points_per_turnout_point": r2(te.at[k, "yes_points_per_turnout_point"])}
                    for k in ("popular_initiative", "optional_referendum", "mandatory_referendum")],
     }
+    # the vote of 29 November: frozen forecasts against the official result (src.evaluate)
+    ev = pd.read_csv(OUT / "evaluation.csv")
+    evs = pd.read_csv(OUT / "evaluation_summary.csv")
+    order = [p["id"] for p in sorted(yaml.safe_load(Path("config/proposals.yaml").read_text())["proposals"], key=lambda x: x["order"])]
+    one = ev.drop_duplicates("proposal").set_index("proposal")
+    wide = ev.pivot(index="proposal", columns="forecast", values="yes")
+    evaluation = {
+        "proposals": [{"id": pid, "result": r2(one.at[pid, "result"]), "accepted": bool(one.at[pid, "accepted"]),
+                       "silicon": r2(wide.at[pid, "silicon"]), "model": r2(wide.at[pid, "model"]), "poll": r2(wide.at[pid, "poll"])}
+                      for pid in order],
+        "forecasts": [{"key": e.forecast, "frozen": bool(e.frozen), "miss": r2(e.mean_abs_error), "largest": r2(e.largest_miss),
+                       "outcomes_right": int(e.outcomes_right), "proposals": int(e.proposals),
+                       "inside_range": None if pd.isna(e.inside_range) else int(e.inside_range)} for e in evs.itertuples()],
+    }
+    # the simulated voters by how long before the language model's knowledge cutoff the vote was
+    per = pd.read_csv(OUT / "silicon_backtest_by_period.csv")
+    by_period = [{"key": k, "votes": int(r.votes), "silicon": r2(r.silicon_mae), "model": r2(r.model_mae)}
+                 for k, r in zip(("old", "recent", "after_cutoff"), per.itertuples())]
+    # the floor of a model built on recommendations
+    fl = pd.read_csv(RESEARCH / "coalition_floor.csv").iloc[0]
+    pat = pd.read_csv(RESEARCH / "coalition_patterns.csv").head(4)
+    floor = {"votes": int(fl["votes"]), "spread": r2(fl["mean_distance_from_own_pattern_mean_with_hindsight"]),
+             "correlation": r2(fl["correlation_official_with_pattern_mean"]),
+             "patterns": [{"key": r.pattern, "votes": int(r.votes), "mean": r2(r.mean_yes), "lowest": r2(r.lowest), "highest": r2(r.highest)}
+                          for r in pat.itertuples()]}
+    # a model that sees the poll, forward in time
+    pm = pd.read_csv(OUT / "poll_model" / "summary.csv").set_index("variant")
+    poll_model = {"proposals": int(pm["n"].iloc[0]), "without_poll": r2(pm.at["official model", "mae"]),
+                  "raw_poll": r2(pm.at["P1 second poll", "mae"]), "poll_corrected": r2(pm.at["P2 poll recalibrated", "mae"]),
+                  "model_with_poll": r2(pm.at["P4 model with poll and trend", "mae"])}
     personas = pd.read_csv("data/processed/personas_final_v4.csv", keep_default_na=False)
     cost = pd.read_csv(OUT / "cost_log.csv")
     return {
@@ -356,7 +389,7 @@ def build_method() -> dict:
         "economy": [{"series": e.series, "with_government": r2(e.corr_with_share_voting_with_federal_council),
                      "with_model_error": r2(e.corr_with_official_model_error), "n_votes": int(e.n_votes),
                      "n_dates": int(e.n_dates)} for e in econ.itertuples()],
-        "turnout": turnout,
+        "turnout": turnout, "evaluation": evaluation, "by_period": by_period, "floor": floor, "poll_model": poll_model,
         "facts": {"personas": int(len(personas)), "cantons": int(personas["canton"].nunique()),
                   "persona_api_cost_usd": r2(cost["cumulative_usd"].iloc[-1]), "ideas_tested": len(ideas)},
     }

@@ -305,6 +305,11 @@
       "gain_2018_2026": 0.15
     },
     {
+      "key": "split_all",
+      "gain_2005_2017": -0.1,
+      "gain_2018_2026": 0.14
+    },
+    {
       "key": "coded_money",
       "gain_2005_2017": -0.12,
       "gain_2018_2026": 0.12
@@ -313,6 +318,51 @@
       "key": "coded_all",
       "gain_2005_2017": 0.24,
       "gain_2018_2026": 0.18
+    },
+    {
+      "key": "S1_party_specific",
+      "gain_2005_2017": -0.88,
+      "gain_2018_2026": -0.36
+    },
+    {
+      "key": "S2_coalition_pattern",
+      "gain_2005_2017": 0.01,
+      "gain_2018_2026": 0.05
+    },
+    {
+      "key": "S3_recency",
+      "gain_2005_2017": -0.14,
+      "gain_2018_2026": -0.12
+    },
+    {
+      "key": "S4_national_model",
+      "gain_2005_2017": -0.09,
+      "gain_2018_2026": -0.02
+    },
+    {
+      "key": "S1_S2",
+      "gain_2005_2017": -0.84,
+      "gain_2018_2026": -0.34
+    },
+    {
+      "key": "S1_S2_S3",
+      "gain_2005_2017": -0.55,
+      "gain_2018_2026": -0.21
+    },
+    {
+      "key": "network_small",
+      "gain_2005_2017": 0.15,
+      "gain_2018_2026": -0.27
+    },
+    {
+      "key": "network_medium",
+      "gain_2005_2017": -0.84,
+      "gain_2018_2026": -0.82
+    },
+    {
+      "key": "A_picked_on_2005_2017",
+      "gain_2005_2017": 0.68,
+      "gain_2018_2026": 0.29
     },
     {
       "key": "media_tone",
@@ -378,10 +428,209 @@
       }
     ]
   },
+  "evaluation": {
+    "proposals": [
+      {
+        "id": "ahv_vat",
+        "result": 44.8,
+        "accepted": false,
+        "silicon": 65.31,
+        "model": 56.5,
+        "poll": 47.42
+      },
+      {
+        "id": "fireworks",
+        "result": 59.76,
+        "accepted": true,
+        "silicon": 40.41,
+        "model": 36.04,
+        "poll": 64.29
+      },
+      {
+        "id": "married_couples",
+        "result": 41.12,
+        "accepted": false,
+        "silicon": 37.67,
+        "model": 43.63,
+        "poll": 42.55
+      },
+      {
+        "id": "war_materiel",
+        "result": 54.29,
+        "accepted": true,
+        "silicon": 51.43,
+        "model": 51.29,
+        "poll": 51.58
+      }
+    ],
+    "forecasts": [
+      {
+        "key": "poll",
+        "frozen": true,
+        "miss": 2.82,
+        "largest": 4.53,
+        "outcomes_right": 4,
+        "proposals": 4,
+        "inside_range": null
+      },
+      {
+        "key": "not frozen: poll corrected for its overshoot",
+        "frozen": false,
+        "miss": 4.27,
+        "largest": 6.51,
+        "outcomes_right": 3,
+        "proposals": 4,
+        "inside_range": null
+      },
+      {
+        "key": "not frozen: model with poll",
+        "frozen": false,
+        "miss": 4.75,
+        "largest": 7.94,
+        "outcomes_right": 3,
+        "proposals": 4,
+        "inside_range": null
+      },
+      {
+        "key": "silicon_haiku_v3",
+        "frozen": true,
+        "miss": 8.65,
+        "largest": 17.98,
+        "outcomes_right": 2,
+        "proposals": 4,
+        "inside_range": null
+      },
+      {
+        "key": "silicon_haiku_v1",
+        "frozen": true,
+        "miss": 9.12,
+        "largest": 16.45,
+        "outcomes_right": 2,
+        "proposals": 4,
+        "inside_range": null
+      },
+      {
+        "key": "model_flags_shift",
+        "frozen": true,
+        "miss": 9.99,
+        "largest": 21.85,
+        "outcomes_right": 2,
+        "proposals": 4,
+        "inside_range": null
+      },
+      {
+        "key": "model",
+        "frozen": true,
+        "miss": 10.23,
+        "largest": 23.72,
+        "outcomes_right": 2,
+        "proposals": 4,
+        "inside_range": 4
+      },
+      {
+        "key": "combined",
+        "frozen": true,
+        "miss": 10.26,
+        "largest": 21.53,
+        "outcomes_right": 2,
+        "proposals": 4,
+        "inside_range": 2
+      },
+      {
+        "key": "not frozen: learned combination",
+        "frozen": false,
+        "miss": 10.59,
+        "largest": 19.22,
+        "outcomes_right": 2,
+        "proposals": 4,
+        "inside_range": null
+      },
+      {
+        "key": "model_second_level_fields",
+        "frozen": true,
+        "miss": 11.23,
+        "largest": 25.05,
+        "outcomes_right": 1,
+        "proposals": 4,
+        "inside_range": null
+      },
+      {
+        "key": "silicon",
+        "frozen": true,
+        "miss": 11.54,
+        "largest": 20.51,
+        "outcomes_right": 2,
+        "proposals": 4,
+        "inside_range": 2
+      }
+    ]
+  },
+  "by_period": [
+    {
+      "key": "old",
+      "votes": 15,
+      "silicon": 4.53,
+      "model": 9.31
+    },
+    {
+      "key": "recent",
+      "votes": 10,
+      "silicon": 5.0,
+      "model": 6.04
+    },
+    {
+      "key": "after_cutoff",
+      "votes": 2,
+      "silicon": 7.77,
+      "model": 3.1
+    }
+  ],
+  "floor": {
+    "votes": 335,
+    "spread": 7.85,
+    "correlation": 0.94,
+    "patterns": [
+      {
+        "key": "popular_initiative|-1,1,-1,-1",
+        "votes": 84,
+        "mean": 36.34,
+        "lowest": 17.97,
+        "highest": 67.96
+      },
+      {
+        "key": "optional_referendum|1,-1,1,1",
+        "votes": 49,
+        "mean": 52.31,
+        "lowest": 27.27,
+        "highest": 78.45
+      },
+      {
+        "key": "optional_referendum|-1,1,1,1",
+        "votes": 31,
+        "mean": 55.62,
+        "lowest": 27.58,
+        "highest": 68.72
+      },
+      {
+        "key": "popular_initiative|1,-1,-1,-1",
+        "votes": 31,
+        "mean": 40.28,
+        "lowest": 23.65,
+        "highest": 63.53
+      }
+    ]
+  },
+  "poll_model": {
+    "proposals": 33,
+    "without_poll": 7.09,
+    "raw_poll": 6.34,
+    "poll_corrected": 4.48,
+    "model_with_poll": 5.15
+  },
   "facts": {
     "personas": 3000,
     "cantons": 26,
     "persona_api_cost_usd": 37.42,
-    "ideas_tested": 29
+    "ideas_tested": 39
   }
 }
