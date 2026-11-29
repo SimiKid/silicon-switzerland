@@ -11,7 +11,7 @@
 #
 # Translated and shortened by the engineering assistant. Not official English texts.
 
-status: draft        # written from the booklets on 2026-11-25, not yet reviewed by Simone
+status: reviewed     # written from the booklets on 2026-11-25, accepted by Simone on 2026-11-29
 source: "Official voting booklets (Erläuterungen des Bundesrates), German, files in data/raw/proposals/"
 
 proposals:
