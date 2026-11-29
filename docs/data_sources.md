@@ -76,6 +76,14 @@ Structure: `schweiz.vorlagen[]` with `vorlagenId`, `vorlagenArtId`, `doppeltesMe
 (`jaStimmenInProzent`, `jaStimmenAbsolut`, `neinStimmenAbsolut`, `gueltigeStimmen`), `staende`, and
 `kantone[]` (26 entries) with the same `resultat` block, plus districts and municipalities.
 
+### Official result of 29 November 2026
+
+| File | URL | Content | SHA-256 |
+|---|---|---|---|
+| `bfs/result_20261129_as_of_20261129T152557.json` | https://ogd-static.voteinfo-app.ch/v1/ogd/sd-t-17-02-20261129-eidgAbstimmung.json, downloaded 2026-11-29 about 17:00 | Result of the four proposals, national, cantons and municipalities. Timestamp in the file 2026-11-29T15:25:57, all cantons counted, `provisorisch: true` | `c03b8fb63a5b8916346858b61e3ea5b1b57a6ab64fadc56f4d1d1928a6a9d5fe` |
+
+The same URL served the pre-vote file `bfs/sd-t-17-02-20261129-eidgAbstimmung.json` on 22 November (titles only). Each download is kept under its own name.
+
 ## BFS canton data
 
 | File | Table | Reference year | SHA-256 | Use |

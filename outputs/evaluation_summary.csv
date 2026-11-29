@@ -1,0 +1,9 @@
+forecast,label,frozen,proposals,mean_abs_error,mean_error,largest_miss,outcomes_right,inside_range
+poll,second SRG poll (benchmark),True,4,2.8227052335000007,1.4681226680000012,4.526982872000005,4,
+silicon_haiku_v3,"variant: simulated voters, Haiku, prompt v3",True,4,8.645599819499997,-3.0543773319999996,17.983017128,2,
+silicon_haiku_v1,"variant: simulated voters, Haiku, first prompt",True,4,9.122131232,0.8956226679999997,16.453017128,2,
+model_flags_shift,variant: model with coalition flags and shift,True,4,9.9867137975,-2.149377332000002,21.853017128000005,2,
+model,statistical model (official),True,4,10.2342137975,-3.1268773319999994,23.723017128000002,2,4.0
+combined,50/50 average of the two approaches,True,4,10.2605998195,-2.2043773320000017,21.533017128000004,2,2.0
+model_second_level_fields,variant: model with second-level policy fields,True,4,11.2317137975,-4.514377331999999,25.053017128,1,
+silicon,simulated voters (official),True,4,11.5430998195,-1.2868773319999995,20.512444975,2,2.0

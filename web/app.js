@@ -610,7 +610,9 @@ function render(lang, t) {
   const stage = results ? "result" : frozen ? "frozen" : "pending";
   document.querySelector(".status").classList.toggle("is-frozen", Boolean(frozen));
   document.getElementById("status-title").textContent = t[`status_${stage}_title`];
-  document.getElementById("status-detail").textContent = fill(t[`status_${stage}_detail`], dates);
+  // the result file of the Federal Statistical Office says whether the result is still provisional
+  const note = stage === "result" && results.provisional ? ` ${t.result_provisional}` : "";
+  document.getElementById("status-detail").textContent = fill(t[`status_${stage}_detail`], dates) + note;
   document.querySelector("[data-i18n='proposals_hint']").hidden = Boolean(frozen); // the bars speak for themselves once they are there
 
   document.getElementById("explorer-link").hidden = !frozen; // the explorer opens with the freeze
