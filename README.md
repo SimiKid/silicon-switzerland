@@ -34,6 +34,8 @@ uv run python -m src.personas --base data/processed/personas_backtest_v2.csv --a
 uv run python -m src.statmodel     # forward validation of the statistical model
 uv run python -m src.statmodel --predict   # unfrozen predictions for the four proposals
 uv run python -m src.research all        # research round of 24 November, see docs/model_research.md
+uv run python -m src.polls                # SRG poll history from gfs.bern (benchmark data)
+uv run python -m src.poll_model           # labelled extra: the model with poll, see docs/model_research.md section 11
 uv run python -m src.freeze --check       # compare predictions/frozen_2026-11-27.json with the current outputs
 uv run python -m src.evaluate             # frozen predictions against the official result, see docs/evaluation.md
 uv run python -m src.export_web           # copy the frozen file and the persona explorer data to web/data/

@@ -295,6 +295,26 @@
       "gain_2018_2026": -0.77
     },
     {
+      "key": "split_counts",
+      "gain_2005_2017": 0.11,
+      "gain_2018_2026": 0.09
+    },
+    {
+      "key": "split_governing",
+      "gain_2005_2017": -0.09,
+      "gain_2018_2026": 0.15
+    },
+    {
+      "key": "coded_money",
+      "gain_2005_2017": -0.12,
+      "gain_2018_2026": 0.12
+    },
+    {
+      "key": "coded_all",
+      "gain_2005_2017": 0.24,
+      "gain_2018_2026": 0.18
+    },
+    {
       "key": "media_tone",
       "gain_2005_2017": null,
       "gain_2018_2026": 0.39
@@ -361,7 +381,7 @@
   "facts": {
     "personas": 3000,
     "cantons": 26,
-    "persona_api_cost_usd": 21.63,
-    "ideas_tested": 25
+    "persona_api_cost_usd": 37.42,
+    "ideas_tested": 29
   }
 }

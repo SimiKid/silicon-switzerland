@@ -1,0 +1,79 @@
+# Which federal vote (Swissvotes number) each proposal label of the gfs.bern poll pages means.
+# Written by hand on 2026-11-24 from the vote date of each page and the Swissvotes titles.
+# BENCHMARK data: never an input to the persona prompts or the official statistical model.
+srg_trend_032021-2:            # vote of 2021-03-07
+  "Verhüllungsverbot": "638"
+  "elektronische ID": "639"
+  "Freihandelsabkommen Indonesien": "640"
+srg_trend_032021-3-2:          # vote of 2021-06-13
+  "Trinkwasser-Initiative": "641"
+  "Initiative Pestizidverbot": "642"
+  "Covid-19-Gesetz": "643"
+  "CO2-Gesetz": "644"
+  "Terrorismus-Gesetz": "645"
+srg_trend_26092021-2:          # vote of 2021-09-26
+  "Initiative Kapitalbesteuerung": "646"
+  "Ehe für alle": "647"
+srg_trend_28112021-2:          # vote of 2021-11-28
+  "Pflegeinitiative": "648"
+  "Justiz-Initiative": "649"
+  "Covid-19-Gesetz": "650"
+srg_trend_13022022_w2:         # vote of 2022-02-13
+  "Initiative Tierversuchsverbot": "651"
+  "Intitiative Tabakwerbungsverbot": "652"
+  "Bundesgesetzes Stempelabgaben": "653"
+  "Bundesgesetz Massnahmenpaket Medien": "654"
+srg_trend_15052022-w2:         # vote of 2022-05-15
+  "Filmgesetz": "655"
+  "Transplantationsgesetz": "656"
+  "Finanzierung Frontex": "657"
+srg_trend_25092022_w2:         # vote of 2022-09-25
+  "Massentierhaltungsinitiative": "658"
+  "Zusatzfinanzierung AHV": "659"
+  "Änderung BG Alters- und Hinterlassenenversicherung": "660"
+  "Änderung Verrechnungssteuergesetz": "661"
+srg_trend_18062023-w2:         # vote of 2023-06-18
+  "OECD-Mindestbesteuerung": "662"
+  "Klima-Gesetz": "663"
+  "Covid-19-Gesetz": "664"
+srg_trend_03032024_w2:         # vote of 2024-03-03
+  "13. AHV-Rente": "665"
+  "Renteninitiative": "666"
+srg_trend_09062024_w2-2-d:     # vote of 2024-06-09
+  "Prämien-Entlastungs-Initiative": "667"
+  "Kostenbremse-Initiative": "668"
+  "Freiheits-Initiative": "669"
+  "Stromversorgungsgesetz": "670"
+trend_w2_2292024:              # vote of 2024-09-22
+  "Biodiversitätsinitiative": "671"
+  "Reform der beruflichen Vorsorge": "672"
+trend_w2_24112024:             # vote of 2024-11-24
+  "Ausbau Autobahnen": "673"
+  "Mietrecht: Untermiete": "674"
+  "Mietrecht: Eigenbedarf": "675"
+  "Finanzierung Gesundheitswesen EFAS": "676"
+trend_w2_09022025-2:           # vote of 2025-02-09
+  "Umweltverantwortungsinitiative": "677"
+trend_w2_28092025-2:           # vote of 2025-09-28
+  "Liegenschaftssteuern auf Zweitliegenschaften": "678"
+  "E-ID-Gesetz": "679"
+trend_w2_30112025-2-2:         # vote of 2025-11-30
+  "Service-citoyen-Initiative": "680"
+  "Initiative für eine Zukunft": "681"
+trend_w2_08032026-2-2:         # vote of 2026-03-08
+  "Bargeld-Initiative": "682.1"
+  "Gegenentwurf zur Bargeld-Initiative": "682.2"
+  "SRG-Initiative": "683"
+  "Klimafonds-Initiative": "684"
+  "Bundesgesetz über die Individualbesteuerung": "685"
+trend_w2_14062026-2:           # vote of 2026-06-14
+  'Volksinitiative "Keine 10-Millionen-Schweiz!"': "686"
+  "Zivildienstgesetz": "687"
+trend_w2_27092026-2-2:         # vote of 2026-09-27
+  "Neutralitätsinitiative": "688"
+  "Ernährungsinitiative": "689"
+trend_w2_29112026-2:           # vote of 2026-11-29
+  "Erhöhung der MWST zugunsten der AHV": "690"
+  "Feuerwerksinitiative": "691"
+  "Fairness-Initiative": "692"
+  "Kriegsmaterialgesetz": "693"

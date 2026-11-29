@@ -19,7 +19,7 @@ def test_method_numbers_match_the_output_files():
     yes = pd.read_csv("outputs/research/yes_candidates.csv").set_index("candidate")
     smi = next(i for i in m["ideas"] if i["key"] == "smi_r12")
     assert smi["gain_2005_2017"] == round(yes.at["smi_r12", "sel_gain"], 2)
-    assert m["facts"]["ideas_tested"] == len(m["ideas"]) == 25
+    assert m["facts"]["ideas_tested"] == len(m["ideas"]) == 29
 
 
 def test_method_text_has_a_label_for_every_idea_and_no_unknown_placeholder():

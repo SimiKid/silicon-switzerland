@@ -64,7 +64,11 @@
     "field_and_form_shift": "Correction by topic and type of vote",
     "gradient_boosting": "A more flexible algorithm (gradient boosting)",
     "media_tone": "Tone of the media coverage",
-    "media_coverage": "Amount of media coverage"
+    "media_coverage": "Amount of media coverage",
+    "split_counts": "Splits inside the parties, number of deviating cantonal sections",
+    "split_governing": "Splits inside each governing party",
+    "coded_money": "What a yes does to people's money, coded by a language model",
+    "coded_all": "Eight properties of the proposal, coded by a language model"
   },
   "sections": [
     {

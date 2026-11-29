@@ -64,7 +64,11 @@
     "field_and_form_shift": "Korrektur nach Thema und Art der Vorlage",
     "gradient_boosting": "Ein flexiblerer Algorithmus (Gradient Boosting)",
     "media_tone": "Tonalität der Medienberichte",
-    "media_coverage": "Menge der Medienberichte"
+    "media_coverage": "Menge der Medienberichte",
+    "split_counts": "Spaltungen in den Parteien, Anzahl abweichender Kantonalsektionen",
+    "split_governing": "Spaltungen in jeder Bundesratspartei",
+    "coded_money": "Was ein Ja für das Portemonnaie bedeutet, von einem Sprachmodell codiert",
+    "coded_all": "Acht Eigenschaften der Vorlage, von einem Sprachmodell codiert"
   },
   "sections": [
     {

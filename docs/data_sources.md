@@ -17,6 +17,11 @@ Voting booklets (URL pattern `https://swissvotes.ch/vote/<number>.00/brochure-de
 
 | File | SHA-256 |
 |---|---|
+| `proposals/abstimmungsbuechlein_2023-06-18_de.pdf` (vote 662, downloaded 2026-11-25) | `84cee11c92a75e92348e1a08c8bdf845f3f9be873097dd4da51f553d4399a1f2` |
+| `proposals/abstimmungsbuechlein_2024-03-03_de.pdf` (vote 665, downloaded 2026-11-25) | `53c7cc72c28f80969ed56d7813ad8c05e505b1817923418d0dfa45368a6bd07e` |
+| `proposals/abstimmungsbuechlein_2024-06-09_de.pdf` (vote 667, downloaded 2026-11-25) | `b5ced6e09502bf5956ce6219c8332a1611566b19a8d8ff7ddf3beb6c44924f92` |
+| `proposals/abstimmungsbuechlein_2024-09-22_de.pdf` (vote 671, downloaded 2026-11-25) | `d8e0047ae589df3bdaa91c93fcb0f6dd0cbb5e36f7aab00fe293ad996a9bfed4` |
+| `proposals/abstimmungsbuechlein_2024-11-24_de.pdf` (vote 673, downloaded 2026-11-25) | `f5d6a20633d371e6452e13e78b589c6e69965dce709eb6098213d42c220c493c` |
 | `proposals/abstimmungsbuechlein_2025-02-09_de.pdf` | `3d5e7a10a8b3b67e6c1dfd069746a735e6b150933537ef292a757c91505ccbca` |
 | `proposals/abstimmungsbuechlein_2025-09-28_de.pdf` | `c279d9f7ff9961a706a7e5631d67f7bad30578b582eda8ccd3b05f64262f3a61` |
 | `proposals/abstimmungsbuechlein_2025-11-30_de.pdf` | `dcc85c00d34f7a40a9bd87026c35ebf4ffc778515286b30a5ff9109d5d8e0b2e` |
@@ -149,6 +154,23 @@ counts were taken. Nothing from this report enters a persona prompt or the offic
 Swissvotes columns newly used in the research round (codebook read on 2026-11-24): `anzahl`,
 `sammeltempo`, `bet`, `mediares-tot`, `mediaton-tot`. The media counts are comparable only within
 four media-sample periods (codebook, `mediares-tot`).
+
+## SRG trend polls 2021 to 2026 (gfs.bern)
+
+Benchmark data. Used only by `src/poll_model.py` and `src/poll_history.py`, never by the official
+model or a persona prompt. Collected 2026-11-24 by `uv run python -m src.polls`.
+
+| What | URL | Content |
+|---|---|---|
+| `gfs/sitemap_cockpit.xml` | https://cockpit.gfsbern.ch/de/wp-sitemap-posts-cpt_cockpit-1.xml | List of the cockpit pages of gfs.bern |
+| `gfs/<page>.html` (58 pages) | https://cockpit.gfsbern.ch/de/cockpit/<page>/ | One page per vote date and poll of the SRG trend survey, March 2021 to November 2026 |
+| `gfs/<page>__<chart>.csv` (12 files) | https://datawrapper.dwcdn.net/<chart>/1/dataset.csv | Chart data "Stimmabsichten" of the pages from June 2023 on: both polls per proposal, shares bestimmt dafür, eher dafür, weiss nicht/keine Antwort, eher dagegen, bestimmt dagegen |
+| `gfs/<page>__infogram_<id>.html` (7 files) | https://e.infogram.com/<id>?src=embed | The same table for the pages of 2021 and 2022, which embed Infogram charts (chart titled "Übersicht") |
+
+SHA-256 of every file: `data/raw/gfs/manifest.csv`. Which label means which vote:
+`data/benchmarks/srg_polls_label_map.yaml` (written by hand). Result:
+`data/benchmarks/srg_polls_history.csv`, 57 votes with both polls. Copyright gfs.bern and SRG SSR;
+the numbers are used as quoted figures with source, the pages are kept only as evidence.
 
 ## Canton borders for the website map
 

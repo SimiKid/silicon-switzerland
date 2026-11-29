@@ -7,7 +7,7 @@ Code: `src/research.py`. Result files: `outputs/research/`. Rules: `docs/decisio
 
 ## Result in short
 
-- **The forecast of the yes share did not get better.** We tested 25 candidates. None lowers the
+- **The forecast of the yes share did not get better.** We tested 38 candidates. None lowers the
   error by the 0.5 points we set as the bar. The official model and its four forecasts are
   unchanged.
 - **Finer categories of proposals come closest.** With the 45 second-level policy fields the
@@ -152,7 +152,7 @@ proposal.
 - **The 12 broad fields are worth almost nothing.** Without them the model is as good as with
   them. A field like "social policy" holds 55 votes that have little in common.
 - **The finer fields help a little.** The second level gains 0.44 points on 2005 to 2017 and 0.16
-  on 2018 to 2026. That is the largest gain of all 25 candidates, but it is under our bar of 0.5
+  on 2018 to 2026. That is the largest gain of all 38 candidates, but it is under our bar of 0.5
   and its range includes zero. By the rule it is "no gain".
 - **Where the gain comes from:** on the 23 social insurance votes since 2005 the official model
   was 3.1 points too high on average. With the second-level fields this falls to 0.2.
@@ -227,6 +227,170 @@ What the sponsor coding shows on its own, 2005 to 2026:
 For 29 November the coding gives: fireworks initiative left and green (animal protection
 groups), married couples initiative centre and business (Die Mitte), War Materiel Act referendum
 left and green plus centre (SP, Greens, EVP and others).
+
+### 4e. Splits inside the parties and what a yes would do (25 November)
+
+Two more ideas without polls, aimed at the model's known weakness: votes where people leave the
+party line. Rules in `docs/decisions.md`, fixed before the runs.
+
+**Splits inside the parties.** Swissvotes records every cantonal section that deviates from its
+national party. We counted them over the six large parties (`uv run python -m src.research splits`).
+
+| Candidate | Gain 2005 to 2017 | Range | Gain 2018 to 2026 | Range | Verdict |
+|---|---|---|---|---|---|
+| Sections deviating to yes, to no, to a free vote | 0.11 | -0.13 to 0.36 | 0.09 | -0.16 to 0.33 | no gain |
+| Per governing party: sections to yes minus to no | -0.09 | -0.37 to 0.19 | 0.15 | -0.14 to 0.42 | no gain |
+| Both | -0.10 | -0.39 to 0.21 | 0.14 | -0.18 to 0.43 | no gain |
+
+The signal points the right way: the more sections deviate towards yes, the more the result lies
+above the forecast (correlation 0.20). But it is weak, and the canton-level camps already use the
+same deviations canton by canton. For 29 November only a handful of deviations are recorded, and
+more can still be added before the vote.
+
+**What a yes would do.** A language model (Claude Haiku 5.5) read the official title, keyword and
+type of each of the 344 votes since 1990 and coded eight properties of a yes
+(`src/proposal_coding.py`, cost USD 0.06, answers cached in `outputs/research/proposal_coding.jsonl`).
+
+| Candidate | Gain 2005 to 2017 | Range | Gain 2018 to 2026 | Range | Two votes after the cutoff | Verdict |
+|---|---|---|---|---|---|---|
+| Official model | | | | | 3.1 | |
+| Gives money, costs money, cuts a benefit | -0.12 | -0.40 to 0.14 | 0.12 | -0.16 to 0.42 | 3.1 | no gain |
+| All eight properties | 0.24 | -0.19 to 0.67 | 0.18 | -0.23 to 0.60 | 5.8 | no gain |
+
+- No gain by the rule. On the two votes the language model cannot know, the version with all
+  eight properties is clearly worse (5.8 against 3.1), which fits the warning written before the
+  run: a small gain on older votes may be hindsight.
+- The coding is useful as a description of where the model misses
+  (`outputs/research/proposal_properties_errors.csv`, 2005 to 2026):
+
+| A yes would... | Votes | Result minus forecast, with | without |
+|---|---|---|---|
+| be tougher on migration or security | 29 | +8.3 | +1.6 |
+| tie Switzerland closer to, or move it away from, other countries | 19 | +6.2 | +2.3 |
+| ban or restrict behaviour | 78 | +4.4 | +1.3 |
+| cut an existing benefit | 11 | -4.4 | +3.2 |
+| cost most voters money | 21 | -0.8 | +3.2 |
+| give most voters money | 39 | +0.8 | +3.3 |
+
+  The model underrates proposals that are tougher on migration or security by about 8 points, and
+  it overrates proposals that cut a benefit. That is a finding for the presentation even though
+  it does not improve the forecast: with so few votes per property the model cannot learn it
+  reliably forward in time.
+- A title is thin evidence. The War Materiel Act, which loosens export rules, was coded as
+  "restricts behaviour". Reading the booklets would be better, but they exist as files for seven
+  vote dates only.
+
+### 4f. Changing the model's structure, and where its floor is (25 November)
+
+All earlier candidates added data to the same model. Simone did not accept that nothing helps,
+so we changed what the model can express (`uv run python -m src.research structure`).
+
+| Candidate | Gain 2005 to 2017 | Range | Gain 2018 to 2026 | Range | Verdict |
+|---|---|---|---|---|---|
+| S1 each large party with its own weight | -0.88 | -1.43 to -0.37 | -0.36 | -0.70 to -0.03 | worse |
+| S2 mean result of earlier votes with the same coalition pattern | 0.01 | -0.01 to 0.04 | 0.05 | -0.01 to 0.10 | no gain |
+| S3 earlier votes count less (half-life 10 years) | -0.14 | -0.43 to 0.15 | -0.12 | -0.41 to 0.16 | no gain |
+| S4 one row per vote, national share directly | -0.09 | -0.33 to 0.14 | -0.02 | -0.33 to 0.33 | no gain |
+| S1 and S2 | -0.84 | -1.39 to -0.34 | -0.34 | -0.69 to 0.00 | worse |
+| S1, S2 and S3 | -0.55 | -1.01 to -0.13 | -0.21 | -0.62 to 0.22 | worse |
+
+None helps. But this test explains why nothing does.
+
+**The model already equals "what usually happens with this party line-up".** Its forecasts
+correlate 0.94 with the plain mean of earlier votes that had the same type and the same
+recommendations of SVP, SP, FDP and Centre.
+
+**And results with the same line-up spread widely** (`outputs/research/coalition_patterns.csv`,
+votes since 1990):
+
+| Line-up | Votes | Mean yes | Lowest | Highest |
+|---|---|---|---|---|
+| Initiative, SP for it, SVP, FDP and Centre against | 84 | 36.3 | 18.0 | 68.0 |
+| Referendum, SP against, the other three for it | 49 | 52.3 | 27.3 | 78.4 |
+| Referendum, SVP against, the other three for it | 31 | 55.6 | 27.6 | 68.7 |
+| Initiative, SVP for it, the other three against | 31 | 40.3 | 23.7 | 63.5 |
+| Mandatory referendum, all four for it | 27 | 72.7 | 45.6 | 91.6 |
+| Initiative, all four against | 15 | 23.4 | 8.0 | 32.4 |
+
+**The floor.** Even with hindsight, knowing every result, a vote lies on average 7.9 points from
+the mean of its own line-up (335 votes). The model's forward error is 7.6 to 8.6 points, and
+scored on the very votes it was fitted on it is 8.3. So the model is at the floor of what party
+positions can tell. Thirty-six candidates did not fail by bad luck: there is nothing left in this
+kind of information.
+
+What is left is how the public sees the specific proposal. Two left-wing initiatives against the
+same opponents ended at 18 and at 68 percent. That difference is not in the recommendations. It
+shows in polls (section 11: about 2 points gained), and the simulated voters are our attempt to
+get at it without one.
+
+### 4g. A neural network as the model (25 November)
+
+Simone asked why we do not use a neural network. We tested two fixed versions on the official
+features (`uv run python -m src.research network`, scikit-learn MLPRegressor).
+
+| Model | Error 2005 to 2017 | Error 2018 to 2026 | Gain 2018 to 2026 | Range |
+|---|---|---|---|---|
+| Ridge regression (official) | 8.62 | 7.63 | | |
+| Small network, 8 hidden units | 8.47 | 7.90 | -0.27 | -0.85 to 0.31 |
+| Medium network, 32 and 16 hidden units | 9.46 | 8.44 | -0.82 | -2.06 to 0.44 |
+
+No gain, and the larger network is clearly worse. A network learns interactions a linear model
+cannot, but it has to learn them from 335 votes, and the canton rows of one vote are not
+independent examples. With that little data the extra freedom fits noise. Gradient boosting
+showed the same. And section 4f shows there is little to find: the model is already at the floor
+of what its inputs can tell.
+
+For the weights of a combination the case is even clearer. Two weights from 9 or 27 votes are
+two numbers. A linear fit is exactly a network with no hidden layer; anything larger would have
+more weights than votes.
+
+### 4d. Everything that helped a little, combined
+
+Simone asked on 24 November how much better the model would be with every approach that improved
+it without passing the bar, ours and Ben's. Two combinations, defined before the run
+(`uv run python -m src.research combined`, `outputs/research/combined.csv`):
+
+- **A, the fair one:** all candidates that helped on 2005 to 2017, at once: Council of States,
+  signature speed, SMI over 3 months, the 45 second-level fields, field times Federal Council
+  position. The choice uses only 2005 to 2017, so 2018 to 2026 is still an honest test.
+- **B, the best case:** all candidates that helped on 2018 to 2026, then Ben's coalition flags,
+  his past-error shift and the media tone. These are chosen on the test period itself, so the
+  result is too optimistic by construction.
+
+| Combination | Error 2005 to 2017 | Error 2018 to 2026 | Gain 2018 to 2026 | Range | Outcomes right |
+|---|---|---|---|---|---|
+| Official model | 8.62 | 7.63 | | | 80% |
+| A, picked on 2005 to 2017 | 7.94 | 7.33 | 0.29 | -0.39 to 0.95 | 81% |
+| A plus media tone | | 7.60 | 0.03 | -0.71 to 0.80 | 81% |
+| B1, picked on 2018 to 2026 | 8.48 | 7.21 | 0.41 | -0.32 to 1.12 | 79% |
+| B2, plus coalition flags | 9.02 | 7.12 | 0.50 | -0.27 to 1.26 | 79% |
+| B3, plus past-error shift | 8.68 | 7.15 | 0.48 | -0.44 to 1.43 | 77% |
+| B4, plus media tone | | 7.31 | 0.32 | -0.52 to 1.19 | 77% |
+
+- **The honest answer is about 0.3 points.** Combination A lowers the error on 2018 to 2026 from
+  7.63 to 7.33. The range includes zero, so even combined the gain is not secured.
+- **The best case is about 0.5 points,** and that number is flattered, because its ingredients
+  were picked on the very votes it is scored on. It also calls fewer outcomes right.
+- A's gain of 0.68 on 2005 to 2017 looks larger, but its ingredients were picked on that period.
+- The small gains do not add up. Most of A comes from the second-level fields alone (0.16 on
+  2018 to 2026). The media tone adds nothing on top of A.
+- The model stays at 7 to 8 points whatever we add. That supports the reading that the limit is
+  the missing view of the campaign, not a missing variable.
+
+What the combinations would forecast for 29 November
+(`outputs/research/combined_2026-11-29.csv`, information only, not frozen, not official):
+
+| Proposal | Official | A | B3 |
+|---|---|---|---|
+| 690 AHV financing by VAT | 56.5 | 51.0 | 50.1 |
+| 691 Fireworks initiative | 36.0 | 31.6 | 38.6 |
+| 692 Married couples initiative | 43.6 | 45.4 | 47.6 |
+| 693 War Materiel Act | 51.3 | 43.6 | 50.8 |
+
+Both move the AHV financing down to about 50 to 51, which is closer to the SRG poll (47.4) than
+the official 56.5. A also moves the War Materiel Act to a clear no, again on the basis of the 3
+earlier votes in its second-level field. These numbers were produced after the freeze and after
+we had seen the poll, so they must not replace anything.
 
 ### The SMI in detail
 
@@ -367,7 +531,7 @@ proposal.
 
 ## 9. For the presentation
 
-1. We asked what else could explain votes and tested 25 ideas under rules written down before
+1. We asked what else could explain votes and tested 38 ideas under rules written down before
    each run. None helped. A model without polls seems to stop at about 8 points error, and a
    published model of the same kind is at 8.4.
 2. The SMI says nothing about votes. That is a clean negative result.
@@ -423,6 +587,135 @@ converted by our fixed rule, yes divided by yes plus no.
   statistical model has no such advantage, since every forecast uses earlier votes only.
 - Nine votes, six of them initiatives that were all rejected, are a very small and one-sided
   sample. It does not show that our approaches beat the poll in general.
+
+### The poll as a predictor of the model (evaluation only)
+
+Simone asked on 24 November how the model would do with the SRG poll as an extra input. We have
+the poll for nine votes only, so the full model cannot be retrained with it. Small models were
+fitted on the nine votes and scored by leaving out one vote date at a time
+(`outputs/poll_as_predictor.csv`, rule in `docs/decisions.md`).
+
+| Variant | Miss, all nine | Miss, two clean votes | Outcomes right |
+|---|---|---|---|
+| Model alone (official) | 5.6 | 3.1 | 9 of 9 |
+| Poll alone | 7.0 | 5.9 | 9 of 9 |
+| Plain average of model and poll | 5.8 | 2.6 | 9 of 9 |
+| Poll recalibrated | 6.1 | 3.2 | 8 of 9 |
+| Model plus poll as predictors | 7.3 | 4.7 | 8 of 9 |
+| Model corrected by the gap to the poll | 6.3 | 3.0 | 9 of 9 |
+
+- On these nine votes the poll does not improve the model. Every variant that learns from the
+  poll is worse than the model alone.
+- Fitted on all nine votes, the best correction moves the model only 0.12 of the way towards the
+  poll. The poll carried little that the model did not already have, and their errors correlate
+  0.74.
+- This is weak evidence. Nine votes on five dates, six of them rejected initiatives, where the
+  poll ran too high. With the polls of 50 to 100 past votes the answer could differ, and most
+  published forecasting models do rely on polls.
+
+## 11. A model that sees the campaign: the poll history (24 November, evening)
+
+The model's limit is that it cannot see the campaign. Simone asked to change that. The most
+direct campaign signal is the poll and how it moves between the first and the second wave.
+
+**Data.** gfs.bern publishes every SRG trend poll on its cockpit site, and the chart data behind
+each page can be read directly. `src/polls.py` collects both polls for every federal vote from
+7 March 2021 to 29 November 2026: 53 past proposals and the four of 29 November
+(`data/benchmarks/srg_polls_history.csv`, raw pages and chart data in `data/raw/gfs/`). The 13
+polls we had collected from SRF by hand all equal these numbers.
+
+**Test.** Forward in time, as always: each vote date is forecast by a small model fitted only on
+earlier vote dates with polls, once 20 earlier proposals exist. That leaves 33 proposals on 12
+vote dates, September 2022 to September 2026. The rule and the variants were fixed before the run.
+
+| Forecast | Average miss | Direction | Initiatives | Other votes | Largest miss | Outcomes right | Gain over the official model | Range |
+|---|---|---|---|---|---|---|---|---|
+| Official model, no poll | 7.09 | +0.2 | 7.5 | 6.7 | 23.9 | 29 of 33 | | |
+| P1 second poll as it is | 6.34 | +5.3 | 7.8 | 5.0 | 17.5 | 29 | 0.75 | -1.06 to 2.57 |
+| P5 average of model and poll | 5.17 | +2.8 | 5.6 | 4.8 | 18.1 | 28 | 1.93 | 0.27 to 3.48 |
+| P2 poll recalibrated | 4.48 | -0.2 | 4.6 | 4.4 | 12.1 | 28 | 2.61 | 1.20 to 4.15 |
+| P3 poll and trend | 4.86 | -0.2 | 4.7 | 5.0 | 13.2 | 29 | 2.23 | 1.00 to 3.63 |
+| P4 model with poll and trend (main candidate) | 5.15 | -0.1 | 5.0 | 5.3 | 14.5 | 28 | 1.95 | 0.59 to 3.40 |
+
+- **Seeing the campaign helps, clearly.** The main candidate lowers the miss from 7.1 to 5.2
+  points, and the whole range of its gain is above zero. This is the first idea of all that
+  passes our bar of 0.5 points.
+- **The simplest version is the best.** The second poll, shifted down by its usual overshoot,
+  misses by 4.5 points. The raw poll runs 5.3 points too high; once that is removed, little is
+  left to add.
+- **Our model adds almost nothing once the poll is known.** Fitted on all 53 votes, the weight of
+  the poll is 0.94 and the weight of the official model 0.12. What the model knows (parties,
+  Parliament) is already in people's answers to the pollster.
+- **The trend adds nothing measurable** beyond the level of the second poll, except a little for
+  initiatives.
+- The poll-based forecasts call no more outcomes right than the official model (28 or 29 of 33).
+  They are closer on average, not better at close calls.
+- **This corrects section 10.** On nine votes the poll seemed not to help. That was the small
+  sample: nine votes cannot teach a model how far the poll overshoots. Fifty-three can.
+
+What the variants would say for 29 November (`outputs/poll_model/forecast_2026-11-29.csv`, not
+frozen, not official):
+
+| Proposal | Official model (frozen) | Second poll | P2 recalibrated | P4 model with poll | P4, 80 percent range |
+|---|---|---|---|---|---|
+| 690 AHV financing by VAT | 56.5 | 47.4 | 43.8 | 43.9 | 35 to 53 |
+| 691 Fireworks initiative | 36.0 | 64.3 | 56.2 | 56.5 | 48 to 65 |
+| 692 Married couples initiative | 43.6 | 42.6 | 35.2 | 33.2 | 25 to 42 |
+| 693 War Materiel Act | 51.3 | 51.6 | 47.8 | 47.3 | 39 to 56 |
+
+Limits: 33 scored proposals on 12 vote dates. The polls of one institute over five years. The
+recalibration is one shift for all votes of a type, learned from a period in which many
+initiatives lost support late. A forecast with the poll cannot be compared with the poll as an
+independent benchmark. The official model, the simulated voters and the frozen file do not use
+any of this.
+
+## 12. More backtest votes for the simulated voters, and a learned combination (25 November)
+
+Nine votes were too few to learn how to combine the model and the simulated voters. Simone
+approved 18 more: every federal vote from June 2023 to March 2026 not yet in the backtest,
+without the cash initiative and its counter-proposal. Same official setup (prompt v4, Sonnet 5.5,
+1,000 personas, turnout weighting). Texts from the official booklets
+(`config/proposal_texts_extra.yaml`, draft, not yet reviewed by Simone). 18,000 answers, none
+failed, USD 15.69, total spend USD 37.43 of 50.
+
+**The simulated voters look much better on older votes** (`outputs/silicon_backtest_by_period.csv`):
+
+| Votes | Number | Simulated voters, average miss | Model, average miss |
+|---|---|---|---|
+| June 2023 to November 2024 | 15 | 4.5 | 9.3 |
+| February 2025 to June 2026 | 10 | 5.0 | 6.0 |
+| September 2026, after the language model's knowledge cutoff | 2 | 7.8 | 3.1 |
+
+On the 18 new votes alone they miss by 4.4 points against 8.6 for the model, and they call 17 of
+18 outcomes right against 14. They get exactly the votes right that surprised everyone: the 13th
+AHV pension (54.0 against a result of 58.3, model 36.7), the occupational pension reform (38.3
+against 32.9, model 56.8), the OECD minimum tax (77.6 against 78.5, model 58.1).
+
+**This is most likely hindsight, not skill.** All 18 votes lie before June 2026, and the famous
+surprises are the ones a language model has read most about. The further a vote lies before the
+cutoff, the better the simulated voters look; on the two votes after it they are worse than the
+model. Their errors are unrelated to the model's on the old votes (correlation 0.03), which also
+fits a source that knows the answer. Two clean votes cannot prove it, but the pattern is the one
+contamination would produce.
+
+**The learned combination fails the rule.** Fitted forward in time and scored on the 12 votes
+that have at least 12 earlier ones:
+
+| Forecast | Average miss | Two votes after the cutoff |
+|---|---|---|
+| Model alone | 5.55 | 3.10 |
+| Simulated voters alone | 5.46 | 7.77 |
+| 50/50 average | 5.29 | 5.44 |
+| Learned combination | 6.12 | 6.49 |
+
+The learned combination is 0.83 points worse than the plain average. It learns from the old,
+contaminated votes to trust the simulated voters almost completely (weights fitted on all 27:
+simulated voters 0.78, model 0.06) and then fails on the recent ones. **The 50/50 average stays**
+in the frozen file, as the rule fixed before the run requires.
+
+For the presentation this is one of the clearest results of the project: a backtest of simulated
+voters on past votes cannot be trusted, because the language model may know how they ended. Only
+votes after its knowledge cutoff count, and that is why Sunday matters.
 
 ## Reproduce
 

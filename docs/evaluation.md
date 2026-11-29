@@ -35,6 +35,27 @@ date, not which is better in general.
 | Variant: model with second-level policy fields | 11.2 | -4.5 | 25.1 | 1 | |
 | Simulated voters (official) | 11.5 | -1.3 | 20.5 | 2 | 2 of 4 |
 
+## Tested before the vote, but not frozen
+
+These three forecasts were computed on 24 and 25 November in the research round
+(`docs/model_research.md`, sections 11 and 12). They were never frozen and never published before
+the vote, so there is no public proof of their date. They are a what-if, not a prediction, and do
+not belong in the ranking above.
+
+| Forecast | AHV financing | Fireworks | Married couples | War Materiel Act | Average miss | Outcomes right |
+|---|---|---|---|---|---|---|
+| Result | 44.8 | 59.8 | 41.1 | 54.3 | | |
+| Poll corrected for its overshoot | 43.8 | 56.2 | 35.2 | 47.8 | 4.3 | 3 of 4 |
+| Model with poll | 43.9 | 56.5 | 33.2 | 47.3 | 4.7 | 3 of 4 |
+| Learned combination of model and simulated voters | 61.4 | 40.5 | 38.8 | 50.1 | 10.6 | 2 of 4 |
+
+- The poll-based forecasts would have been far closer than our two approaches, as their
+  backtest suggested (about 4.5 to 5.2 points there, 4.3 to 4.7 here).
+- But the raw poll (2.8) beat its corrected version on this date. The correction subtracts the
+  poll's usual overshoot, and on 29 November the poll did not overshoot. That is the limit noted
+  in advance: the correction is too low on a date where support does not fall late.
+- The learned combination was no better than the plain average, as its rule had decided.
+
 ## What it shows
 
 - The poll was close on all four and called every outcome right. Both approaches called the AHV
