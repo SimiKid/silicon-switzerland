@@ -161,10 +161,12 @@ function render(lang, base, text, data, frozen, results) {
       } else if (b.refs) {
         const ul = el("ul", "refs");
         for (const [label, url] of b.refs) {
-          const li = el("li"), a = el("a", "", label);
+          // APA entry: text between asterisks is set in italics, the DOI is the link
+          const li = el("li"), a = el("a", "", url);
+          label.split("*").forEach((part, i) => li.append(i % 2 ? el("em", "", part) : part));
           a.href = url;
           a.rel = "noopener";
-          li.append(a);
+          li.append(" ", a);
           ul.append(li);
         }
         section.append(ul);
