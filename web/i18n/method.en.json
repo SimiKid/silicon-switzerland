@@ -139,58 +139,10 @@
       "title": "What earlier research says",
       "blocks": [
         {
-          "p": "On simulated respondents: Argyle and co-authors showed that a language model given the traits of real US survey respondents reproduces their vote choice well, above all for strong partisans. Later studies found the limits. Simulated answers vary far less than real ones (Bisbee and co-authors), follow broad party lines and miss the rest (von der Heyde and co-authors), and drift when the model invents persona details itself (Li and co-authors). Personas built from real attitudes do better than personas built from demographics alone (Li and Conrad). For Switzerland, Barmettler found that several language models voting on federal proposals lean towards no, whatever the content."
+          "p": "On simulated respondents, Argyle et al. (2023) showed that a language model given the traits of real US survey respondents reproduces their vote choice well. The match is closest for strong partisans and poor for independents. Later studies found the limits. Simulated answers vary less than real ones (Bisbee et al., 2024). They capture typical partisan voters and miss the individual reasons behind a vote (von der Heyde et al., 2026). They drift further from real results the more of the persona the model writes itself (Li et al., 2025). Personas inferred from what people posted on social media reproduce survey answers better than demographic personas (Li & Conrad, 2026). For Switzerland, Barmettler (2026) let nine language models vote on federal proposals. Two of them rejected almost every proposal, whatever its political direction."
         },
         {
-          "refs": [
-            [
-              "Argyle et al. (2023). Out of One, Many: Using Language Models to Simulate Human Samples. Political Analysis.",
-              "https://arxiv.org/abs/2209.06899"
-            ],
-            [
-              "Bisbee et al. (2024). Synthetic Replacements for Human Survey Data? Political Analysis.",
-              "https://www.cambridge.org/core/product/B92267DC26195C7F36E63EA04A47D2FE"
-            ],
-            [
-              "von der Heyde, Haensch and Wenz (2025). Language model personas built from the German election study. Social Science Computer Review.",
-              "https://arxiv.org/abs/2407.08563"
-            ],
-            [
-              "Li et al. (2025). LLM Generated Persona is a Promise with a Catch. Preprint.",
-              "https://arxiv.org/abs/2503.16527"
-            ],
-            [
-              "Li and Conrad (2026). Persona-Based Simulation of Human Opinion at Population Scale. Preprint.",
-              "https://arxiv.org/abs/2603.27056"
-            ],
-            [
-              "Barmettler (2026). Progressive in Principle, Centrist in Practice. Preprint.",
-              "https://arxiv.org/html/2606.00048"
-            ]
-          ]
-        },
-        {
-          "p": "On Swiss votes: the strongest known predictor of a result is how much of the party landscape backs the government's position, together with the vote in Parliament (Jaquet, Sciarini and Gava; Hessami). Even so, these explain only part of the variation. Turnout rises with the importance of the most prominent proposal of a vote day (Foellmi, Heim and Schmid) and with campaign intensity (Goldberg, Lanz and Sciarini)."
-        },
-        {
-          "refs": [
-            [
-              "Jaquet, Sciarini and Gava (2021). Can't buy me votes? Campaign spending and the outcome of direct democratic votes. West European Politics.",
-              "https://archive-ouverte.unige.ch/unige:148423"
-            ],
-            [
-              "Hessami (2016). How do voters react to complex choices in a direct democracy? Evidence from Switzerland. Kyklos.",
-              "https://kops.uni-konstanz.de/server/api/core/bitstreams/55fcd0f5-6012-44dd-bcd8-9017660f2b16/content"
-            ],
-            [
-              "Foellmi, Heim and Schmid (2025). Voter turnout and selective abstention in concurrent votes. Political Science Research and Methods.",
-              "https://www.cambridge.org/core/product/EC79C51B5ADD31C105AB16B80FA05752/core-reader"
-            ],
-            [
-              "Goldberg, Lanz and Sciarini (2019). Mobilizing different types of voters. Electoral Studies.",
-              "https://archive-ouverte.unige.ch/unige:112914"
-            ]
-          ]
+          "p": "On Swiss votes, the size of the party coalition behind the government's position was by far the strongest correlate of the result in 323 federal votes, much stronger than campaign spending (Jaquet et al., 2022). A higher yes share in the National Council also goes with a higher yes share at the ballot (Hessami, 2016). Our own analysis further down shows that the party line-up explains only part of the variation. Turnout depends most on the proposal of a vote day with the highest net benefit for voters (Foellmi et al., 2026). It rises with campaign intensity, above all among people who vote selectively (Goldberg et al., 2019)."
         },
         {
           "p": "We found no study that tested simulated voters on a vote before it took place, with predictions fixed in advance. That is what this project adds."
@@ -371,6 +323,56 @@
         },
         {
           "p": "A course project by Ben, David and Simone in the Human Centered AI course at the University of Zurich."
+        }
+      ]
+    },
+    {
+      "id": "references",
+      "title": "References",
+      "blocks": [
+        {
+          "refs": [
+            [
+              "Argyle, L. P., Busby, E. C., Fulda, N., Gubler, J. R., Rytting, C., & Wingate, D. (2023). Out of one, many: Using language models to simulate human samples. *Political Analysis, 31*(3), 337–351.",
+              "https://doi.org/10.1017/pan.2023.2"
+            ],
+            [
+              "Barmettler, J. P. (2026). *Progressive in principle, centrist in practice: LLM political bias is instrument-dependent*. arXiv.",
+              "https://doi.org/10.48550/arXiv.2606.00048"
+            ],
+            [
+              "Bisbee, J., Clinton, J. D., Dorff, C., Kenkel, B., & Larson, J. M. (2024). Synthetic replacements for human survey data? The perils of large language models. *Political Analysis, 32*(4), 401–416.",
+              "https://doi.org/10.1017/pan.2024.5"
+            ],
+            [
+              "Foellmi, R., Heim, R., & Schmid, L. (2026). Voter turnout and selective abstention in concurrent votes. *Political Science Research and Methods, 14*(3), 893–912.",
+              "https://doi.org/10.1017/psrm.2025.10033"
+            ],
+            [
+              "Goldberg, A. C., Lanz, S., & Sciarini, P. (2019). Mobilizing different types of voters: The influence of campaign intensity on turnout in direct democratic votes. *Electoral Studies, 57*, 196–222.",
+              "https://doi.org/10.1016/j.electstud.2018.11.008"
+            ],
+            [
+              "Hessami, Z. (2016). How do voters react to complex choices in a direct democracy? Evidence from Switzerland. *Kyklos, 69*(2), 263–293.",
+              "https://doi.org/10.1111/kykl.12111"
+            ],
+            [
+              "Jaquet, J. M., Sciarini, P., & Gava, R. (2022). Can't buy me votes? Campaign spending and the outcome of direct democratic votes. *West European Politics, 45*(2), 335–359.",
+              "https://doi.org/10.1080/01402382.2020.1852374"
+            ],
+            [
+              "Li, A., Chen, H., Namkoong, H., & Peng, T. (2025). LLM generated persona is a promise with a catch. In D. Belgrave, C. Zhang, H. Lin, R. Pascanu, P. Koniusz, M. Ghassemi, & N. Chen (Eds.), *Advances in neural information processing systems* (Vol. 38). Curran Associates.",
+              "https://doi.org/10.52202/085713-2226"
+            ],
+            [
+              "Li, M., & Conrad, F. G. (2026). *Persona-based simulation of human opinion at population scale*. arXiv.",
+              "https://doi.org/10.48550/arXiv.2603.27056"
+            ],
+            [
+              "von der Heyde, L., Haensch, A.-C., & Wenz, A. (2026). Vox populi, vox AI? Using large language models to estimate German vote choice. *Social Science Computer Review, 44*(3), 549–571.",
+              "https://doi.org/10.1177/08944393251337014"
+            ]
+          ]
         }
       ]
     }

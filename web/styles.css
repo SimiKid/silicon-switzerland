@@ -371,8 +371,8 @@ table.data tbody th { overflow-wrap: anywhere; hyphens: auto; min-width: 96px; }
 section { min-width: 0; }
 
 /* Method page: reference lists and the divider row inside a results table */
-.method .refs { margin: 0 0 16px; padding-left: 20px; font-size: 14px; color: var(--muted); max-width: 70ch; }
-.method .refs li { margin-bottom: 4px; }
+.method .refs { margin: 0 0 16px; padding-left: 0; list-style: none; font-size: 14px; color: var(--muted); max-width: 70ch; }
+.method .refs li { margin-bottom: 8px; padding-left: 2em; text-indent: -2em; overflow-wrap: anywhere; }
 .method .refs a { color: var(--silicon); text-decoration: none; }
 .method .refs a:hover { text-decoration: underline; }
 table.data tr.is-divider th { padding-top: 16px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
