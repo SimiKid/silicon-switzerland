@@ -20,7 +20,7 @@ For whoever works on `web/`. This file lives in `docs/` and not in `web/`, becau
 | Priority | View | Ready by | Status |
 |---|---|---|---|
 | 1 | Dashboard: predictions, later results | Predictions before Sun 29 Nov, noon. Results Mon 30 Nov. | Pending state is live. Split bars, result bar and canton pixel map built, waiting for `frozen.json` |
-| 2 | Live class poll | Presentation, Thu 10 Dec | Built (`web/poll/`, `api/`). The prediction waits for `web/data/class_lookup.json` |
+| 2 | Live class poll | Presentation, Thu 10 Dec | Built (`web/poll/`, `api/`). The prediction table `web/data/class_lookup.json` is built by `src/class_lookup.py` |
 | 3 | Persona explorer | Presentation, Thu 10 Dec | Built (`web/personas.html`), closed until `web/data/personas/` exists after the freeze. Linked from the dashboard once frozen |
 
 If time runs short, drop in this order: persona explorer, canton view of the dashboard, own
@@ -296,8 +296,9 @@ frontend team does not write it. Until it exists, the presenter shows "predictio
   from depending on which cells happen to be covered.
 - The API computes the predicted class vote as the sum of `count(cell) x share(cell)` over the
   cells of the people who answered, divided by the number of answers, rounded to whole percent.
-- Still open for the modellers is how `left`, `centre` and `right` map onto parties, and what the
-  cells `abroad` and `none` (rather not say) contain, since the personas have no such category.
+- The mapping of `left`, `centre` and `right` onto parties and the content of the cells `abroad`
+  and `none` are set in `src/class_lookup.py` and logged in `docs/decisions.md` (29 November).
+  Rebuild with `uv run python -m src.class_lookup`.
   Log the choice in `docs/decisions.md`.
 - The file is public like everything in `web/`. It holds model output only, no poll data.
 - The API reads it from its own image (`COPY web/data/` in `api/Dockerfile`), so a new table needs

@@ -158,6 +158,8 @@ Known weaknesses. Add to this file whenever one is found.
   before the results are revealed would prevent it and is not built.
 - The class is not a sample of Swiss voters, and many classmates cannot vote in Switzerland. The
   comparison with the national result illustrates the method and measures nothing.
+- The class answers after the vote of 29 November and knows the result. "How would you have voted" is asked with hindsight.
+- The lookup table (`web/data/class_lookup.json`, 29 November) maps parties to left, centre and right by judgement. Ten of the 64 cells, all for Italian-speaking Switzerland, have fewer than 10 simulated voters and use the mean over all ages. With about twenty answers a close prediction can be luck.
 - The predicted class vote rests on three coarse categories. Everything else about a person is
   ignored, and the cells `abroad` and "rather not say" have no persona counterpart; what they
   contain is a modelling choice.
