@@ -214,4 +214,4 @@ Known weaknesses. Add to this file whenever one is found.
 
 ## Extra backtest votes and contamination (25 November)
 - The simulated voters miss by 4.5 points on 15 votes of 2023 and 2024, by 5.0 on 10 votes of 2025 and early 2026, and by 7.8 on the two votes after the language model's knowledge cutoff. The older and better known a vote, the better they look. Any backtest number for them on votes before June 2026 is an upper bound on their skill, not a measure of it.
-- The texts of the 18 extra votes were written from the booklets on 25 November and are not reviewed by Simone. The texts of the first 13 are.
+- The texts of the 18 extra votes were written from the booklets on 25 November, after the first 13. Simone accepted them on 29 November, after their backtest had run.
