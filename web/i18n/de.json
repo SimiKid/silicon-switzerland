@@ -121,5 +121,6 @@
   "half_canton": "Halbkanton, zählt halb",
   "map_gap_sign": "Plus heisst, {a} liegt höher, Minus heisst, {b} liegt höher.",
   "points_word": "Punkte",
-  "map_source": "Grenzen: Bundesamt für Landestopografie swisstopo."
+  "map_source": "Grenzen: Bundesamt für Landestopografie swisstopo.",
+  "result_provisional": "Das Resultat ist provisorisch, bis der Bund es bestätigt; alle Kantone sind ausgezählt."
 }

@@ -1,0 +1,33 @@
+proposal,forecast,label,frozen,yes,result,error,abs_error,called_accepted,accepted,outcome_right,lo,hi,interval,inside_range
+ahv_vat,silicon,simulated voters (official),True,65.31,44.797555025,20.512444975,20.512444975,True,False,False,50.01,80.61,95.0,False
+ahv_vat,model,statistical model (official),True,56.5,44.797555025,11.702444974999999,11.702444974999999,True,False,False,38.65,78.98,95.0,True
+ahv_vat,poll,second SRG poll (benchmark),True,47.42,44.797555025,2.6224449750000005,2.6224449750000005,False,False,True,,,,
+ahv_vat,combined,50/50 average of the two approaches,True,60.91,44.797555025,16.112444974999995,16.112444974999995,True,False,False,47.65,74.17,95.0,False
+ahv_vat,silicon_haiku_v1,"variant: simulated voters, Haiku, first prompt",True,53.51,44.797555025,8.712444974999997,8.712444974999997,True,False,False,,,,
+ahv_vat,silicon_haiku_v3,"variant: simulated voters, Haiku, prompt v3",True,55.98,44.797555025,11.182444974999996,11.182444974999996,True,False,False,,,,
+ahv_vat,model_flags_shift,variant: model with coalition flags and shift,True,54.87,44.797555025,10.072444974999996,10.072444974999996,True,False,False,,,,
+ahv_vat,model_second_level_fields,variant: model with second-level policy fields,True,51.31,44.797555025,6.512444975000001,6.512444975000001,True,False,False,,,,
+fireworks,silicon,simulated voters (official),True,40.41,59.763017128,-19.353017128000005,19.353017128000005,False,True,False,25.11,55.71,95.0,False
+fireworks,model,statistical model (official),True,36.04,59.763017128,-23.723017128000002,23.723017128000002,False,True,False,21.47,61.98,95.0,True
+fireworks,poll,second SRG poll (benchmark),True,64.29,59.763017128,4.526982872000005,4.526982872000005,True,True,True,,,,
+fireworks,combined,50/50 average of the two approaches,True,38.23,59.763017128,-21.533017128000004,21.533017128000004,False,True,False,24.97,51.49,95.0,False
+fireworks,silicon_haiku_v1,"variant: simulated voters, Haiku, first prompt",True,43.31,59.763017128,-16.453017128,16.453017128,False,True,False,,,,
+fireworks,silicon_haiku_v3,"variant: simulated voters, Haiku, prompt v3",True,41.78,59.763017128,-17.983017128,17.983017128,False,True,False,,,,
+fireworks,model_flags_shift,variant: model with coalition flags and shift,True,37.91,59.763017128,-21.853017128000005,21.853017128000005,False,True,False,,,,
+fireworks,model_second_level_fields,variant: model with second-level policy fields,True,34.71,59.763017128,-25.053017128,25.053017128,False,True,False,,,,
+married_couples,silicon,simulated voters (official),True,37.67,41.117772044,-3.447772043999997,3.447772043999997,False,False,True,22.37,52.97,95.0,True
+married_couples,model,statistical model (official),True,43.63,41.117772044,2.512227956000004,2.512227956000004,False,False,True,27.3,69.13,95.0,True
+married_couples,poll,second SRG poll (benchmark),True,42.55,41.117772044,1.4322279559999984,1.4322279559999984,False,False,True,,,,
+married_couples,combined,50/50 average of the two approaches,True,40.65,41.117772044,-0.46777204400000016,0.46777204400000016,False,False,True,27.39,53.91,95.0,True
+married_couples,silicon_haiku_v1,"variant: simulated voters, Haiku, first prompt",True,48.91,41.117772044,7.792227955999998,7.792227955999998,False,False,True,,,,
+married_couples,silicon_haiku_v3,"variant: simulated voters, Haiku, prompt v3",True,38.4,41.117772044,-2.717772044,2.717772044,False,False,True,,,,
+married_couples,model_flags_shift,variant: model with coalition flags and shift,True,46.72,41.117772044,5.602227956,5.602227956,False,False,True,,,,
+married_couples,model_second_level_fields,variant: model with second-level policy fields,True,48.04,41.117772044,6.922227956,6.922227956,False,False,True,,,,
+war_materiel,silicon,simulated voters (official),True,51.43,54.289165131,-2.8591651309999975,2.8591651309999975,True,True,True,36.13,66.73,95.0,True
+war_materiel,model,statistical model (official),True,51.29,54.289165131,-2.999165130999998,2.999165130999998,True,True,True,33.81,75.28,95.0,True
+war_materiel,poll,second SRG poll (benchmark),True,51.58,54.289165131,-2.709165130999999,2.709165130999999,True,True,True,,,,
+war_materiel,combined,50/50 average of the two approaches,True,51.36,54.289165131,-2.9291651309999978,2.9291651309999978,True,True,True,38.1,64.62,95.0,True
+war_materiel,silicon_haiku_v1,"variant: simulated voters, Haiku, first prompt",True,57.82,54.289165131,3.530834869000003,3.530834869000003,True,True,True,,,,
+war_materiel,silicon_haiku_v3,"variant: simulated voters, Haiku, prompt v3",True,51.59,54.289165131,-2.699165130999994,2.699165130999994,True,True,True,,,,
+war_materiel,model_flags_shift,variant: model with coalition flags and shift,True,51.87,54.289165131,-2.4191651309999997,2.4191651309999997,True,True,True,,,,
+war_materiel,model_second_level_fields,variant: model with second-level policy fields,True,47.85,54.289165131,-6.439165130999996,6.439165130999996,False,True,False,,,,
