@@ -268,6 +268,26 @@ def test_no_recs_removes_every_recommendation_and_nothing_else():
         silicon.build_params(cfg, "691", texts["691"], votes.loc["691"], persona, with_party=False, prompt="v4")
 
 
+def test_neutral_texts_drop_who_argues_and_keep_everything_else():
+    """The post hoc neutral texts must remove every Federal Council, Parliament or committee
+    attribution from the arguments of 29 November and change nothing else."""
+    from src import silicon
+
+    reviewed, neutral = silicon.load_texts(), silicon.load_texts(neutral=True)
+    assert reviewed.keys() == neutral.keys()
+    who = ("Federal Council", "Parliament", "committee")
+    for anr in reviewed:
+        if anr not in ("690", "691", "692", "693"):
+            assert neutral[anr] == reviewed[anr]
+            continue
+        assert neutral[anr]["summary"] == reviewed[anr]["summary"]
+        for side in ("arguments_for", "arguments_against"):
+            changed = [i for i, (a, b) in enumerate(zip(reviewed[anr][side], neutral[anr][side])) if a != b]
+            assert changed == [0]
+            assert not any(w in line for line in neutral[anr][side] for w in who)
+            assert neutral[anr][side][0].startswith("Supporters" if side == "arguments_for" else "Opponents")
+
+
 def test_turnout_weights_change_the_share_and_equal_weights_do_not():
     a = _answers().assign(w=1.0)
     pd.testing.assert_series_equal(canton_yes_shares(a), canton_yes_shares(a, weight_col="w"))

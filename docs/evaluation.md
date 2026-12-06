@@ -105,28 +105,37 @@ public liked far more than the party positions suggested.
 ## Post hoc: the simulated voters without recommendations (6 December)
 
 Run after the vote, so a check, not a prediction. Question: do the simulated voters miss the AHV
-financing and the fireworks initiative because they follow the recommendations? On 29 November
+financing and the fireworks initiative because they follow the official position? On 29 November
 they sided with the Federal Council on all four proposals. The voters did not on those two.
 
-Setup: the official prompt v4 on Sonnet with `--no-recs`, which leaves out the Federal Council and
-Parliament block and the persona's own party line. Same 1001 personas as in the official run (one
-third of each canton, `data/processed/personas_posthoc_norecs.csv`), same weights. Produced by
-`uv run python -m src.posthoc_norecs`. Numbers: `predictions/post_hoc/silicon_norecs_v4_sonnet.csv`,
-`outputs/posthoc_norecs_parties.csv`. Cost USD 3.58.
+Two runs, both with the official prompt v4 on Sonnet, the same 1001 personas as in the official
+run (one third of each canton, `data/processed/personas_posthoc_norecs.csv`) and the same weights:
 
-| Proposal | Federal Council | Result | With recommendations | Without | Change |
+- **Without recommendations** (`--no-recs`): no Federal Council and Parliament block, no own
+  party line. The argument texts still name the Federal Council's position in some lines.
+- **Also neutral texts** (`--no-recs --neutral-texts`): in addition, the first argument on each
+  side says "Supporters" or "Opponents" instead of who argues
+  (`config/proposal_texts_neutral.yaml`, 8 lines, status draft, not reviewed by Simone).
+
+Produced by `uv run python -m src.posthoc_norecs`. Numbers:
+`predictions/post_hoc/silicon_norecs_v4_sonnet.csv`, `outputs/posthoc_norecs_parties.csv`.
+Cost USD 3.58 and 3.57.
+
+| Proposal | Federal Council | Result | Official prompt | Without recommendations | Also neutral texts |
 |---|---|---|---|---|---|
-| AHV financing | yes | 44.8 | 66.3 | 68.8 | +2.6 |
-| Fireworks initiative | no | 59.8 | 41.5 | 46.9 | +5.4 |
-| Married couples initiative | no | 41.1 | 36.6 | 33.8 | −2.8 |
-| War Materiel Act | yes | 54.3 | 50.6 | 46.6 | −4.0 |
+| AHV financing | yes | 44.8 | 66.3 | 68.8 | 67.0 |
+| Fireworks initiative | no | 59.8 | 41.5 | 46.9 | 49.8 |
+| Married couples initiative | no | 41.1 | 36.6 | 33.8 | 36.2 |
+| War Materiel Act | yes | 54.3 | 50.6 | 46.6 | 46.2 |
+| Average miss | | | 12.0 | 13.0 | 11.3 |
 
-- Without recommendations the simulated voters move 3 to 5 points. The average miss goes from
-  12.0 to 13.0 points. The recommendations do not explain the two large misses.
-- On the AHV financing they move further away. SVP voters rise from 43 to 53 percent yes when
-  they no longer see their party's no: the model itself favours the VAT increase.
-- On the fireworks initiative the gap closes by 5 of 18 points, mostly through SVP, FDP and Mitte
-  voters. They stay far below the result.
-- The argument texts are taken from the Federal Council's booklet and still name its position in
-  some lines. This check removes the explicit recommendations, not every trace of them.
-- Four proposals, one run, 1001 personas: a very small sample.
+- **AHV financing:** without any trace of the official position the simulated voters stay at
+  67 percent yes. The miss is the model's own view of the VAT increase, not the recommendation.
+  SVP voters even rise from 43 to 51 percent yes when they no longer see their party's no.
+- **Fireworks initiative:** the gap closes from 18 to 10 points, mostly through Mitte, FDP and
+  SVP voters (Mitte 28 to 43 percent yes). About half of this miss comes from the official
+  position, the other half remains.
+- **War Materiel Act:** without the official position the simulated voters move 4 points away
+  from the result. Here the voters followed the Federal Council, and the cue helped.
+- One run each, no repeat of the official run: changes of 1 to 2 points can be sampling noise.
+  Four proposals, 1001 personas: a very small sample.

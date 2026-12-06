@@ -7,6 +7,9 @@ third of each canton of the official 3000):
   final_v4_sonnet            the official run of 22 November (with recommendations)
   posthoc_norecs_v4_sonnet   the same prompt v4 on Sonnet with --no-recs (no Federal Council and
                              Parliament block, no own party line), run on 6 December
+  posthoc_norecs_neutral_v4_sonnet   as above, plus --neutral-texts: argument lines say
+                             "Supporters" or "Opponents" instead of who holds the position
+                             (scored only if its answers exist)
 Both use the official weights (canton weights and turnout weighting). Writes
 
   predictions/post_hoc/silicon_norecs_v4_sonnet.csv   national yes share per proposal, both runs
@@ -29,7 +32,9 @@ from src.silicon import load_answers, load_votes
 
 P = Path("data/processed")
 PERSONAS = P / "personas_posthoc_norecs.csv"
-RUNS = {"with_recs": "final_v4_sonnet", "no_recs": "posthoc_norecs_v4_sonnet"}
+RUNS = {"with_recs": "final_v4_sonnet", "no_recs": "posthoc_norecs_v4_sonnet",
+        "no_recs_neutral": "posthoc_norecs_neutral_v4_sonnet"}
+RESPONSES = Path("outputs/responses")
 OUT_NATIONAL = Path("predictions/post_hoc/silicon_norecs_v4_sonnet.csv")
 OUT_PARTIES = Path("outputs/posthoc_norecs_parties.csv")
 VOTE_DATE = "2026-11-29"
@@ -52,7 +57,8 @@ def main() -> None:
     personas = pd.read_csv(PERSONAS, keep_default_na=False)
     w = canton_weights(pd.read_csv(P / "vote_canton.csv", dtype={"anr": str}), before=VOTE_DATE)
     votes = load_votes()
-    answers = {name: voting_answers(run, personas) for name, run in RUNS.items()}
+    answers = {name: voting_answers(run, personas) for name, run in RUNS.items()
+               if (RESPONSES / f"{run}.jsonl").exists()}
 
     rows = []
     for anr in sorted(real):
@@ -64,23 +70,23 @@ def main() -> None:
                 raise ValueError(f"run {RUNS[name]}, vote {anr}: {len(g)} answers for {len(personas)} personas")
             row[name] = silicon_national(g, w, weight_col="propensity")
             row[f"error_{name}"] = row[name] - real[anr]
-        row["shift"] = row["no_recs"] - row["with_recs"]
         rows.append(row)
     nat = pd.DataFrame(rows).assign(label="post hoc, not frozen")
     OUT_NATIONAL.parent.mkdir(parents=True, exist_ok=True)
     nat.to_csv(OUT_NATIONAL, index=False)
 
-    with_recs, no_recs = answers["with_recs"], answers["no_recs"]
-    pair = with_recs[["anr", "persona_id", "party", "p_yes"]].merge(
-        no_recs[["anr", "persona_id", "p_yes"]], on=["anr", "persona_id"], suffixes=("_with_recs", "_no_recs"))
-    parties = (pair.groupby(["anr", "party"])[["p_yes_with_recs", "p_yes_no_recs"]].mean().mul(100)
-               .rename(columns=lambda c: c.replace("p_yes_", "yes_")).reset_index())
+    pair = answers["with_recs"][["anr", "persona_id", "party"]]
+    for name, a in answers.items():
+        pair = pair.merge(a[["anr", "persona_id", "p_yes"]].rename(columns={"p_yes": f"yes_{name}"}),
+                          on=["anr", "persona_id"], validate="one_to_one")
+    yes_cols = [f"yes_{name}" for name in answers]
+    parties = pair.groupby(["anr", "party"])[yes_cols].mean().mul(100).reset_index()
     parties["n"] = pair.groupby(["anr", "party"]).size().to_numpy()
     parties.to_csv(OUT_PARTIES, index=False)
 
     print(nat.drop(columns=["title", "label"]).round(1).to_string(index=False))
-    print(f"mean absolute error: with recommendations {nat['error_with_recs'].abs().mean():.1f}, "
-          f"without {nat['error_no_recs'].abs().mean():.1f} (four proposals, a very small sample)")
+    print("mean absolute error: " + ", ".join(f"{name} {nat[f'error_{name}'].abs().mean():.1f}" for name in answers)
+          + " (four proposals, a very small sample)")
 
 
 if __name__ == "__main__":

@@ -220,4 +220,5 @@ Known weaknesses. Add to this file whenever one is found.
 
 ## Post hoc check without recommendations (6 December)
 - The argument texts come from the Federal Council's booklet. Some lines name the position of the Federal Council and Parliament, for example "For the Federal Council and Parliament the initiative goes too far". The run with `--no-recs` removes the recommendation block and the party line, not these lines. Two of the 20 smoke answers quoted them.
+- The neutral texts (`config/proposal_texts_neutral.yaml`) were written after the vote and not reviewed by Simone. They change only who argues in 8 lines; the summaries still say that Parliament decided the AHV financing and the War Materiel Act, which is what those proposals are.
 - The check used 1001 of the 3000 personas. With these personas the official run gives 66.3, 41.5, 36.6 and 50.6, within 1.1 points of the full sample.

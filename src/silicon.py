@@ -14,6 +14,9 @@ Prompt versions
   --no-recs with v2, v3 or v4 (post hoc check, December): leaves out every recommendation, the
      Federal Council and Parliament block and the persona's own party line. Everything else in
      the prompt stays the same. --no-party exists for v1 only.
+  --neutral-texts (post hoc check, December): argument lines that name who holds the position
+     ("The Federal Council and Parliament ...") say "Supporters" or "Opponents" instead
+     (config/proposal_texts_neutral.yaml). Used together with --no-recs.
 
 Examples
   uv run python -m src.silicon show --anr 689                      print one full prompt, no API call
@@ -139,15 +142,27 @@ def load_config() -> dict:
     return yaml.safe_load(Path("config/model.yaml").read_text())
 
 
-def load_texts() -> dict:
+def load_texts(neutral: bool = False) -> dict:
     """Proposal texts by vote number. config/proposal_texts.yaml holds the reviewed texts; the
     extra backtest votes of 25 November are in config/proposal_texts_extra.yaml and never replace
-    a reviewed text."""
+    a reviewed text. neutral=True applies config/proposal_texts_neutral.yaml (post hoc check):
+    argument lines that name who holds the position get "Supporters" or "Opponents" instead.
+
+    Raises:
+        ValueError: If a neutral replacement does not match exactly one reviewed argument line.
+    """
     texts = {}
     extra = Path("config/proposal_texts_extra.yaml")
     if extra.exists():
         texts |= {str(k): v for k, v in yaml.safe_load(extra.read_text())["proposals"].items()}
     texts |= {str(k): v for k, v in yaml.safe_load(Path("config/proposal_texts.yaml").read_text())["proposals"].items()}
+    if neutral:
+        for r in yaml.safe_load(Path("config/proposal_texts_neutral.yaml").read_text())["replacements"]:
+            lines = list(texts[r["anr"]][r["side"]])
+            if lines.count(r["old"]) != 1:
+                raise ValueError(f"neutral text for {r['anr']} {r['side']} does not match the reviewed text")
+            lines[lines.index(r["old"])] = r["new"]
+            texts[r["anr"]] = {**texts[r["anr"]], r["side"]: lines}
     return texts
 
 
@@ -407,10 +422,10 @@ def log_cost(run: str, purpose: str, model: str, batch: bool, records: list[dict
 
 def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpose: str,
         with_party: bool = True, with_recs: bool = True, workers: int = 8, prompt: str = "v2",
-        model: str | None = None) -> Path:
+        model: str | None = None, neutral_texts: bool = False) -> Path:
     import anthropic
 
-    cfg, texts, votes = load_config(), load_texts(), load_votes()
+    cfg, texts, votes = load_config(), load_texts(neutral_texts), load_votes()
     model = model or cfg["persona_model"]["id"]
     client = anthropic.Anthropic()
     RESP.mkdir(parents=True, exist_ok=True)
@@ -427,6 +442,8 @@ def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpo
             if cid not in done:
                 meta = {"anr": anr, "persona_id": p["persona_id"], "with_party": with_party, "with_recs": with_recs,
                         "prompt": prompt, "persona_model": model}
+                if neutral_texts:
+                    meta["neutral_texts"] = True
                 todo.append((cid, meta, build_params(cfg, anr, texts[anr], votes.loc[anr], p, with_party, with_recs,
                                                      prompt, model)))
     print(f"run {run_name}: {len(todo)} calls to make, {len(done)} already cached")
@@ -580,6 +597,8 @@ def main() -> None:
     s.add_argument("--personas", default=str(P / "personas_final_v2.csv"))
     s.add_argument("--row", type=int, default=0, help="which persona of the file")
     s.add_argument("--prompt", choices=PROMPTS, default="v2")
+    s.add_argument("--no-recs", action="store_true")
+    s.add_argument("--neutral-texts", action="store_true")
     r = sub.add_parser("run")
     r.add_argument("--run", required=True)
     r.add_argument("--anr", nargs="+", required=True)
@@ -588,6 +607,7 @@ def main() -> None:
     r.add_argument("--purpose", default="")
     r.add_argument("--no-party", action="store_true")
     r.add_argument("--no-recs", action="store_true")
+    r.add_argument("--neutral-texts", action="store_true", help="post hoc: config/proposal_texts_neutral.yaml")
     r.add_argument("--limit", type=int)
     r.add_argument("--prompt", choices=PROMPTS, default="v2")
     r.add_argument("--model", choices=sorted(THINKING_OFF), help="persona model, default from config/model.yaml")
@@ -601,12 +621,13 @@ def main() -> None:
     a = ap.parse_args()
 
     if a.cmd == "show":
-        cfg, texts, votes = load_config(), load_texts(), load_votes()
+        cfg, texts, votes = load_config(), load_texts(a.neutral_texts), load_votes()
         people = pd.read_csv(a.personas, keep_default_na=False)
         if a.prompt == "v4":
             people = attach_attitudes(people)
         p = people.iloc[a.row].to_dict()
-        params = build_params(cfg, a.anr, texts[a.anr], votes.loc[a.anr], p, prompt=a.prompt)
+        params = build_params(cfg, a.anr, texts[a.anr], votes.loc[a.anr], p, with_recs=not a.no_recs,
+                              prompt=a.prompt)
         print("SYSTEM:\n" + params["system"] + "\n\nUSER:")
         full = "\n\n".join(b["text"] for b in params["messages"][0]["content"])
         print(full)
@@ -618,7 +639,7 @@ def main() -> None:
         if a.limit:
             personas = personas.head(a.limit)
         run(a.run, a.anr, personas, a.mode, a.purpose or a.run, not a.no_party, not a.no_recs, prompt=a.prompt,
-            model=a.model)
+            model=a.model, neutral_texts=a.neutral_texts)
     elif a.cmd == "baseline":
         baseline(a.anr, a.repeats, a.mode, not a.no_recs)
     else:
