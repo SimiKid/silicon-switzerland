@@ -242,6 +242,32 @@ def test_model_option_sets_model_and_thinking_and_price():
     assert silicon.cost_usd(cfg, usage, batch=False) == pytest.approx(0.10)
 
 
+def test_no_recs_removes_every_recommendation_and_nothing_else():
+    """The post hoc check without recommendations must drop the Federal Council and Parliament
+    block and the own party line, keep the rest of the v4 prompt, and leave the official prompt as is."""
+    from src import silicon
+
+    cfg, texts, votes = silicon.load_config(), silicon.load_texts(), silicon.load_votes()
+    persona = {"persona_id": "p1", "sex": "female", "age_band": "45-64", "urban": "urban",
+               "language_region": "German", "canton": "zh", "education": "tertiary", "party": "svp",
+               "attachment": "close", "second_party": "", "lrscale": 8}
+
+    def text(with_recs: bool) -> str:
+        params = silicon.build_params(cfg, "691", texts["691"], votes.loc["691"], persona,
+                                      with_recs=with_recs, prompt="v4", model="claude-sonnet-5-5")
+        return "\n\n".join(b["text"] for b in params["messages"][0]["content"])
+
+    with_recs, without = text(True), text(False)
+    assert "### Official recommendations" in with_recs and "Your party (SVP) recommends No." in with_recs
+    assert "### Official recommendations" not in without and "Your party (" not in without
+    assert "You lean towards SVP" in without and "you place yourself at 8" in without
+    removed = with_recs.replace("\n\n### Official recommendations\n" + silicon.recommendations_block(
+        votes.loc["691"], with_parties=False), "").replace(" Your party (SVP) recommends No.", "")
+    assert removed == without
+    with pytest.raises(ValueError):
+        silicon.build_params(cfg, "691", texts["691"], votes.loc["691"], persona, with_party=False, prompt="v4")
+
+
 def test_turnout_weights_change_the_share_and_equal_weights_do_not():
     a = _answers().assign(w=1.0)
     pd.testing.assert_series_equal(canton_yes_shares(a), canton_yes_shares(a, weight_col="w"))

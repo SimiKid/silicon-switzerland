@@ -11,6 +11,10 @@ Prompt versions
   v1: the approved prompt of 22 November (every persona has a party, every party's
      recommendation, turnout question). Kept for the comparison run and the ablations.
 
+  --no-recs with v2, v3 or v4 (post hoc check, December): leaves out every recommendation, the
+     Federal Council and Parliament block and the persona's own party line. Everything else in
+     the prompt stays the same. --no-party exists for v1 only.
+
 Examples
   uv run python -m src.silicon show --anr 689                      print one full prompt, no API call
   uv run python -m src.silicon show --anr 689 --row 3              another persona of the file
@@ -239,10 +243,11 @@ def own_party_rec_text(p: dict, vote: pd.Series) -> str:
     return ""
 
 
-def persona_block_v2(p: dict, vote: pd.Series, answer: str = ANSWER_V2) -> str:
-    """Prompts v2 and v3: same persona text, v3 asks for a probability instead of a vote."""
+def persona_block_v2(p: dict, vote: pd.Series, answer: str = ANSWER_V2, own_rec: bool = True) -> str:
+    """Prompts v2 and v3: same persona text, v3 asks for a probability instead of a vote.
+    own_rec=False leaves out the party's recommendation (the --no-recs check)."""
     s = _who_you_are(p) + " " + party_tie_text(p)
-    rec = own_party_rec_text(p, vote)
+    rec = own_party_rec_text(p, vote) if own_rec else ""
     if rec:
         s += " " + rec
     return s + answer
@@ -291,10 +296,11 @@ def attitude_text(p: dict) -> str:
     return " ".join(parts)
 
 
-def persona_block_v4(p: dict, vote: pd.Series) -> str:
-    """Prompt v4: the v3 persona plus a paragraph with the matched respondent's attitudes."""
+def persona_block_v4(p: dict, vote: pd.Series, own_rec: bool = True) -> str:
+    """Prompt v4: the v3 persona plus a paragraph with the matched respondent's attitudes.
+    own_rec=False leaves out the party's recommendation (the --no-recs check)."""
     s = _who_you_are(p) + " " + party_tie_text(p)
-    rec = own_party_rec_text(p, vote)
+    rec = own_party_rec_text(p, vote) if own_rec else ""
     if rec:
         s += " " + rec
     views = attitude_text(p)
@@ -329,15 +335,16 @@ def build_params(cfg: dict, anr: str, text: dict, vote: pd.Series, persona: dict
         raise ValueError(f"no thinking setting for model {model!r}; add it to THINKING_OFF")
     order = pro_first(persona["persona_id"], anr)
     if prompt in ("v2", "v3", "v4"):
-        if not (with_party and with_recs):
-            raise ValueError("the ablations --no-party and --no-recs exist for prompt v1 only")
-        shared = proposal_block(anr, text, vote, order, with_recs=True, party_recs=False)
+        if not with_party:
+            raise ValueError("the ablation --no-party exists for prompt v1 only")
+        # with_recs=False removes all recommendations: Federal Council, Parliament, own party.
+        shared = proposal_block(anr, text, vote, order, with_recs=with_recs, party_recs=False)
         if prompt == "v2":
-            persona_text, schema = persona_block_v2(persona, vote), SCHEMA_V2
+            persona_text, schema = persona_block_v2(persona, vote, own_rec=with_recs), SCHEMA_V2
         elif prompt == "v3":
-            persona_text, schema = persona_block_v2(persona, vote, ANSWER_V3), SCHEMA_V3
+            persona_text, schema = persona_block_v2(persona, vote, ANSWER_V3, own_rec=with_recs), SCHEMA_V3
         else:
-            persona_text, schema = persona_block_v4(persona, vote), SCHEMA_V3
+            persona_text, schema = persona_block_v4(persona, vote, own_rec=with_recs), SCHEMA_V3
     elif prompt == "v1":
         shared = proposal_block(anr, text, vote, order, with_recs)
         persona_text, schema = persona_block(persona, with_party), SCHEMA
