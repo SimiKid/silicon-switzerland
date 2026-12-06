@@ -101,3 +101,32 @@ approaches use the same recommendations and miss the same votes, the model has b
 VAT increases for social insurance. All three describe what happened on the AHV financing. The
 fireworks initiative is the other kind of miss: an initiative from outside the parties that the
 public liked far more than the party positions suggested.
+
+## Post hoc: the simulated voters without recommendations (6 December)
+
+Run after the vote, so a check, not a prediction. Question: do the simulated voters miss the AHV
+financing and the fireworks initiative because they follow the recommendations? On 29 November
+they sided with the Federal Council on all four proposals. The voters did not on those two.
+
+Setup: the official prompt v4 on Sonnet with `--no-recs`, which leaves out the Federal Council and
+Parliament block and the persona's own party line. Same 1001 personas as in the official run (one
+third of each canton, `data/processed/personas_posthoc_norecs.csv`), same weights. Produced by
+`uv run python -m src.posthoc_norecs`. Numbers: `predictions/post_hoc/silicon_norecs_v4_sonnet.csv`,
+`outputs/posthoc_norecs_parties.csv`. Cost USD 3.58.
+
+| Proposal | Federal Council | Result | With recommendations | Without | Change |
+|---|---|---|---|---|---|
+| AHV financing | yes | 44.8 | 66.3 | 68.8 | +2.6 |
+| Fireworks initiative | no | 59.8 | 41.5 | 46.9 | +5.4 |
+| Married couples initiative | no | 41.1 | 36.6 | 33.8 | −2.8 |
+| War Materiel Act | yes | 54.3 | 50.6 | 46.6 | −4.0 |
+
+- Without recommendations the simulated voters move 3 to 5 points. The average miss goes from
+  12.0 to 13.0 points. The recommendations do not explain the two large misses.
+- On the AHV financing they move further away. SVP voters rise from 43 to 53 percent yes when
+  they no longer see their party's no: the model itself favours the VAT increase.
+- On the fireworks initiative the gap closes by 5 of 18 points, mostly through SVP, FDP and Mitte
+  voters. They stay far below the result.
+- The argument texts are taken from the Federal Council's booklet and still name its position in
+  some lines. This check removes the explicit recommendations, not every trace of them.
+- Four proposals, one run, 1001 personas: a very small sample.
