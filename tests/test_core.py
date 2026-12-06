@@ -268,6 +268,18 @@ def test_no_recs_removes_every_recommendation_and_nothing_else():
         silicon.build_params(cfg, "691", texts["691"], votes.loc["691"], persona, with_party=False, prompt="v4")
 
 
+def test_baseline_run_names_keep_old_files_and_separate_new_setups():
+    """A wrong name would silently reuse cached Haiku answers for another setup."""
+    from src.silicon import baseline_run_name
+
+    assert baseline_run_name(True) == "baseline_nopersona"
+    assert baseline_run_name(False) == "baseline_nopersona_norecs"
+    names = {baseline_run_name(True, "claude-sonnet-5-5"), baseline_run_name(False, "claude-sonnet-5-5"),
+             baseline_run_name(False, "claude-sonnet-5-5", neutral_texts=True)}
+    assert names == {"baseline_nopersona_sonnet", "baseline_nopersona_sonnet_norecs",
+                     "baseline_nopersona_sonnet_norecs_neutral"}
+
+
 def test_neutral_texts_drop_who_argues_and_keep_everything_else():
     """The post hoc neutral texts must remove every Federal Council, Parliament or committee
     attribution from the arguments of 29 November and change nothing else."""

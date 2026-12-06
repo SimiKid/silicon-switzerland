@@ -139,3 +139,31 @@ Cost USD 3.58 and 3.57.
   from the result. Here the voters followed the Federal Council, and the cue helped.
 - One run each, no repeat of the official run: changes of 1 to 2 points can be sampling noise.
   Four proposals, 1001 personas: a very small sample.
+
+### The model without a persona
+
+To see the model's own view, Sonnet answered 30 times per proposal with no persona ("a Swiss
+citizen who is eligible to vote"), in the same three versions. Produced by
+`uv run python -m src.silicon baseline --model claude-sonnet-5-5` (with `--no-recs` and
+`--neutral-texts`); table in `outputs/posthoc_baseline_sonnet.csv`. Cost USD 0.21.
+
+| Proposal | Result | With recommendations | Without | Also neutral texts |
+|---|---|---|---|---|
+| AHV financing | 44.8 | 100 | 100 | 100 |
+| Fireworks initiative | 59.8 | 0 | 3 | 33 |
+| Married couples initiative | 41.1 | 0 | 0 | 0 |
+| War Materiel Act | 54.3 | 97 | 67 | 3 |
+
+(Percent of the 30 answers that say yes.)
+
+- **AHV financing:** the model says yes every time, with or without any cue. Nearly every
+  reason is the booklet's: the 13th pension was decided, so it must be paid, and food and
+  medicines are spared. This is the model's own view, and the personas inherit it.
+- **Fireworks initiative:** with the official position the model says no every time; without
+  any trace of it, a third say yes. The official position pushes the model further to no.
+- **War Materiel Act:** the official position turns the model from no (3 percent yes) to yes
+  (97 percent). With personas the same change was only 4 points: party and attitudes hold the
+  personas in place, while the bare model follows the cue.
+- Without a persona the model is one voter with one opinion, not a population. The personas
+  create the spread.
+- 30 answers per version and proposal: one answer moves a share by 3 points.

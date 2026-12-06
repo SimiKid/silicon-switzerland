@@ -14,12 +14,15 @@ Both use the official weights (canton weights and turnout weighting). Writes
 
   predictions/post_hoc/silicon_norecs_v4_sonnet.csv   national yes share per proposal, both runs
   outputs/posthoc_norecs_parties.csv                  mean yes per party, both runs (unweighted)
+  outputs/posthoc_baseline_sonnet.csv                 Sonnet without a persona, yes share of 30
+                                                      answers per proposal, three versions (if run)
 
 Post hoc: run after the vote, never part of the frozen predictions. Four proposals are a very
 small sample.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -37,6 +40,9 @@ RUNS = {"with_recs": "final_v4_sonnet", "no_recs": "posthoc_norecs_v4_sonnet",
 RESPONSES = Path("outputs/responses")
 OUT_NATIONAL = Path("predictions/post_hoc/silicon_norecs_v4_sonnet.csv")
 OUT_PARTIES = Path("outputs/posthoc_norecs_parties.csv")
+OUT_BASELINE = Path("outputs/posthoc_baseline_sonnet.csv")
+BASELINES = {"with_recs": "baseline_nopersona_sonnet", "no_recs": "baseline_nopersona_sonnet_norecs",
+             "no_recs_neutral": "baseline_nopersona_sonnet_norecs_neutral"}
 VOTE_DATE = "2026-11-29"
 
 
@@ -83,6 +89,22 @@ def main() -> None:
     parties = pair.groupby(["anr", "party"])[yes_cols].mean().mul(100).reset_index()
     parties["n"] = pair.groupby(["anr", "party"]).size().to_numpy()
     parties.to_csv(OUT_PARTIES, index=False)
+
+    baseline_rows = []
+    for name, run in BASELINES.items():
+        path = RESPONSES / f"{run}.jsonl"
+        if not path.exists():
+            continue
+        for line in path.open():
+            r = json.loads(line)
+            if r["anr"] in real:
+                baseline_rows.append({"version": name, "anr": r["anr"], "yes": json.loads(r["raw"])["choice"] == "yes"})
+    if baseline_rows:
+        b = pd.DataFrame(baseline_rows)
+        base = (b.groupby(["anr", "version"])["yes"].agg(n="size", yes_share=lambda y: 100.0 * y.mean())
+                .reset_index().assign(result=lambda t: t["anr"].map(real)))
+        base.to_csv(OUT_BASELINE, index=False)
+        print(base.pivot(index="anr", columns="version", values="yes_share").round(1).assign(result=real).to_string())
 
     print(nat.drop(columns=["title", "label"]).round(1).to_string(index=False))
     print("mean absolute error: " + ", ".join(f"{name} {nat[f'error_{name}'].abs().mean():.1f}" for name in answers)

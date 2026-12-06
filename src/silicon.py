@@ -553,7 +553,22 @@ def probe(anrs: list[str]) -> None:
     log_cost("knowledge_probe", "probe", cfg["persona_model"]["id"], False, records, cfg)
 
 
-def baseline(anrs: list[str], repeats: int, mode: str, with_recs: bool) -> pd.DataFrame:
+def baseline_run_name(with_recs: bool, model: str | None = None, neutral_texts: bool = False) -> str:
+    """Name of the answer file of a no-persona baseline. The default model keeps the names of the
+    November runs (baseline_nopersona, baseline_nopersona_norecs); another model or the neutral
+    texts get their own file, so cached answers of one setup are never reused for another."""
+    name = "baseline_nopersona"
+    if model:
+        name += "_" + model.removeprefix("claude-").split("-")[0]
+    if not with_recs:
+        name += "_norecs"
+    if neutral_texts:
+        name += "_neutral"
+    return name
+
+
+def baseline(anrs: list[str], repeats: int, mode: str, with_recs: bool, model: str | None = None,
+             neutral_texts: bool = False) -> pd.DataFrame:
     """Ask the model to vote with no persona, `repeats` times per vote, and compare the yes
     share with the real result. Shows the model's own lean before any persona is added.
 
@@ -566,14 +581,17 @@ def baseline(anrs: list[str], repeats: int, mode: str, with_recs: bool) -> pd.Da
         repeats: Calls per vote.
         mode: "sync" or "batch".
         with_recs: Include the Federal Council and Parliament recommendations.
+        model: Persona model; None means the default of config/model.yaml.
+        neutral_texts: Use config/proposal_texts_neutral.yaml (post hoc check).
 
     Returns:
-        One row per vote: n, yes share in percent, real yes share, difference.
+        One row per vote: n, yes share in percent, real yes share (empty where
+        data/processed/vote_canton.csv has no result yet), difference.
     """
-    run_name = "baseline_nopersona" + ("" if with_recs else "_norecs")
+    run_name = baseline_run_name(with_recs, model, neutral_texts)
     ids = pd.DataFrame({"persona_id": [f"b{i:03d}" for i in range(repeats)]})
     out = run(run_name, anrs, ids, mode, f"no-persona baseline, {repeats} per vote",
-              with_recs=with_recs, prompt="no_persona")
+              with_recs=with_recs, prompt="no_persona", model=model, neutral_texts=neutral_texts)
     rows = [json.loads(line) for line in out.open()]
     ans = pd.DataFrame([{"anr": r["anr"], "yes": json.loads(r["raw"])["choice"] == "yes"} for r in rows
                         if r["anr"] in anrs])
@@ -581,7 +599,7 @@ def baseline(anrs: list[str], repeats: int, mode: str, with_recs: bool) -> pd.Da
 
     truth = actual_national(pd.read_csv(P / "vote_canton.csv", dtype={"anr": str}, parse_dates=["date"]))
     table = ans.groupby("anr")["yes"].agg(n="size", model_yes=lambda y: 100.0 * y.mean())
-    table["actual"] = [truth[a] for a in table.index]
+    table["actual"] = [truth.get(a, float("nan")) for a in table.index]
     table["difference"] = table["model_yes"] - table["actual"]
     print(table.round(1).to_string())
     print(f"mean difference {table['difference'].mean():.1f} points; model says yes on "
@@ -618,6 +636,8 @@ def main() -> None:
     bl.add_argument("--repeats", type=int, default=20)
     bl.add_argument("--mode", choices=["sync", "batch"], default="sync")
     bl.add_argument("--no-recs", action="store_true")
+    bl.add_argument("--neutral-texts", action="store_true", help="post hoc: config/proposal_texts_neutral.yaml")
+    bl.add_argument("--model", choices=sorted(THINKING_OFF), help="persona model, default from config/model.yaml")
     a = ap.parse_args()
 
     if a.cmd == "show":
@@ -641,7 +661,7 @@ def main() -> None:
         run(a.run, a.anr, personas, a.mode, a.purpose or a.run, not a.no_party, not a.no_recs, prompt=a.prompt,
             model=a.model, neutral_texts=a.neutral_texts)
     elif a.cmd == "baseline":
-        baseline(a.anr, a.repeats, a.mode, not a.no_recs)
+        baseline(a.anr, a.repeats, a.mode, not a.no_recs, model=a.model, neutral_texts=a.neutral_texts)
     else:
         probe(a.anr)
 
