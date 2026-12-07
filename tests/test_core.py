@@ -422,3 +422,19 @@ def test_posthoc_theme_shares_split_by_side_at_50():
     assert t.loc["animals", "yes_side"] == pytest.approx(100)  # p = 50 counts as the yes side
     assert t.loc["animals", "no_side"] == pytest.approx(0)
     assert t.loc["regulated", "no_side"] == pytest.approx(50)
+
+
+def test_posthoc_sg_voter_age_mix_groups_bands_and_drops_unknown_age():
+    from src.posthoc_groups import sg_voter_age_mix
+    sg = pd.DataFrame({
+        "datum": ["2026-09-27"] * 5 + ["2026-06-14"],
+        "altersklassen": ["18-24", "35-44", "55-64", "75+", "unbekannt", "18-24"],
+        "teilgenommen": [10, 30, 40, 20, 99, 1000],
+        "nicht_teilgenommen": [30, 30, 10, 0, 0, 0],
+    })
+    out = sg_voter_age_mix(sg, "2026-09-27").set_index("band")
+    assert out.loc["18-44", "voted"] == 40  # other dates and unknown age left out
+    assert out["voter_share"].sum() == pytest.approx(100)
+    assert out.loc["18-44", "voter_share"] == pytest.approx(40)
+    assert out.loc["18-44", "turnout"] == pytest.approx(40)  # 40 of 100
+    assert out.loc["65+", "turnout"] == pytest.approx(100)

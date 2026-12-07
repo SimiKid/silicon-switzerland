@@ -237,6 +237,18 @@ The file says where a question text is a paraphrase. LeeWas age bands (18-34, 35
 and its left-right scale (1 to 10) do not match the persona bands exactly. Copyright 20 Minuten,
 Tamedia and LeeWas; the numbers are used as quoted figures with source.
 
+## Turnout by age, St. Gallen (post hoc only)
+
+Proxy for the age of people who actually voted, used only by `src/posthoc_groups.py` (slide 14).
+Licence CC BY 4.0, Amt für Daten und Statistik des Kantons St.Gallen.
+
+| File | URL | Content | SHA-256 |
+|---|---|---|---|
+| `sg/stimmbeteiligung-nach-alter-und-geschlecht-9-gemeinden-des-kantons-stgallen.csv` | https://daten.sg.ch/api/explore/v2.1/catalog/datasets/stimmbeteiligung-nach-alter-und-geschlecht-9-gemeinden-des-kantons-stgallen/exports/csv (dataset page https://daten.sg.ch/explore/dataset/stimmbeteiligung-nach-alter-und-geschlecht-9-gemeinden-des-kantons-stgallen/). Downloaded 2026-12-07, dataset modified 2026-10-26. | Voted and did not vote, per vote date, municipality, age class (18-24 to 75+, unknown) and sex, from the scanned voting cards. Separator `;`. 5,818 rows. Used: vote of 27 September 2026, 8 municipalities with data, 39,287 voters (448 of unknown age left out) | `0c246ee1b69209ba301b7e24eced833a89a9e194114f2d902e0565a94bc6f6e4` |
+
+Eight municipalities of one canton are not Switzerland, and 27 September is not 29 November: this is
+a rough proxy until national data (VOX) exists.
+
 ## Not obtained
 
 - The English admin.ch pages of the four proposals: the server answers scripted requests with

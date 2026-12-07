@@ -127,9 +127,18 @@ Did we simulate the right people? `outputs/posthoc_age_mix.csv`, in percent:
   language region) come from the same BFS table by design.
 - The turnout weighting moves the sample towards older voters, as expected.
 - There is no national data yet on who actually voted on 29 November (VOX comes about 6 to 8
-  weeks after a vote), and LeeWas gives no sample composition. A proxy from the open data of the
-  canton of St. Gallen (turnout by age in 8 municipalities, vote of 27 September 2026) was used on
-  a slide but is not in `data/raw/`, so its numbers are not repeated here.
+  weeks after a vote), and LeeWas gives no sample composition. As a proxy, the open data of the
+  canton of St. Gallen give the age of people who voted on 27 September 2026 in 8 municipalities
+  (39,287 voters; `outputs/posthoc_sg_voter_age.csv`):
+
+| Age band | People who voted, St. Gallen | Turnout, St. Gallen | Personas weighted by turnout |
+|---|---|---|---|
+| 18-44 | 29.4 | 33.5 | 29.9 |
+| 45-64 | 31.9 | 50.3 | 34.9 |
+| 65+ | 38.7 | 61.9 | 35.2 |
+
+- Our weighted personas are close to the people who voted, slightly too few aged 65 and over.
+  Eight municipalities of one canton and an earlier vote: a rough proxy only.
 
 ## 5. What the personas said
 

@@ -16,6 +16,8 @@ Checks on the official run (final_v4_sonnet, 3000 personas, official weights) af
                                         (personas resampled within canton)
   outputs/posthoc_age_mix.csv           age mix: Swiss citizens 18+ (BFS 2025, persona_cells.csv),
                                         the 3000 personas, and the personas weighted by turnout
+  outputs/posthoc_sg_voter_age.csv      age mix of people who actually voted in 8 municipalities of
+                                        St. Gallen (27 September 2026), a proxy for real voters
 
 Needs data/processed/ess_ch.csv for the left-right scale. That file stays local
 (docs/data_sources.md); only group shares of the simulated answers are written.
@@ -44,6 +46,15 @@ RESPONSES = Path("outputs/responses/final_v4_sonnet.jsonl")
 OFFICIAL_RUN = "final_v4_sonnet"
 VOTE_DATE = "2026-11-29"
 OUT = Path("outputs")
+
+# Proxy for the age of people who actually voted: open data of the canton of St. Gallen, the last
+# vote before 29 November with data. National data on who voted comes weeks after a vote.
+SG_TURNOUT = Path("data/raw/sg/stimmbeteiligung-nach-alter-und-geschlecht-9-gemeinden-des-kantons-stgallen.csv")
+SG_DATE = "2026-09-27"
+# St. Gallen age class -> wider band that both sources can show. "unbekannt" (unknown) is dropped.
+SG_BANDS = {"18-24": "18-44", "25-34": "18-44", "35-44": "18-44", "45-54": "45-64", "55-64": "45-64",
+            "65-74": "65+", "75+": "65+"}
+PERSONA_TO_SG_BAND = {"18-29": "18-44", "30-44": "18-44", "45-64": "45-64", "65+": "65+"}
 
 # Proposal number in the LeeWas file for each Swissvotes number.
 ANR_TO_LEEWAS = {"690": "1", "691": "2", "692": "3", "693": "4"}
@@ -307,6 +318,28 @@ def age_mix(cells: pd.DataFrame, personas: pd.DataFrame, answers: pd.DataFrame, 
     return out.rename_axis("age_band").reset_index()
 
 
+def sg_voter_age_mix(sg: pd.DataFrame, date: str = SG_DATE) -> pd.DataFrame:
+    """Age mix of the people who voted, and turnout per age band, in the St. Gallen data.
+
+    Args:
+        sg: The St. Gallen file: one row per vote date, municipality, age class and sex, with the
+            counts teilgenommen (voted) and nicht_teilgenommen (did not vote).
+        date: The vote date to use.
+
+    Returns:
+        One row per band of SG_BANDS: people who voted, people eligible, share of all voters with
+        a known age, and turnout, both in percent.
+    """
+    d = sg[(sg["datum"] == date) & sg["altersklassen"].isin(SG_BANDS)].copy()
+    d["band"] = d["altersklassen"].map(SG_BANDS)
+    out = d.groupby("band")[["teilgenommen", "nicht_teilgenommen"]].sum()
+    out["eligible"] = out["teilgenommen"] + out["nicht_teilgenommen"]
+    out["voter_share"] = 100 * out["teilgenommen"] / out["teilgenommen"].sum()
+    out["turnout"] = 100 * out["teilgenommen"] / out["eligible"]
+    out = out.rename(columns={"teilgenommen": "voted"}).drop(columns="nicht_teilgenommen")
+    return out.rename_axis("band").reset_index()
+
+
 def main() -> None:
     weights =canton_weights(pd.read_csv("data/processed/vote_canton.csv", dtype={"anr": str}), before=VOTE_DATE)
 
@@ -327,11 +360,14 @@ def main() -> None:
     gaps = group_gaps(groups)
     reasons = theme_shares(load_reasons(), THEMES)
     ages = age_mix(pd.read_csv("data/processed/persona_cells.csv"), personas, answers, weights, "691")
+    sg = sg_voter_age_mix(pd.read_csv(SG_TURNOUT, sep=";", encoding="utf-8-sig"))
+    wide = ages.assign(band=ages["age_band"].map(PERSONA_TO_SG_BAND)).groupby("band")["personas_turnout_weighted"].sum()
+    sg["personas_turnout_weighted"] = sg["band"].map(wide)
     sub = pd.read_csv(PERSONAS_NORECS, keep_default_na=False)
     boot = bootstrap_shifts({name: voting_answers(run, sub) for name, run in RUNS.items()}, weights)
 
     for df, name in [(groups, "posthoc_groups"), (gaps, "posthoc_group_gaps"), (reasons, "posthoc_reasons"),
-                     (boot, "posthoc_norecs_bootstrap"), (ages, "posthoc_age_mix")]:
+                     (boot, "posthoc_norecs_bootstrap"), (ages, "posthoc_age_mix"), (sg, "posthoc_sg_voter_age")]:
         df.round(2).to_csv(OUT / f"{name}.csv", index=False)
 
     pd.set_option("display.width", 200)
@@ -339,6 +375,7 @@ def main() -> None:
     print(reasons.round(0).to_string(index=False))
     print(boot.round(1).to_string(index=False))
     print(ages.round(1).to_string(index=False))
+    print(sg.round(1).to_string(index=False))
 
 
 if __name__ == "__main__":
