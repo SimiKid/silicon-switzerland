@@ -1,0 +1,52 @@
+# Post hoc check (6 December 2026): the argument lines of the four proposals of 29 November
+# without the name of who holds the position.
+#
+# The reviewed texts in config/proposal_texts.yaml come from the Federal Council's booklet. Some
+# argument lines say who argues: "The Federal Council and Parliament ...", "A minority in
+# Parliament ...", "the initiative committee ...". With --no-recs these lines still tell the
+# persona the official position. Here each such line is replaced by the same argument with
+# "Supporters" or "Opponents" as the subject. Nothing else changes. Both sides are treated alike.
+#
+# Used only by `silicon run --neutral-texts` (and `show --neutral-texts`). The reviewed texts are
+# not changed, and no official or frozen run uses this file. `old` must match the reviewed text
+# exactly, so a later edit of the reviewed texts cannot be replaced silently.
+#
+# Not translated from a source: written by the engineering assistant from the reviewed lines.
+# The summaries stay as they are: "Parliament has decided ..." describes what the proposal is
+# (a decision of Parliament put to the vote), not a recommendation.
+
+status: draft   # not reviewed by Simone
+
+replacements:
+  - anr: "690"
+    side: arguments_for
+    old: "The Federal Council and Parliament want a financially stable OASI. The VAT increase for the 13th pension is an important step towards it."
+    new: "Supporters want a financially stable OASI. The VAT increase for the 13th pension is an important step towards it."
+  - anr: "690"
+    side: arguments_against
+    old: "A minority in Parliament opposes the proposal. It wants to fund the 13th pension as part of the next OASI reform."
+    new: "Opponents want to fund the 13th pension as part of the next OASI reform."
+  - anr: "691"
+    side: arguments_for
+    old: "According to the initiative committee the initiative protects people, animals and the environment and creates clear national rules."
+    new: "Supporters say the initiative protects people, animals and the environment and creates clear national rules."
+  - anr: "691"
+    side: arguments_against
+    old: "For the Federal Council and Parliament the initiative goes too far. For many people fireworks are part of celebrating 1 August or New Year's Eve."
+    new: "Opponents say the initiative goes too far. For many people fireworks are part of celebrating 1 August or New Year's Eve."
+  - anr: "692"
+    side: arguments_for
+    old: "For the initiative committee the initiative stands for modernity, fairness and simplicity and brings a pragmatic solution."
+    new: "Supporters say the initiative stands for modernity, fairness and simplicity and brings a pragmatic solution."
+  - anr: "692"
+    side: arguments_against
+    old: "The Federal Council and Parliament recommend rejection. The marriage penalty is already abolished by individual taxation."
+    new: "Opponents say the marriage penalty is already abolished by individual taxation."
+  - anr: "693"
+    side: arguments_for
+    old: "The Federal Council and Parliament want to make sure that Switzerland can export war materiel to partner states."
+    new: "Supporters want to make sure that Switzerland can export war materiel to partner states."
+  - anr: "693"
+    side: arguments_against
+    old: "According to the referendum committee the weakened law allows Swiss weapons to be sold or passed on to unjust regimes."
+    new: "Opponents say the weakened law allows Swiss weapons to be sold or passed on to unjust regimes."

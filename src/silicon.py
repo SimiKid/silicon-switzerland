@@ -11,6 +11,13 @@ Prompt versions
   v1: the approved prompt of 22 November (every persona has a party, every party's
      recommendation, turnout question). Kept for the comparison run and the ablations.
 
+  --no-recs with v2, v3 or v4 (post hoc check, December): leaves out every recommendation, the
+     Federal Council and Parliament block and the persona's own party line. Everything else in
+     the prompt stays the same. --no-party exists for v1 only.
+  --neutral-texts (post hoc check, December): argument lines that name who holds the position
+     ("The Federal Council and Parliament ...") say "Supporters" or "Opponents" instead
+     (config/proposal_texts_neutral.yaml). Used together with --no-recs.
+
 Examples
   uv run python -m src.silicon show --anr 689                      print one full prompt, no API call
   uv run python -m src.silicon show --anr 689 --row 3              another persona of the file
@@ -135,15 +142,27 @@ def load_config() -> dict:
     return yaml.safe_load(Path("config/model.yaml").read_text())
 
 
-def load_texts() -> dict:
+def load_texts(neutral: bool = False) -> dict:
     """Proposal texts by vote number. config/proposal_texts.yaml holds the reviewed texts; the
     extra backtest votes of 25 November are in config/proposal_texts_extra.yaml and never replace
-    a reviewed text."""
+    a reviewed text. neutral=True applies config/proposal_texts_neutral.yaml (post hoc check):
+    argument lines that name who holds the position get "Supporters" or "Opponents" instead.
+
+    Raises:
+        ValueError: If a neutral replacement does not match exactly one reviewed argument line.
+    """
     texts = {}
     extra = Path("config/proposal_texts_extra.yaml")
     if extra.exists():
         texts |= {str(k): v for k, v in yaml.safe_load(extra.read_text())["proposals"].items()}
     texts |= {str(k): v for k, v in yaml.safe_load(Path("config/proposal_texts.yaml").read_text())["proposals"].items()}
+    if neutral:
+        for r in yaml.safe_load(Path("config/proposal_texts_neutral.yaml").read_text())["replacements"]:
+            lines = list(texts[r["anr"]][r["side"]])
+            if lines.count(r["old"]) != 1:
+                raise ValueError(f"neutral text for {r['anr']} {r['side']} does not match the reviewed text")
+            lines[lines.index(r["old"])] = r["new"]
+            texts[r["anr"]] = {**texts[r["anr"]], r["side"]: lines}
     return texts
 
 
@@ -239,10 +258,11 @@ def own_party_rec_text(p: dict, vote: pd.Series) -> str:
     return ""
 
 
-def persona_block_v2(p: dict, vote: pd.Series, answer: str = ANSWER_V2) -> str:
-    """Prompts v2 and v3: same persona text, v3 asks for a probability instead of a vote."""
+def persona_block_v2(p: dict, vote: pd.Series, answer: str = ANSWER_V2, own_rec: bool = True) -> str:
+    """Prompts v2 and v3: same persona text, v3 asks for a probability instead of a vote.
+    own_rec=False leaves out the party's recommendation (the --no-recs check)."""
     s = _who_you_are(p) + " " + party_tie_text(p)
-    rec = own_party_rec_text(p, vote)
+    rec = own_party_rec_text(p, vote) if own_rec else ""
     if rec:
         s += " " + rec
     return s + answer
@@ -291,10 +311,11 @@ def attitude_text(p: dict) -> str:
     return " ".join(parts)
 
 
-def persona_block_v4(p: dict, vote: pd.Series) -> str:
-    """Prompt v4: the v3 persona plus a paragraph with the matched respondent's attitudes."""
+def persona_block_v4(p: dict, vote: pd.Series, own_rec: bool = True) -> str:
+    """Prompt v4: the v3 persona plus a paragraph with the matched respondent's attitudes.
+    own_rec=False leaves out the party's recommendation (the --no-recs check)."""
     s = _who_you_are(p) + " " + party_tie_text(p)
-    rec = own_party_rec_text(p, vote)
+    rec = own_party_rec_text(p, vote) if own_rec else ""
     if rec:
         s += " " + rec
     views = attitude_text(p)
@@ -329,15 +350,16 @@ def build_params(cfg: dict, anr: str, text: dict, vote: pd.Series, persona: dict
         raise ValueError(f"no thinking setting for model {model!r}; add it to THINKING_OFF")
     order = pro_first(persona["persona_id"], anr)
     if prompt in ("v2", "v3", "v4"):
-        if not (with_party and with_recs):
-            raise ValueError("the ablations --no-party and --no-recs exist for prompt v1 only")
-        shared = proposal_block(anr, text, vote, order, with_recs=True, party_recs=False)
+        if not with_party:
+            raise ValueError("the ablation --no-party exists for prompt v1 only")
+        # with_recs=False removes all recommendations: Federal Council, Parliament, own party.
+        shared = proposal_block(anr, text, vote, order, with_recs=with_recs, party_recs=False)
         if prompt == "v2":
-            persona_text, schema = persona_block_v2(persona, vote), SCHEMA_V2
+            persona_text, schema = persona_block_v2(persona, vote, own_rec=with_recs), SCHEMA_V2
         elif prompt == "v3":
-            persona_text, schema = persona_block_v2(persona, vote, ANSWER_V3), SCHEMA_V3
+            persona_text, schema = persona_block_v2(persona, vote, ANSWER_V3, own_rec=with_recs), SCHEMA_V3
         else:
-            persona_text, schema = persona_block_v4(persona, vote), SCHEMA_V3
+            persona_text, schema = persona_block_v4(persona, vote, own_rec=with_recs), SCHEMA_V3
     elif prompt == "v1":
         shared = proposal_block(anr, text, vote, order, with_recs)
         persona_text, schema = persona_block(persona, with_party), SCHEMA
@@ -400,10 +422,10 @@ def log_cost(run: str, purpose: str, model: str, batch: bool, records: list[dict
 
 def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpose: str,
         with_party: bool = True, with_recs: bool = True, workers: int = 8, prompt: str = "v2",
-        model: str | None = None) -> Path:
+        model: str | None = None, neutral_texts: bool = False) -> Path:
     import anthropic
 
-    cfg, texts, votes = load_config(), load_texts(), load_votes()
+    cfg, texts, votes = load_config(), load_texts(neutral_texts), load_votes()
     model = model or cfg["persona_model"]["id"]
     client = anthropic.Anthropic()
     RESP.mkdir(parents=True, exist_ok=True)
@@ -420,6 +442,8 @@ def run(run_name: str, anrs: list[str], personas: pd.DataFrame, mode: str, purpo
             if cid not in done:
                 meta = {"anr": anr, "persona_id": p["persona_id"], "with_party": with_party, "with_recs": with_recs,
                         "prompt": prompt, "persona_model": model}
+                if neutral_texts:
+                    meta["neutral_texts"] = True
                 todo.append((cid, meta, build_params(cfg, anr, texts[anr], votes.loc[anr], p, with_party, with_recs,
                                                      prompt, model)))
     print(f"run {run_name}: {len(todo)} calls to make, {len(done)} already cached")
@@ -529,7 +553,22 @@ def probe(anrs: list[str]) -> None:
     log_cost("knowledge_probe", "probe", cfg["persona_model"]["id"], False, records, cfg)
 
 
-def baseline(anrs: list[str], repeats: int, mode: str, with_recs: bool) -> pd.DataFrame:
+def baseline_run_name(with_recs: bool, model: str | None = None, neutral_texts: bool = False) -> str:
+    """Name of the answer file of a no-persona baseline. The default model keeps the names of the
+    November runs (baseline_nopersona, baseline_nopersona_norecs); another model or the neutral
+    texts get their own file, so cached answers of one setup are never reused for another."""
+    name = "baseline_nopersona"
+    if model:
+        name += "_" + model.removeprefix("claude-").split("-")[0]
+    if not with_recs:
+        name += "_norecs"
+    if neutral_texts:
+        name += "_neutral"
+    return name
+
+
+def baseline(anrs: list[str], repeats: int, mode: str, with_recs: bool, model: str | None = None,
+             neutral_texts: bool = False) -> pd.DataFrame:
     """Ask the model to vote with no persona, `repeats` times per vote, and compare the yes
     share with the real result. Shows the model's own lean before any persona is added.
 
@@ -542,14 +581,17 @@ def baseline(anrs: list[str], repeats: int, mode: str, with_recs: bool) -> pd.Da
         repeats: Calls per vote.
         mode: "sync" or "batch".
         with_recs: Include the Federal Council and Parliament recommendations.
+        model: Persona model; None means the default of config/model.yaml.
+        neutral_texts: Use config/proposal_texts_neutral.yaml (post hoc check).
 
     Returns:
-        One row per vote: n, yes share in percent, real yes share, difference.
+        One row per vote: n, yes share in percent, real yes share (empty where
+        data/processed/vote_canton.csv has no result yet), difference.
     """
-    run_name = "baseline_nopersona" + ("" if with_recs else "_norecs")
+    run_name = baseline_run_name(with_recs, model, neutral_texts)
     ids = pd.DataFrame({"persona_id": [f"b{i:03d}" for i in range(repeats)]})
     out = run(run_name, anrs, ids, mode, f"no-persona baseline, {repeats} per vote",
-              with_recs=with_recs, prompt="no_persona")
+              with_recs=with_recs, prompt="no_persona", model=model, neutral_texts=neutral_texts)
     rows = [json.loads(line) for line in out.open()]
     ans = pd.DataFrame([{"anr": r["anr"], "yes": json.loads(r["raw"])["choice"] == "yes"} for r in rows
                         if r["anr"] in anrs])
@@ -557,7 +599,7 @@ def baseline(anrs: list[str], repeats: int, mode: str, with_recs: bool) -> pd.Da
 
     truth = actual_national(pd.read_csv(P / "vote_canton.csv", dtype={"anr": str}, parse_dates=["date"]))
     table = ans.groupby("anr")["yes"].agg(n="size", model_yes=lambda y: 100.0 * y.mean())
-    table["actual"] = [truth[a] for a in table.index]
+    table["actual"] = [truth.get(a, float("nan")) for a in table.index]
     table["difference"] = table["model_yes"] - table["actual"]
     print(table.round(1).to_string())
     print(f"mean difference {table['difference'].mean():.1f} points; model says yes on "
@@ -573,6 +615,8 @@ def main() -> None:
     s.add_argument("--personas", default=str(P / "personas_final_v2.csv"))
     s.add_argument("--row", type=int, default=0, help="which persona of the file")
     s.add_argument("--prompt", choices=PROMPTS, default="v2")
+    s.add_argument("--no-recs", action="store_true")
+    s.add_argument("--neutral-texts", action="store_true")
     r = sub.add_parser("run")
     r.add_argument("--run", required=True)
     r.add_argument("--anr", nargs="+", required=True)
@@ -581,6 +625,7 @@ def main() -> None:
     r.add_argument("--purpose", default="")
     r.add_argument("--no-party", action="store_true")
     r.add_argument("--no-recs", action="store_true")
+    r.add_argument("--neutral-texts", action="store_true", help="post hoc: config/proposal_texts_neutral.yaml")
     r.add_argument("--limit", type=int)
     r.add_argument("--prompt", choices=PROMPTS, default="v2")
     r.add_argument("--model", choices=sorted(THINKING_OFF), help="persona model, default from config/model.yaml")
@@ -591,15 +636,18 @@ def main() -> None:
     bl.add_argument("--repeats", type=int, default=20)
     bl.add_argument("--mode", choices=["sync", "batch"], default="sync")
     bl.add_argument("--no-recs", action="store_true")
+    bl.add_argument("--neutral-texts", action="store_true", help="post hoc: config/proposal_texts_neutral.yaml")
+    bl.add_argument("--model", choices=sorted(THINKING_OFF), help="persona model, default from config/model.yaml")
     a = ap.parse_args()
 
     if a.cmd == "show":
-        cfg, texts, votes = load_config(), load_texts(), load_votes()
+        cfg, texts, votes = load_config(), load_texts(a.neutral_texts), load_votes()
         people = pd.read_csv(a.personas, keep_default_na=False)
         if a.prompt == "v4":
             people = attach_attitudes(people)
         p = people.iloc[a.row].to_dict()
-        params = build_params(cfg, a.anr, texts[a.anr], votes.loc[a.anr], p, prompt=a.prompt)
+        params = build_params(cfg, a.anr, texts[a.anr], votes.loc[a.anr], p, with_recs=not a.no_recs,
+                              prompt=a.prompt)
         print("SYSTEM:\n" + params["system"] + "\n\nUSER:")
         full = "\n\n".join(b["text"] for b in params["messages"][0]["content"])
         print(full)
@@ -611,9 +659,9 @@ def main() -> None:
         if a.limit:
             personas = personas.head(a.limit)
         run(a.run, a.anr, personas, a.mode, a.purpose or a.run, not a.no_party, not a.no_recs, prompt=a.prompt,
-            model=a.model)
+            model=a.model, neutral_texts=a.neutral_texts)
     elif a.cmd == "baseline":
-        baseline(a.anr, a.repeats, a.mode, not a.no_recs)
+        baseline(a.anr, a.repeats, a.mode, not a.no_recs, model=a.model, neutral_texts=a.neutral_texts)
     else:
         probe(a.anr)
 

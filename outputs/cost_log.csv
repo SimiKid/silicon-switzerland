@@ -25,3 +25,11 @@ timestamp,run_id,purpose,model,batch,calls,input_tokens,cache_read_tokens,output
 2026-11-25T12:18:22,proposal_coding,research: code proposal properties from titles,claude-haiku-5-5,0,344,431795,0,28299,0.0573,21.6833
 2026-11-25T14:09:57,smoke_v4_sonnet_extra,smoke 20 personas extra backtest v4 sonnet,claude-sonnet-5-5,0,20,17092,12972,1574,0.0555,21.7388
 2026-11-25T14:29:34,backtest_v4_sonnet_extra,"extra backtest: prompt v4 sonnet, 1000 personas x 18 votes",claude-sonnet-5-5,1,18000,7530448,18468988,1444609,15.6862,37.4250
+2026-12-06T16:10:14,smoke_posthoc_norecs,"post hoc smoke: 20 personas, prompt v4 sonnet without recommendations",claude-sonnet-5-5,0,20,15810,11352,1621,0.0527,37.4777
+2026-12-06T16:23:38,posthoc_norecs_v4_sonnet,"post hoc: prompt v4 sonnet without recommendations, 1001 personas x 4 proposals",claude-sonnet-5-5,1,4004,1629932,3846150,341218,3.5303,41.0080
+2026-12-06T16:32:48,smoke_posthoc_norecs_neutral,"post hoc smoke: 20 personas, prompt v4 sonnet, no recommendations, neutral argument texts",claude-sonnet-5-5,0,20,15730,11232,1683,0.0532,41.0612
+2026-12-06T16:37:45,posthoc_norecs_neutral_v4_sonnet,"post hoc: prompt v4 sonnet, no recommendations, neutral argument texts, 1001 personas x 4 proposals",claude-sonnet-5-5,1,4004,1629820,3790206,339460,3.5185,44.5797
+2026-12-06T16:54:26,baseline_nopersona_sonnet,"no-persona baseline, 3 per vote",claude-sonnet-5-5,0,3,3243,0,200,0.0100,44.5897
+2026-12-06T16:56:34,baseline_nopersona_sonnet,"no-persona baseline, 30 per vote",claude-sonnet-5-5,1,117,16128,111369,8549,0.0665,44.6562
+2026-12-06T16:58:38,baseline_nopersona_sonnet_norecs,"no-persona baseline, 30 per vote",claude-sonnet-5-5,1,120,15884,108136,8575,0.0661,44.7223
+2026-12-06T17:01:13,baseline_nopersona_sonnet_norecs_neutral,"no-persona baseline, 30 per vote",claude-sonnet-5-5,1,120,15772,106568,8462,0.0653,44.7876

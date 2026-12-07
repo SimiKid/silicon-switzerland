@@ -101,3 +101,8 @@ approaches use the same recommendations and miss the same votes, the model has b
 VAT increases for social insurance. All three describe what happened on the AHV financing. The
 fireworks initiative is the other kind of miss: an initiative from outside the parties that the
 public liked far more than the party positions suggested.
+
+## Post hoc analysis
+
+Checks run after the vote to understand the misses are in `docs/posthoc_analysis.md`. They
+do not change the frozen predictions or anything above.

@@ -242,6 +242,64 @@ def test_model_option_sets_model_and_thinking_and_price():
     assert silicon.cost_usd(cfg, usage, batch=False) == pytest.approx(0.10)
 
 
+def test_no_recs_removes_every_recommendation_and_nothing_else():
+    """The post hoc check without recommendations must drop the Federal Council and Parliament
+    block and the own party line, keep the rest of the v4 prompt, and leave the official prompt as is."""
+    from src import silicon
+
+    cfg, texts, votes = silicon.load_config(), silicon.load_texts(), silicon.load_votes()
+    persona = {"persona_id": "p1", "sex": "female", "age_band": "45-64", "urban": "urban",
+               "language_region": "German", "canton": "zh", "education": "tertiary", "party": "svp",
+               "attachment": "close", "second_party": "", "lrscale": 8}
+
+    def text(with_recs: bool) -> str:
+        params = silicon.build_params(cfg, "691", texts["691"], votes.loc["691"], persona,
+                                      with_recs=with_recs, prompt="v4", model="claude-sonnet-5-5")
+        return "\n\n".join(b["text"] for b in params["messages"][0]["content"])
+
+    with_recs, without = text(True), text(False)
+    assert "### Official recommendations" in with_recs and "Your party (SVP) recommends No." in with_recs
+    assert "### Official recommendations" not in without and "Your party (" not in without
+    assert "You lean towards SVP" in without and "you place yourself at 8" in without
+    removed = with_recs.replace("\n\n### Official recommendations\n" + silicon.recommendations_block(
+        votes.loc["691"], with_parties=False), "").replace(" Your party (SVP) recommends No.", "")
+    assert removed == without
+    with pytest.raises(ValueError):
+        silicon.build_params(cfg, "691", texts["691"], votes.loc["691"], persona, with_party=False, prompt="v4")
+
+
+def test_baseline_run_names_keep_old_files_and_separate_new_setups():
+    """A wrong name would silently reuse cached Haiku answers for another setup."""
+    from src.silicon import baseline_run_name
+
+    assert baseline_run_name(True) == "baseline_nopersona"
+    assert baseline_run_name(False) == "baseline_nopersona_norecs"
+    names = {baseline_run_name(True, "claude-sonnet-5-5"), baseline_run_name(False, "claude-sonnet-5-5"),
+             baseline_run_name(False, "claude-sonnet-5-5", neutral_texts=True)}
+    assert names == {"baseline_nopersona_sonnet", "baseline_nopersona_sonnet_norecs",
+                     "baseline_nopersona_sonnet_norecs_neutral"}
+
+
+def test_neutral_texts_drop_who_argues_and_keep_everything_else():
+    """The post hoc neutral texts must remove every Federal Council, Parliament or committee
+    attribution from the arguments of 29 November and change nothing else."""
+    from src import silicon
+
+    reviewed, neutral = silicon.load_texts(), silicon.load_texts(neutral=True)
+    assert reviewed.keys() == neutral.keys()
+    who = ("Federal Council", "Parliament", "committee")
+    for anr in reviewed:
+        if anr not in ("690", "691", "692", "693"):
+            assert neutral[anr] == reviewed[anr]
+            continue
+        assert neutral[anr]["summary"] == reviewed[anr]["summary"]
+        for side in ("arguments_for", "arguments_against"):
+            changed = [i for i, (a, b) in enumerate(zip(reviewed[anr][side], neutral[anr][side])) if a != b]
+            assert changed == [0]
+            assert not any(w in line for line in neutral[anr][side] for w in who)
+            assert neutral[anr][side][0].startswith("Supporters" if side == "arguments_for" else "Opponents")
+
+
 def test_turnout_weights_change_the_share_and_equal_weights_do_not():
     a = _answers().assign(w=1.0)
     pd.testing.assert_series_equal(canton_yes_shares(a), canton_yes_shares(a, weight_col="w"))
