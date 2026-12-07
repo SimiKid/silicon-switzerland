@@ -1,0 +1,31 @@
+pair,anr,silicon_gap,leewas_gap
+women minus men,690,3.28,8.0
+women minus men,691,7.45,17.0
+women minus men,692,0.19,-3.0
+women minus men,693,-5.17,-21.0
+youngest minus oldest,690,-18.65,-13.0
+youngest minus oldest,691,-3.16,-14.0
+youngest minus oldest,692,-10.77,6.0
+youngest minus oldest,693,0.41,-9.0
+tertiary minus compulsory school,690,-0.89,3.0
+tertiary minus compulsory school,691,2.28,16.0
+tertiary minus compulsory school,692,-5.33,-7.5
+tertiary minus compulsory school,693,2.87,6.0
+urban minus rural,690,-2.07,7.0
+urban minus rural,691,5.09,8.0
+urban minus rural,692,-3.66,-10.0
+urban minus rural,693,0.67,-9.0
+SP minus SVP,690,39.05,47.0
+SP minus SVP,691,44.64,35.0
+SP minus SVP,692,-53.76,-30.0
+SP minus SVP,693,-42.34,-33.0
+left minus right,690,37.18,46.33
+left minus right,691,47.03,40.33
+left minus right,692,-48.61,-32.33
+left minus right,693,-43.27,-43.33
+women minus men,mean |gap|,4.02,12.25
+youngest minus oldest,mean |gap|,8.25,10.5
+tertiary minus compulsory school,mean |gap|,2.84,8.12
+urban minus rural,mean |gap|,2.87,8.5
+SP minus SVP,mean |gap|,44.95,36.25
+left minus right,mean |gap|,44.02,40.58

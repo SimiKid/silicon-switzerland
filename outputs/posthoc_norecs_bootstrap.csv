@@ -1,0 +1,13 @@
+anr,comparison,shift,lo,hi
+690,no_recs minus with_recs,2.58,2.04,3.12
+690,no_recs_neutral minus with_recs,0.69,0.17,1.19
+690,no_recs_neutral minus no_recs,-1.89,-2.17,-1.62
+691,no_recs minus with_recs,5.44,4.94,5.97
+691,no_recs_neutral minus with_recs,8.32,7.74,8.94
+691,no_recs_neutral minus no_recs,2.88,2.49,3.28
+692,no_recs minus with_recs,-2.82,-3.4,-2.23
+692,no_recs_neutral minus with_recs,-0.36,-0.97,0.25
+692,no_recs_neutral minus no_recs,2.46,2.07,2.86
+693,no_recs minus with_recs,-4.02,-4.55,-3.48
+693,no_recs_neutral minus with_recs,-4.39,-4.87,-3.85
+693,no_recs_neutral minus no_recs,-0.36,-0.72,0.01

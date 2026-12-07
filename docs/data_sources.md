@@ -224,6 +224,31 @@ or taken from a second saved page (see the notes in the YAML file). `srf_wave2_h
 | `srg/srf_wave1_history_anr681.html` | https://www.srf.ch/news/1-srg-umfrage-der-erbschaftssteuer-initiative-droht-ein-fiasko | `ac3115690ccd8aa12dcaee8c063a3cd42f9cfd995568e83ee9dd8d624f358d38` |
 | `srg/bilanz_wave2_history_anr681.html` | https://www.bilanz.ch/unternehmen/juso-initiative-vor-historischer-niederlage-bei-abstimmung/pswm7wt | `572c331ea5b7a90daf4baf96a479e86050a342f3be1a2220dfdbcc3145d705d0` |
 
+## LeeWas post-vote survey, 29 November 2026 (post hoc only)
+
+Benchmark data for the post hoc analysis (`docs/posthoc_analysis.md`). Used only by
+`src/posthoc_groups.py`, never by the official model, a persona prompt or the frozen predictions.
+
+| File | Source | Content | SHA-256 |
+|---|---|---|---|
+| `leewas/real_swiss_voting_data.csv` | Compiled by Ben on 2026-12-06 from the LeeWas post-vote survey of 20 Minuten and Tamedia, https://swissvotes.ch/vote/691.00/ergebnisse-der-leewas-nachbefragung.pdf, and the official result (BFS) as reported by SRF | 526 rows, long format: yes and no share per proposal (four proposals of 29 November) by sex, age, education, settlement type, party, left-right scale, income and trust in the Federal Council, with the margin of error per row; sample size (15,283 answers, online, 25 to 29 November, modelled by LeeWas on demographic, geographic and political variables); one question on AHV priorities | `3e325d6a830f3fd2c387c518f4da79eee6d848eaa09c4f1e251b51e45b28c040` |
+
+The file says where a question text is a paraphrase. LeeWas age bands (18-34, 35-49, 50-64, 65+)
+and its left-right scale (1 to 10) do not match the persona bands exactly. Copyright 20 Minuten,
+Tamedia and LeeWas; the numbers are used as quoted figures with source.
+
+## Turnout by age, St. Gallen (post hoc only)
+
+Proxy for the age of people who actually voted, used only by `src/posthoc_groups.py` (slide 14).
+Licence CC BY 4.0, Amt für Daten und Statistik des Kantons St.Gallen.
+
+| File | URL | Content | SHA-256 |
+|---|---|---|---|
+| `sg/stimmbeteiligung-nach-alter-und-geschlecht-9-gemeinden-des-kantons-stgallen.csv` | https://daten.sg.ch/api/explore/v2.1/catalog/datasets/stimmbeteiligung-nach-alter-und-geschlecht-9-gemeinden-des-kantons-stgallen/exports/csv (dataset page https://daten.sg.ch/explore/dataset/stimmbeteiligung-nach-alter-und-geschlecht-9-gemeinden-des-kantons-stgallen/). Downloaded 2026-12-07, dataset modified 2026-10-26. | Voted and did not vote, per vote date, municipality, age class (18-24 to 75+, unknown) and sex, from the scanned voting cards. Separator `;`. 5,818 rows. Used: vote of 27 September 2026, 8 municipalities with data, 39,287 voters (448 of unknown age left out) | `0c246ee1b69209ba301b7e24eced833a89a9e194114f2d902e0565a94bc6f6e4` |
+
+Eight municipalities of one canton are not Switzerland, and 27 September is not 29 November: this is
+a rough proxy until national data (VOX) exists.
+
 ## Not obtained
 
 - The English admin.ch pages of the four proposals: the server answers scripted requests with
