@@ -6,7 +6,7 @@
 
 import {
   $, API, LOCALE, TIME_ZONE, applyTexts, el, fill, getJson, loadTexts, onLanguage, pickLanguage,
-  proposalName, rememberLanguage, store,
+  pollProposals, proposalName, rememberLanguage, store,
 } from "./common.js";
 
 const MIN_COUNT = 5; // privacy rule in docs/frontend.md, the API enforces the same (MIN_COUNT in api/server.py)
@@ -372,6 +372,7 @@ async function main() {
     $("view").replaceChildren(el("h1", "", "The presenter view could not load its data. Reload the page."));
     return;
   }
+  meta = await pollProposals(meta);
   const fromHash = Number.parseInt(location.hash.slice(1), 10);
   if (Number.isInteger(fromHash)) step = Math.min(steps().length - 1, Math.max(0, fromHash));
   wire();

@@ -253,7 +253,11 @@ The phone page and the API accept exactly these values. They are coarse on purpo
 | `age` | `18-29`, `30-44`, `45-64`, `65+` | The persona age bands |
 | `region` | `german`, `french`, `italian`, `abroad` | Where you grew up, German-, French- or Italian-speaking Switzerland or abroad |
 | `leaning` | `left`, `centre`, `right`, `none` | Political leaning, `none` is "rather not say" |
-| `votes.<proposal id>` | `yes`, `no` | One per proposal in `web/data/proposals.json`, all four required |
+| `votes.<proposal id>` | `yes`, `no` | One per proposal the poll asks, all required |
+
+The poll asks every proposal in `web/data/proposals.json`, unless `web/data/poll_proposals.json`
+names a subset (`{"proposals": ["fireworks"]}`). The API, the phone page and the presenter view read
+the same file. Since 7 December the poll asks only the fireworks initiative.
 
 ### Presenter view
 

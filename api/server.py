@@ -43,11 +43,25 @@ class BadRequest(ValueError):
 
 
 def proposal_ids(web_data: Path) -> tuple[str, ...]:
+    """The proposals the poll asks, in the order of proposals.json.
+
+    All proposals of proposals.json, unless poll_proposals.json next to it names a subset
+    ({"proposals": ["fireworks"]}). The phone page and the presenter page read the same file.
+
+    Raises:
+        ValueError: If an id is listed twice, or the subset is empty or names an unknown proposal.
+    """
     data = json.loads((web_data / "proposals.json").read_text(encoding="utf-8"))
     ids = tuple(p["id"] for p in data["proposals"])
     if not ids or len(set(ids)) != len(ids):
         raise ValueError("proposals.json must list distinct proposal ids")
-    return ids
+    subset_file = web_data / "poll_proposals.json"
+    if not subset_file.exists():
+        return ids
+    subset = json.loads(subset_file.read_text(encoding="utf-8")).get("proposals")
+    if not isinstance(subset, list) or not subset or not set(subset) <= set(ids):
+        raise ValueError("poll_proposals.json must name at least one proposal of proposals.json")
+    return tuple(p for p in ids if p in subset)
 
 
 def parse_answer(body: bytes, proposals: tuple[str, ...]) -> tuple[str, dict[str, str]]:
