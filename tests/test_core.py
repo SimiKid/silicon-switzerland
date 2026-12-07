@@ -369,3 +369,56 @@ def test_combined_forecast_is_the_weighted_average():
     assert combine(pd.Series([60.0, 30.0]), pd.Series([40.0, 50.0]), 0.25).tolist() == pytest.approx([45.0, 45.0])
     with pytest.raises(ValueError):
         combine(60.0, 40.0, 1.5)
+
+
+def _posthoc_answers():
+    """Two cantons, three voting personas each, as src.posthoc_norecs.voting_answers returns them."""
+    return pd.DataFrame({
+        "anr": ["690"] * 6,
+        "canton": ["zh", "zh", "zh", "be", "be", "be"],
+        "propensity": [1.0, 2.0, 1.0, 1.0, 1.0, 2.0],
+        "p_yes": [1.0, 0.0, 0.5, 0.2, 0.4, 0.9],
+        "choice": ["yes", "no", "yes", "no", "no", "yes"],
+        "votes": [True] * 6,
+        "sex": ["female", "male", "female", "male", "female", "male"],
+    })
+
+
+def test_posthoc_persona_weights_give_the_official_national_figure():
+    from src.posthoc_groups import persona_weights
+    a = _posthoc_answers()
+    w = pd.Series({"zh": 0.7, "be": 0.3})
+    pw = persona_weights(a, w)
+    assert pw.sum() == pytest.approx(1.0)
+    assert pw[a["canton"] == "zh"].sum() == pytest.approx(0.7)
+    assert pw.iloc[1] == pytest.approx(2 * pw.iloc[0])  # double propensity, double weight
+    mine = 100 * (pw * a["p_yes"]).sum()
+    assert mine == pytest.approx(silicon_national(a, w, weight_col="propensity"))
+
+
+def test_posthoc_group_gaps_are_a_minus_b_and_the_mean_uses_absolute_values():
+    from src.posthoc_groups import GAP_PAIRS, group_gaps
+    rows = []
+    for anr, (f, m, lf, lm) in {"690": (60, 50, 70, 40), "691": (40, 45, 30, 50)}.items():
+        for label, dim, a, b in GAP_PAIRS:
+            ya, yb, la, lb = (f, m, lf, lm) if dim == "sex" else (50, 50, 50, 50)
+            rows += [{"anr": anr, "dim": dim, "group": a, "silicon_yes": ya, "leewas_yes": la},
+                     {"anr": anr, "dim": dim, "group": b, "silicon_yes": yb, "leewas_yes": lb}]
+    gaps = group_gaps(pd.DataFrame(rows))
+    sex = gaps[gaps["pair"] == "women minus men"].set_index("anr")
+    assert sex.loc["690", "silicon_gap"] == pytest.approx(10)
+    assert sex.loc["691", "leewas_gap"] == pytest.approx(-20)
+    assert sex.loc["mean |gap|", "silicon_gap"] == pytest.approx(7.5)  # (10 + 5) / 2, not (10 - 5) / 2
+    assert sex.loc["mean |gap|", "leewas_gap"] == pytest.approx(25)
+
+
+def test_posthoc_theme_shares_split_by_side_at_50():
+    from src.posthoc_groups import theme_shares
+    reasons = pd.DataFrame({"anr": ["691"] * 4, "p": [80, 50, 20, 10],
+                            "reason": ["Animals suffer.", "Pets and noise.", "Cantons already regulate it.",
+                                       "Tradition matters."]})
+    t = theme_shares(reasons, {"691": {"animals": r"animal|pet", "regulated": r"already|canton"}}).set_index("theme")
+    assert t.loc["animals", "all"] == pytest.approx(50)
+    assert t.loc["animals", "yes_side"] == pytest.approx(100)  # p = 50 counts as the yes side
+    assert t.loc["animals", "no_side"] == pytest.approx(0)
+    assert t.loc["regulated", "no_side"] == pytest.approx(50)
