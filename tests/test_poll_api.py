@@ -3,6 +3,7 @@ import json
 import threading
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 import pytest
 
@@ -153,3 +154,24 @@ def test_reset_is_off_without_a_presenter_key(api):
     base, srv, *_ = api
     srv.presenter_key = ""
     assert call(f"{base}/reset", b"", {"X-Presenter-Key": ""})[0] == 503
+
+
+def test_poll_can_ask_a_subset_of_the_proposals(tmp_path):
+    web_data = tmp_path / "web_data"
+    web_data.mkdir()
+    (web_data / "proposals.json").write_text(json.dumps({"proposals": [{"id": p} for p in ("ahv_vat", "fireworks", "war_materiel")]}))
+    assert poll.proposal_ids(web_data) == ("ahv_vat", "fireworks", "war_materiel")
+    (web_data / "poll_proposals.json").write_text(json.dumps({"proposals": ["war_materiel", "fireworks"]}))
+    assert poll.proposal_ids(web_data) == ("fireworks", "war_materiel")   # order of proposals.json
+    cell, votes = poll.parse_answer(json.dumps({"age": "18-29", "region": "german", "leaning": "left",
+                                                "votes": {"fireworks": "yes", "war_materiel": "no"}}).encode(),
+                                    poll.proposal_ids(web_data))
+    assert votes == {"fireworks": "yes", "war_materiel": "no"}
+    for bad in ({"proposals": []}, {"proposals": ["unknown"]}, {}):
+        (web_data / "poll_proposals.json").write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            poll.proposal_ids(web_data)
+
+
+def test_the_committed_poll_asks_only_the_fireworks_initiative():
+    assert poll.proposal_ids(Path("web/data")) == ("fireworks",)

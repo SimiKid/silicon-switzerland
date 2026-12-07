@@ -4,7 +4,7 @@
 
 import {
   $, API, LOCALE, TIME_ZONE, applyTexts, el, fill, getJson, loadTexts, onLanguage, pickLanguage,
-  proposalName, rememberLanguage, store,
+  pollProposals, proposalName, rememberLanguage, store,
 } from "./common.js";
 
 // The allowed categories. They must match AGES, REGIONS and LEANINGS in api/server.py.
@@ -180,6 +180,7 @@ async function main() {
     show("step-error");
     return;
   }
+  meta = await pollProposals(meta);
   const answered = await alreadyAnswered();
   render();
   wire();

@@ -20,6 +20,14 @@ export async function getJson(path, timeoutMs = 8000) {
   }
 }
 
+// The proposals the poll asks: all of proposals.json, or the subset named in poll_proposals.json
+// ({"proposals": ["fireworks"]}). The API reads the same file, so the three always agree.
+export async function pollProposals(meta) {
+  const subset = (await getJson("../data/poll_proposals.json"))?.proposals;
+  if (!Array.isArray(subset) || !subset.length) return meta;
+  return { ...meta, proposals: meta.proposals.filter((p) => subset.includes(p.id)) };
+}
+
 // Browser storage can be blocked or empty. Every page works without it.
 export const store = {
   get(key) {
