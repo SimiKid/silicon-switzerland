@@ -55,7 +55,27 @@
     "mean_yes": "Mittleres Ja",
     "lowest": "Tiefstes",
     "highest": "Höchstes",
-    "not_frozen_title": "Vor der Abstimmung geprüft, nicht eingefroren"
+    "not_frozen_title": "Vor der Abstimmung geprüft, nicht eingefroren",
+    "age_band": "Alter",
+    "electorate": "Schweizer Stimmberechtigte ab 18",
+    "personas_plain": "Simulierte Stimmberechtigte",
+    "personas_weighted": "Nach Stimmbeteiligung gewichtet",
+    "table_note_percent": "Alle Werte in Prozent.",
+    "with_recs": "Offizieller Aufbau",
+    "with_recs_short": "Mit Parolen",
+    "no_recs": "Ohne Parolen",
+    "neutral_texts": "Zusätzlich ohne Namen in den Argumenten",
+    "table_note_norecs": "Ja-Anteil in Prozent, mittlere Abweichung in Punkten. Alle drei Läufe verwenden dieselben {norecs_personas} simulierten Stimmberechtigten. Der offizielle Aufbau weicht deshalb leicht von der eingefrorenen Vorhersage ab.",
+    "table_note_baseline": "Prozent von {bl_n} Antworten, die Ja sagen.",
+    "gap": "Unterschied zwischen",
+    "survey_real": "Nachbefragung",
+    "gap_sex": "Frauen und Männern",
+    "gap_age": "Jüngster und ältester Altersgruppe",
+    "gap_education": "Hochschulabschluss und obligatorischer Schule",
+    "gap_urban": "Stadt und Land",
+    "gap_party": "SP- und SVP-Wählenden",
+    "gap_left_right": "Links und rechts",
+    "table_note_gaps": "Punkte Ja-Anteil zwischen den zwei Gruppen, über die vier Vorlagen gemittelt, ohne Vorzeichen."
   },
   "ideas": {
     "smi_r12": "Schweizer Aktienindex (SMI), letzte 12 Monate",
@@ -108,6 +128,7 @@
             "Wir wollten wissen, ob ein Sprachmodell, das Schweizer Stimmberechtigte spielt, eine eidgenössische Abstimmung vorhersagen kann. Am 29. November 2026 konnte es das nicht. Die simulierten Stimmberechtigten lagen beim Ja-Anteil im Mittel {sil_miss} Punkte daneben und hatten {sil_right} von {n_props} Ausgängen richtig.",
             "Ein einfaches Modell, das mit früheren Abstimmungen trainiert wurde, war etwa gleich gut, mit {model_miss} Punkten. Die letzte SRG-Umfrage lag {poll_miss} Punkte daneben und hatte alle vier Ausgänge richtig.",
             "Bei früheren Abstimmungen hatten die simulierten Stimmberechtigten gut ausgesehen. Wir halten das heute für Rückschau: Das Sprachmodell weiss, wie alte Abstimmungen ausgegangen sind.",
+            "Prüfungen nach der Abstimmung weisen auf das Sprachmodell selbst. Ohne Person gefragt, sagte es bei der AHV-Finanzierung in allen {bl_n} Antworten Ja, und ohne Parolen änderte sich wenig.",
             "Ein Modell, das auf den Positionen der Parteien beruht, kommt kaum unter {floor_spread} Punkte. Wir haben {ideas_tested} Wege geprüft, es zu verbessern, und keiner hat funktioniert.",
             "Vier Vorlagen an einem Tag sind eine sehr kleine Stichprobe. Das ist eine Fallstudie, kein Beweis."
           ]
@@ -209,6 +230,81 @@
       ]
     },
     {
+      "id": "after",
+      "title": "Nach der Abstimmung: Warum die simulierten Stimmberechtigten danebenlagen",
+      "blocks": [
+        {
+          "p": "Nach der Abstimmung haben wir geprüft, woher die zwei grossen Fehler kommen. Das sind Erklärungen im Nachhinein, keine Vorhersagen. Die vor der Abstimmung festgelegten Vorhersagen bleiben, wie sie sind."
+        },
+        {
+          "h": "Haben wir die richtigen Leute simuliert?"
+        },
+        {
+          "p": "Ja, soweit wir es prüfen können. Die simulierten Stimmberechtigten entsprechen der Altersverteilung der Schweizer Stimmberechtigten. Die Gewichtung nach Stimmbeteiligung verschiebt sie zu den Älteren, wie beabsichtigt."
+        },
+        {
+          "table": "posthoc_age"
+        },
+        {
+          "p": "Es gibt noch keine nationalen Daten dazu, wer am 29. November abgestimmt hat. Als grobe Prüfung dienen offene Daten des Kantons St. Gallen. Von {sg_voters} Personen, die am 27. September 2026 in acht Gemeinden abgestimmt haben, waren {sg_65} Prozent 65 oder älter. Bei unseren gewichteten simulierten Stimmberechtigten sind es {sil_65} Prozent."
+        },
+        {
+          "h": "Haben die Parolen sie in die Irre geführt?"
+        },
+        {
+          "p": "Nur zum Teil. Wir haben den offiziellen Aufbau mit einem Drittel der simulierten Stimmberechtigten wiederholt. Ein Lauf enthielt keine Empfehlung von Bundesrat und Parlament und keine Parole der eigenen Partei. Ein zweiter Lauf nannte zusätzlich in den Argumenten nicht mehr, wer argumentiert."
+        },
+        {
+          "table": "posthoc_norecs"
+        },
+        {
+          "list": [
+            "AHV-Finanzierung: Ohne jede Spur der offiziellen Position bleiben die simulierten Stimmberechtigten bei {nr_ahv_neutral} Prozent Ja. Die Parolen haben diesen Fehler nicht verursacht.",
+            "Feuerwerksinitiative: Der Fehler sinkt von {fw_gap_with} auf {fw_gap_neutral} Punkte. Etwa die Hälfte kam von der offiziellen Position.",
+            "Kriegsmaterialgesetz: Ohne Parolen entfernen sich die simulierten Stimmberechtigten um {war_shift} Punkte vom Resultat. Hier folgten die echten Stimmenden dem Bundesrat, und die Empfehlung half.",
+            "Jede Prüfung lief einmal. Änderungen von einem oder zwei Punkten können Zufall sein."
+          ]
+        },
+        {
+          "h": "Was denkt das Sprachmodell von sich aus?"
+        },
+        {
+          "p": "Wir haben das Sprachmodell pro Vorlage {bl_n} Mal ohne Person gefragt, nur als stimmberechtigte Schweizerin oder stimmberechtigten Schweizer."
+        },
+        {
+          "table": "posthoc_baseline"
+        },
+        {
+          "list": [
+            "AHV-Finanzierung: Das Sprachmodell sagt jedes Mal Ja, mit und ohne Parolen. Das ist seine eigene Sicht, und die simulierten Stimmberechtigten erben sie. Es ist bekannt, dass Sprachmodelle eigene Standardmeinungen haben, die nicht zur Bevölkerung passen (Santurkar et al., 2023, für die USA).",
+            "Kriegsmaterialgesetz: Die Parolen drehen das blosse Sprachmodell von Nein auf Ja. Die simulierten Stimmberechtigten bewegten sich nur um {war_shift} Punkte, weil Partei und Einstellungen sie festhalten.",
+            "Das kleinere Sprachmodell kam bei der AHV-Finanzierung auf {ahv_haiku_v1} und {ahv_haiku_v3} Prozent Ja, das grössere auf {ahv_sonnet}. Das kleinere lief mit älteren Prompts. Das zeigt also nicht, dass kleiner besser ist. Es zeigt, dass das Ergebnis vom Sprachmodell abhängt. Wir haben das Modell gewählt, aber nicht seine Meinungen."
+          ]
+        },
+        {
+          "h": "Welche Stimmenden hat es verfehlt?"
+        },
+        {
+          "p": "Wir haben die simulierten Stimmberechtigten mit der Nachbefragung von 20 Minuten und Tamedia verglichen (LeeWas, {leewas_n} Antworten). Die Tabelle zeigt, wie weit zwei Gruppen auseinander stimmten."
+        },
+        {
+          "table": "posthoc_gaps"
+        },
+        {
+          "list": [
+            "Frauen und Männer, Bildungsstufen sowie Stadt und Land unterscheiden sich bei den simulierten Stimmberechtigten etwa ein Drittel so stark wie bei den echten. Die Unterschiede zwischen den Parteien stimmen etwa oder sind zu gross. Das Sprachmodell sieht Stimmberechtigte vor allem durch ihre Partei. Wang et al. (2025) beschreiben denselben Effekt: Sprachmodelle machen die Mitglieder einer Gruppe einander ähnlicher, als sie sind.",
+            "Grösster Fall: Beim Kriegsmaterialgesetz stimmten Frauen {war_lw} Punkte weniger Ja als Männer. Die simulierten Frauen stimmten {war_sil} Punkte weniger Ja.",
+            "Der Fehler steckt in jeder Gruppe. Bei der Feuerwerksinitiative liegt jede Altersgruppe der simulierten Stimmberechtigten zwischen {fw_sil_lo} und {fw_sil_hi} Prozent Ja. In der Nachbefragung liegen die Altersgruppen zwischen {fw_lw_lo} und {fw_lw_hi} Prozent.",
+            "Die simulierten Stimmberechtigten argumentieren mit dem Abstimmungsbüchlein. Bei der AHV-Finanzierung sagten {r_pension} Prozent, die 13. AHV-Rente sei beschlossen und müsse bezahlt werden. Die Nachbefragung fragte, welche Massnahmen die AHV sichern sollen. Am häufigsten genannt, mit {r_lw_save} Prozent, wurde, dass der Staat in anderen Bereichen sparen soll. Nur {r_save} Prozent der simulierten Stimmberechtigten sagten etwas in dieser Art, und im Büchlein steht es nicht.",
+            "Die Nachbefragung ist selbst eine Schätzung. Ihr Fehlerbereich liegt für diese Gruppen bei 2 bis 15 Punkten, und ihre Altersgruppen sind anders geschnitten als unsere."
+          ]
+        },
+        {
+          "p": "Unsere Lesart: Wir haben die richtigen Leute simuliert, die Parolen erklären einen Teil eines Fehlers, und der grösste Fehler ist die eigene Meinung des Sprachmodells. Vier Vorlagen und ein Lauf pro Prüfung sind eine sehr kleine Stichprobe."
+        }
+      ]
+    },
+    {
       "id": "hindsight",
       "title": "Warum frühere Abstimmungen simulierte Stimmberechtigte nicht prüfen können",
       "blocks": [
@@ -276,13 +372,16 @@
           "p": "Für diesen Abstimmungstermin lautet die Antwort auf unsere Frage Nein. Simulierte Stimmberechtigte haben das Resultat nicht vorhergesagt, und sie waren nicht besser als ein Modell, das nur die Parolen der Parteien kennt."
         },
         {
-          "p": "Unsere Lesart: Die simulierten Stimmberechtigten und das Modell schöpfen aus derselben Information. Das Sprachmodell folgt den Parolen, die es sieht, in etwa neun von zehn Antworten. Darüber hinaus hat es wenig Eigenes zu einer Vorlage beizutragen, über die es noch nie eine Diskussion gesehen hat. Beide Ansätze verfehlten deshalb dieselben zwei Abstimmungen in dieselbe Richtung, und ihr Durchschnitt brachte nichts."
+          "p": "Die simulierten Stimmberechtigten folgen in etwa neun von zehn Antworten der Parole ihrer Partei. Vor der Abstimmung lasen wir das als Befolgen der Parolen. Die Prüfungen nach der Abstimmung zeigen mehr. Ohne jede Parole ändern sich die Antworten wenig. Das Sprachmodell hat zu jeder Vorlage eine eigene Sicht, bei diesen vier nahe an der offiziellen Position, und Partei und Einstellungen verschieben sie nur um einige Punkte. Beide Ansätze verfehlten deshalb dieselben zwei Abstimmungen in dieselbe Richtung, und ihr Durchschnitt brachte nichts."
         },
         {
           "p": "Die zwei Fehler sind verschiedener Art. Bei der AHV-Finanzierung stimmten die Leute gegen eine Steuererhöhung, die die meisten Parteien unterstützten. Bei der Feuerwerksinitiative war ein Anliegen von ausserhalb der Parteien viel beliebter, als die Positionen der Parteien vermuten liessen. In beiden Fällen verliess die Bevölkerung die Parteilinie, und das sieht keiner der beiden Ansätze."
         },
         {
           "p": "Die Umfrage sah es, weil sie Menschen gefragt hat. Damit ist die Umfrage der Massstab, den es zu schlagen gilt, und an diesem Termin kam nichts von dem, was wir gebaut haben, in ihre Nähe."
+        },
+        {
+          "p": "Eine solche Vorhersage wirkt genau, mit Tausenden Antworten und einem engen Bereich. Messeri und Crockett (2024) warnen, dass solche Werkzeuge Forschende glauben lassen können, sie verstünden mehr, als sie tun. Unser Rat aus diesem Fall: simulierte Stimmberechtigte nutzen, um Ideen zu erkunden, nicht für das letzte Wort."
         },
         {
           "p": "Was wir nicht schliessen können: dass simulierte Stimmberechtigte nie funktionieren. Ein Sprachmodell, eine Art, Personen zu bauen, vier Vorlagen und ein Abstimmungstermin entscheiden das nicht. Bei zwei der vier Vorlagen lagen die simulierten Stimmberechtigten nah. Ein fairer Test braucht viele Abstimmungen nach dem Wissensstand eines Modells, jedes Mal mit im Voraus festgelegten Vorhersagen."
@@ -300,6 +399,7 @@
             "Wir haben {ideas_tested} Varianten des statistischen Modells an denselben früheren Abstimmungen bewertet. Bei so vielen Versuchen könnte eine zufällig bestehen. Keine hat bestanden, was das negative Ergebnis glaubwürdiger macht, nicht weniger.",
             "Die Vorhersagen mit Umfrage wurden vor der Abstimmung geprüft, aber nie eingefroren. Sie sind ein Was-wäre-wenn und keine Vorhersage.",
             "Der 95-Prozent-Bereich der simulierten Stimmberechtigten war zu eng. Er stammte aus neun früheren Abstimmungen, die ihnen schmeichelten.",
+            "Die Prüfungen nach der Abstimmung liefen je einmal, mit einem Drittel der simulierten Stimmberechtigten. Die Argumente ohne Namen wurden nach der Abstimmung geschrieben. Die Nachbefragung, mit der wir vergleichen, ist selbst eine Schätzung.",
             "Die simulierten Stimmberechtigten sind keine echten Personen, und ihre Antworten sind nicht die Meinungen echter Schweizer Stimmberechtigter."
           ]
         }
@@ -317,6 +417,7 @@
             "Aktienindex und Arbeitslosenquote: Schweizerische Nationalbank. Konsumentenstimmung: SECO.",
             "Medienresonanz der vier Vorlagen: fög, Universität Zürich.",
             "Umfragen: gfs.bern im Auftrag der SRG SSR.",
+            "Nachbefragung: LeeWas für 20 Minuten und Tamedia. Stimmbeteiligung nach Alter: Kanton St. Gallen, offene Daten (CC BY 4.0).",
             "Kantonsgrenzen: Bundesamt für Landestopografie swisstopo.",
             "Sprachmodelle: Claude Sonnet 5.5 und Claude Haiku 5.5 von Anthropic. Alle Aufrufe zusammen kosteten {cost} US-Dollar."
           ]
@@ -369,8 +470,20 @@
               "https://doi.org/10.48550/arXiv.2603.27056"
             ],
             [
+              "Messeri, L., & Crockett, M. J. (2024). Artificial intelligence and illusions of understanding in scientific research. *Nature, 627*(8002), 49–58.",
+              "https://doi.org/10.1038/s41586-024-07146-0"
+            ],
+            [
+              "Santurkar, S., Durmus, E., Ladhak, F., Lee, C., Liang, P., & Hashimoto, T. (2023). Whose opinions do language models reflect? In A. Krause, E. Brunskill, K. Cho, B. Engelhardt, S. Sabato, & J. Scarlett (Eds.), *Proceedings of the 40th International Conference on Machine Learning* (Proceedings of Machine Learning Research, Vol. 202, pp. 29971–30004). PMLR.",
+              "https://proceedings.mlr.press/v202/santurkar23a.html"
+            ],
+            [
               "von der Heyde, L., Haensch, A.-C., & Wenz, A. (2026). Vox populi, vox AI? Using large language models to estimate German vote choice. *Social Science Computer Review, 44*(3), 549–571.",
               "https://doi.org/10.1177/08944393251337014"
+            ],
+            [
+              "Wang, A., Morgenstern, J., & Dickerson, J. P. (2025). Large language models that replace human participants can harmfully misportray and flatten identity groups. *Nature Machine Intelligence, 7*(3), 400–411.",
+              "https://doi.org/10.1038/s42256-025-00986-z"
             ]
           ]
         }

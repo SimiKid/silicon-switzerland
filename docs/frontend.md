@@ -179,6 +179,8 @@ no version and can stay cached for a short time.
 
 ### Method and findings page
 
+Since 8 December `method.html` also has the section "After the vote" with the post hoc checks
+(numbers under `posthoc` in `web/data/method.json`, built by `build_posthoc` in `src/export_web.py`).
 `method.html` is written as a finished study since 29 November: summary, question and design, earlier
 research with links, both methods, the result of the vote, why past votes cannot test simulated
 voters, where a model without polls stops (with all 39 scored variants), turnout, interpretation,

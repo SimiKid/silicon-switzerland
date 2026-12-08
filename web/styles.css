@@ -312,6 +312,7 @@ footer p { margin: 0; }
 .method .prose { margin: 0 0 14px; font-size: 17px; line-height: 1.5; max-width: 66ch; }
 .method ul.prose { padding-left: 22px; }
 .method ul.prose li { margin-bottom: 8px; }
+.method h3.sub { margin: 26px 0 8px; font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
 .toc { margin-top: 28px; }
 .toc ol { margin: 10px 0 0; padding-left: 22px; columns: 2; column-gap: 28px; font-size: 15px; }
 .toc li { margin-bottom: 6px; break-inside: avoid; }
