@@ -75,7 +75,19 @@ function render(lang, base, text, data, frozen, results) {
   const periods = Object.fromEntries(data.by_period.map((r) => [r.key, r]));
   const nProps = ev.proposals.length;
   const realTurnout = results?.turnout;
+  // checks after the vote (post hoc): data.posthoc, written by src/export_web.py
+  const ph = data.posthoc, nr = Object.fromEntries(ph.norecs.rows.map((r) => [r.id, r]));
+  const sg65 = ph.age_mix.st_gallen.rows.at(-1), fwAge = ph.gaps.fireworks_age;
   const values = {
+    norecs_personas: d0(ph.norecs.personas), nr_ahv_neutral: d0(nr.ahv_vat.neutral),
+    fw_gap_with: d0(nr.fireworks.result - nr.fireworks.with_recs), fw_gap_neutral: d0(nr.fireworks.result - nr.fireworks.neutral),
+    war_shift: d0(nr.war_materiel.with_recs - nr.war_materiel.no_recs),
+    bl_n: d0(ph.baseline.answers), leewas_n: d0(ph.gaps.leewas_answers),
+    war_lw: d0(ph.gaps.war_sex.leewas), war_sil: d0(ph.gaps.war_sex.silicon),
+    fw_sil_lo: d0(fwAge.silicon_lo), fw_sil_hi: d0(fwAge.silicon_hi), fw_lw_lo: d0(fwAge.leewas_lo), fw_lw_hi: d0(fwAge.leewas_hi),
+    r_pension: d0(ph.reasons.pension_decided), r_save: d1(ph.reasons.save_elsewhere), r_lw_save: d0(ph.reasons.leewas_save_elsewhere),
+    sg_voters: d0(ph.age_mix.st_gallen.voters), sg_65: d0(sg65.voters), sil_65: d0(sg65.weighted),
+    ahv_sonnet: d1(ph.ahv_by_model.sonnet), ahv_haiku_v1: d1(ph.ahv_by_model.haiku_v1), ahv_haiku_v3: d1(ph.ahv_by_model.haiku_v3),
     n_props: d0(nProps), sil_miss: d1(score.silicon.miss), model_miss: d1(score.model.miss), poll_miss: d1(score.poll.miss),
     sil_right: d0(score.silicon.outcomes_right), sil_inside: d0(score.silicon.inside_range), model_inside: d0(score.model.inside_range),
     haiku_miss: d1(score.silicon_haiku_v3.miss), old_sil: d1(periods.old.silicon), old_model: d1(periods.old.model),
@@ -122,6 +134,17 @@ function render(lang, base, text, data, frozen, results) {
         .map(([k, g]) => ({ cells: [L[k], d1(g.poll), d1(g.silicon), d1(g.model)] })), L.table_note_points),
     ideas: () => table([L.idea, L.gain_sel, L.gain_test],
       data.ideas.map((i) => ({ cells: [text.ideas[i.key] ?? i.key, change(i.gain_2005_2017), change(i.gain_2018_2026)] })), L.table_note_points),
+    posthoc_age: () => table([L.age_band, L.electorate, L.personas_plain, L.personas_weighted],
+      ph.age_mix.rows.map((r) => ({ cells: [r.band.replace("-", "\u2013"), d1(r.electorate), d1(r.personas), d1(r.weighted)] })), L.table_note_percent),
+    posthoc_norecs: () => table([L.proposal, L.result, L.with_recs, L.no_recs, L.neutral_texts],
+      [...ph.norecs.rows.map((r) => ({ cells: [proposalNames[r.id] ?? r.id, d1(r.result), d1(r.with_recs), d1(r.no_recs), d1(r.neutral)] })),
+        { cells: [L.miss, "", d1(ph.norecs.miss.with_recs), d1(ph.norecs.miss.no_recs), d1(ph.norecs.miss.neutral)], className: "is-official" }],
+      fill(L.table_note_norecs, values)),
+    posthoc_baseline: () => table([L.proposal, L.with_recs_short, L.no_recs, L.neutral_texts],
+      ph.baseline.rows.map((r) => ({ cells: [proposalNames[r.id] ?? r.id, d0(r.with_recs), d0(r.no_recs), d0(r.neutral)] })),
+      fill(L.table_note_baseline, values)),
+    posthoc_gaps: () => table([L.gap, text.forecasts.silicon, L.survey_real],
+      ph.gaps.rows.map((r) => ({ cells: [L[`gap_${r.key}`], d1(r.silicon), d1(r.leewas)] })), L.table_note_gaps),
     turnout_effect: () => table([L.type, L.votes, L.per_point],
       ["popular_initiative", "optional_referendum", "mandatory_referendum"]
         .map((k) => ({ cells: [L[k], d0(effect[k].n), `${signed(effect[k].yes_points_per_turnout_point)} ${L.points}`] }))),
@@ -154,6 +177,7 @@ function render(lang, base, text, data, frozen, results) {
     section.append(h);
     for (const b of s.blocks) {
       if (b.p) section.append(el("p", "prose", fill(b.p, values)));
+      else if (b.h) section.append(el("h3", "sub", b.h));
       else if (b.list) {
         const ul = el("ul", "prose");
         for (const item of b.list) ul.append(el("li", "", fill(item, values)));

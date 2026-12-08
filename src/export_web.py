@@ -309,6 +309,70 @@ IDEA_FILES = [
 ]
 
 
+def build_posthoc(order: list[str], anr_to_id: dict[str, str]) -> dict:
+    """Checks run after the vote (docs/posthoc_analysis.md), read from outputs/posthoc_* and predictions/post_hoc/.
+
+    Post hoc only: nothing here is a prediction, and the frozen file is not touched.
+    """
+    r1 = lambda x: round(float(x), 1)
+    by_id = lambda df: df.assign(id=df["anr"].map(anr_to_id)).set_index("id")
+    # the official prompt on one third of the personas, with and without recommendations
+    nr = by_id(pd.read_csv("predictions/post_hoc/silicon_norecs_v4_sonnet.csv", dtype={"anr": str}))
+    n_norecs = len(pd.read_csv("data/processed/personas_posthoc_norecs.csv", keep_default_na=False))
+    norecs = {"personas": int(n_norecs),
+              "rows": [{"id": i, "result": r1(nr.at[i, "result"]), "with_recs": r1(nr.at[i, "with_recs"]),
+                        "no_recs": r1(nr.at[i, "no_recs"]), "neutral": r1(nr.at[i, "no_recs_neutral"])} for i in order],
+              "miss": {k: r1(nr[c].abs().mean()) for k, c in (("with_recs", "error_with_recs"), ("no_recs", "error_no_recs"),
+                                                             ("neutral", "error_no_recs_neutral"))}}
+    # the language model without a persona: percent of the answers that say yes
+    bl = pd.read_csv(OUT / "posthoc_baseline_sonnet.csv", dtype={"anr": str})
+    wide = by_id(bl.pivot(index="anr", columns="version", values="yes_share").reset_index())
+    baseline = {"answers": int(bl["n"].min()),
+                "rows": [{"id": i, "with_recs": r1(wide.at[i, "with_recs"]), "no_recs": r1(wide.at[i, "no_recs"]),
+                          "neutral": r1(wide.at[i, "no_recs_neutral"])} for i in order]}
+    # gaps between groups: simulated voters against the LeeWas post-vote survey
+    gp = pd.read_csv(OUT / "posthoc_group_gaps.csv", dtype={"anr": str})
+    # mean of the absolute gaps over the proposals, from the rows per proposal (the file's own mean row is already rounded)
+    mean = gp[gp["anr"] != "mean |gap|"].set_index("pair")[["silicon_gap", "leewas_gap"]].abs().groupby(level=0).mean()
+    one = gp.set_index(["pair", "anr"])
+    war = next(a for a, i in anr_to_id.items() if i == "war_materiel")
+    gaps = {"rows": [{"key": k, "silicon": r1(mean.at[pair, "silicon_gap"]), "leewas": r1(mean.at[pair, "leewas_gap"])}
+                     for k, pair in (("sex", "women minus men"), ("age", "youngest minus oldest"),
+                                     ("education", "tertiary minus compulsory school"), ("urban", "urban minus rural"),
+                                     ("party", "SP minus SVP"), ("left_right", "left minus right"))],
+            "war_sex": {"silicon": r1(abs(one.at[("women minus men", war), "silicon_gap"])),
+                        "leewas": r1(abs(one.at[("women minus men", war), "leewas_gap"]))}}
+    gr = pd.read_csv(OUT / "posthoc_groups.csv", dtype={"anr": str})
+    fw = next(a for a, i in anr_to_id.items() if i == "fireworks")
+    age = gr[(gr["anr"] == fw) & (gr["dim"] == "age_band")]
+    gaps["fireworks_age"] = {"silicon_lo": r1(age["silicon_yes"].min()), "silicon_hi": r1(age["silicon_yes"].max()),
+                             "leewas_lo": r1(age["leewas_yes"].min()), "leewas_hi": r1(age["leewas_yes"].max())}
+    lw = pd.read_csv("data/raw/leewas/real_swiss_voting_data.csv", encoding="utf-8-sig")
+    gaps["leewas_answers"] = int(lw[(lw["breakdown"] == "sample") & (lw["category"] == "Total")
+                                    & (lw["response_code"] == "n_modelled_responses")]["value"].iloc[0])
+    # the age mix of the personas against the electorate, and against people who voted in St. Gallen
+    am = pd.read_csv(OUT / "posthoc_age_mix.csv")
+    sg = pd.read_csv(OUT / "posthoc_sg_voter_age.csv")
+    age_mix = {"rows": [{"band": a.age_band, "electorate": r1(a.electorate_bfs), "personas": r1(a.personas),
+                         "weighted": r1(a.personas_turnout_weighted)} for a in am.itertuples()],
+               "st_gallen": {"voters": int(sg["voted"].sum()),
+                             "rows": [{"band": g.band, "voters": r1(g.voter_share), "weighted": r1(g.personas_turnout_weighted)}
+                                      for g in sg.itertuples()]}}
+    # what the personas argued on the AHV financing, and what real voters named first
+    rs = pd.read_csv(OUT / "posthoc_reasons.csv", dtype={"anr": str})
+    ahv = next(a for a, i in anr_to_id.items() if i == "ahv_vat")
+    theme = rs[rs["anr"] == ahv].set_index("theme")["all"]
+    save = lw[(lw["breakdown"] == "total") & (lw["response_code"] == "save_elsewhere")]["value"]
+    reasons = {"pension_decided": r1(theme["13th pension decided, must be paid"]),
+               "save_elsewhere": r1(theme["save elsewhere or cut spending"]), "leewas_save_elsewhere": r1(save.iloc[0])}
+    # the smaller model on the AHV financing (comparison runs, frozen before the vote)
+    ev = pd.read_csv(OUT / "evaluation.csv").set_index(["proposal", "forecast"])
+    model_choice = {k: r1(ev.at[("ahv_vat", f), "yes"]) for k, f in (("sonnet", "silicon"), ("haiku_v1", "silicon_haiku_v1"),
+                                                                    ("haiku_v3", "silicon_haiku_v3"))}
+    return {"norecs": norecs, "baseline": baseline, "gaps": gaps, "age_mix": age_mix, "reasons": reasons,
+            "ahv_by_model": model_choice}
+
+
 def build_method() -> dict:
     """Numbers of the method page, all read from files in outputs/. Text is in web/i18n/method.*.json."""
     r2 = lambda x: round(float(x), 2)
@@ -384,7 +448,9 @@ def build_method() -> dict:
                   "model_with_poll": r2(pm.at["P4 model with poll and trend", "mae"])}
     personas = pd.read_csv("data/processed/personas_final_v4.csv", keep_default_na=False)
     cost = pd.read_csv(OUT / "cost_log.csv")
+    anr_to_id = {str(p["swissvotes_anr"]): p["id"] for p in yaml.safe_load(Path("config/proposals.yaml").read_text())["proposals"]}
     return {
+        "posthoc": build_posthoc(order, anr_to_id),
         "backtest": backtest, "silicon_versions": versions, "model": model, "ideas": ideas,
         "economy": [{"series": e.series, "with_government": r2(e.corr_with_share_voting_with_federal_council),
                      "with_model_error": r2(e.corr_with_official_model_error), "n_votes": int(e.n_votes),

@@ -55,7 +55,27 @@
     "mean_yes": "Average yes",
     "lowest": "Lowest",
     "highest": "Highest",
-    "not_frozen_title": "Tested before the vote, not frozen"
+    "not_frozen_title": "Tested before the vote, not frozen",
+    "age_band": "Age",
+    "electorate": "Swiss citizens 18 and over",
+    "personas_plain": "Simulated voters",
+    "personas_weighted": "Weighted by turnout",
+    "table_note_percent": "All values in percent.",
+    "with_recs": "Official setup",
+    "with_recs_short": "With recommendations",
+    "no_recs": "Without recommendations",
+    "neutral_texts": "Also without names in the arguments",
+    "table_note_norecs": "Yes share in percent, average miss in points. All three runs use the same {norecs_personas} simulated voters, so the official setup differs slightly from the frozen prediction.",
+    "table_note_baseline": "Percent of {bl_n} answers that say yes.",
+    "gap": "Difference between",
+    "survey_real": "Post-vote survey",
+    "gap_sex": "Women and men",
+    "gap_age": "Youngest and oldest age band",
+    "gap_education": "University degree and compulsory school",
+    "gap_urban": "City and countryside",
+    "gap_party": "SP and SVP voters",
+    "gap_left_right": "Left and right",
+    "table_note_gaps": "Points of yes share between the two groups, averaged over the four proposals without sign."
   },
   "ideas": {
     "smi_r12": "Swiss stock index (SMI), last 12 months",
@@ -108,6 +128,7 @@
             "We asked whether a language model that plays Swiss voters can predict a federal vote. On 29 November 2026 it could not. The simulated voters missed the yes share by {sil_miss} points on average and called {sil_right} of {n_props} outcomes right.",
             "A simple model trained on past votes did about as well, with {model_miss} points. The last SRG poll missed by {poll_miss} points and called all four outcomes right.",
             "On past votes the simulated voters had looked good. We now think that was hindsight: the language model knows how old votes ended.",
+            "Checks after the vote point to the language model itself. Asked without a persona, it said yes to the pension financing in all of {bl_n} answers, and removing the recommendations changed little.",
             "A model built on party positions cannot get much below {floor_spread} points. We tested {ideas_tested} ways to improve it and none worked.",
             "Four proposals on one day are a very small sample. This is a case study, not proof."
           ]
@@ -209,6 +230,81 @@
       ]
     },
     {
+      "id": "after",
+      "title": "After the vote: why the simulated voters missed",
+      "blocks": [
+        {
+          "p": "After the vote we ran checks to understand the two large misses. They are explanations after the fact, not predictions. The predictions fixed before the vote stay as they are."
+        },
+        {
+          "h": "Did we simulate the right people?"
+        },
+        {
+          "p": "Yes, as far as we can tell. The simulated voters match the age mix of Swiss citizens. The weighting by turnout moves them towards older voters, as intended."
+        },
+        {
+          "table": "posthoc_age"
+        },
+        {
+          "p": "There is no national data yet on who voted on 29 November. As a rough check we used open data of the canton of St. Gallen. Of {sg_voters} people who voted in eight municipalities on 27 September 2026, {sg_65} percent were 65 or older. Among our weighted simulated voters it is {sil_65} percent."
+        },
+        {
+          "h": "Did the recommendations mislead them?"
+        },
+        {
+          "p": "Only in part. We ran the official setup again on a third of the simulated voters. One run had no recommendation of the Federal Council, Parliament or the own party. A second run also removed the names of who argues from the argument texts."
+        },
+        {
+          "table": "posthoc_norecs"
+        },
+        {
+          "list": [
+            "Old-age pension financing: with no trace of the official position the simulated voters stay at {nr_ahv_neutral} percent yes. The recommendations did not cause this miss.",
+            "Fireworks initiative: the miss shrinks from {fw_gap_with} to {fw_gap_neutral} points. About half of it came from the official position.",
+            "War Materiel Act: without the recommendations the simulated voters move {war_shift} points away from the result. Here real voters followed the Federal Council, and the recommendation helped.",
+            "Each check ran once. Changes of one or two points can be chance."
+          ]
+        },
+        {
+          "h": "What does the language model think on its own?"
+        },
+        {
+          "p": "We asked the language model {bl_n} times per proposal with no persona, only as a Swiss citizen who is eligible to vote."
+        },
+        {
+          "table": "posthoc_baseline"
+        },
+        {
+          "list": [
+            "Old-age pension financing: the language model says yes every time, with or without recommendations. This is its own view, and the simulated voters inherit it. Language models are known to hold default opinions that do not match the population (Santurkar et al., 2023, for the United States).",
+            "War Materiel Act: the recommendations turn the bare language model from no to yes. The simulated voters moved only {war_shift} points, because party and attitudes hold them in place.",
+            "The smaller language model gave {ahv_haiku_v1} and {ahv_haiku_v3} percent yes on the pension financing, the larger one {ahv_sonnet}. The smaller one ran with older prompts, so this does not show that smaller is better. It shows that the result depends on the language model. We chose the model, but not its opinions."
+          ]
+        },
+        {
+          "h": "Which voters did it miss?"
+        },
+        {
+          "p": "We compared the simulated voters with the post-vote survey of 20 Minuten and Tamedia (LeeWas, {leewas_n} answers). The table shows how far apart two groups voted."
+        },
+        {
+          "table": "posthoc_gaps"
+        },
+        {
+          "list": [
+            "Women and men, education levels, and city and countryside differ about a third as much among the simulated voters as among real voters. The differences between parties are about right or too large. The language model sees voters mainly through their party. Wang et al. (2025) describe the same effect: language models make the members of a group more alike than they are.",
+            "Largest case: on the War Materiel Act women voted {war_lw} points less yes than men. The simulated women voted {war_sil} points less.",
+            "The miss is in every group. On the fireworks initiative every age band of the simulated voters lies between {fw_sil_lo} and {fw_sil_hi} percent yes. In the survey the age bands lie between {fw_lw_lo} and {fw_lw_hi} percent.",
+            "The simulated voters argue with the official booklet. On the pension financing {r_pension} percent said that the 13th pension is decided and must be paid. The survey asked which measures should secure the pension. The most named, with {r_lw_save} percent, was that the state should save in other areas. Only {r_save} percent of the simulated voters said anything like it, and it is not in the booklet.",
+            "The survey is itself an estimate. Its margin of error is 2 to 15 points for these groups, and its age bands differ from ours."
+          ]
+        },
+        {
+          "p": "Our reading: we simulated the right people, the recommendations explain part of one miss, and the largest miss is the language model's own opinion. Four proposals and one run per check are a very small sample."
+        }
+      ]
+    },
+    {
       "id": "hindsight",
       "title": "Why past votes cannot test simulated voters",
       "blocks": [
@@ -276,13 +372,16 @@
           "p": "For this vote date the answer to our question is no. Simulated voters did not predict the result, and they were no better than a model that only knows what the parties recommend."
         },
         {
-          "p": "Our reading is that the simulated voters and the model draw on the same information. The language model follows the party recommendations it is shown, in about nine of ten answers. It then has little of its own to add about a proposal it has never seen discussed. Both approaches therefore missed the same two votes in the same direction, and averaging them gained nothing."
+          "p": "The simulated voters side with the recommendation of their party in about nine of ten answers. Before the vote we read this as following the recommendations. The checks after the vote show more. Without any recommendation the answers change little. The language model has its own view of each proposal, on these four close to the official position, and party and attitudes move it only by some points. Both approaches therefore missed the same two votes in the same direction, and averaging them gained nothing."
         },
         {
           "p": "The two misses are of different kinds. On the pension financing, people voted against a tax increase that most parties supported. On the fireworks initiative, a proposal from outside the parties was far more popular than the party positions suggested. In both cases the public left the party line, which neither approach can see."
         },
         {
           "p": "The poll saw it, because it asked people. That makes the poll the benchmark to beat, and on this date nothing we built came close."
+        },
+        {
+          "p": "A forecast like this looks exact, with thousands of answers and a narrow range. Messeri and Crockett (2024) warn that such tools can make researchers believe they understand more than they do. Our advice from this case: use simulated voters to explore ideas, not to make the final call."
         },
         {
           "p": "What we cannot conclude: that simulated voters never work. One language model, one way of building personas, four proposals and one vote date do not settle that. The simulated voters were close on two of the four proposals. A fair test needs many votes after a model's knowledge cutoff, with predictions fixed in advance each time."
@@ -300,6 +399,7 @@
             "We scored {ideas_tested} variants of the statistical model on the same past votes. With that many tries one could pass by chance. None did, which makes the negative result more credible, not less.",
             "The forecasts with a poll were tested before the vote but never frozen, so they are a what-if and not a prediction.",
             "The simulated voters' 95 percent range was too narrow. It came from nine past votes that flattered them.",
+            "The checks after the vote ran once each, on a third of the simulated voters. The argument texts without names were written after the vote. The post-vote survey they are compared with is itself an estimate.",
             "The simulated voters are not real people, and their answers are not the views of real Swiss voters."
           ]
         }
@@ -317,6 +417,7 @@
             "Stock index and jobless rate: Swiss National Bank. Consumer sentiment: SECO.",
             "Media coverage of the four proposals: fög, University of Zurich.",
             "Polls: gfs.bern for SRG SSR.",
+            "Post-vote survey: LeeWas for 20 Minuten and Tamedia. Turnout by age: canton of St. Gallen, open data (CC BY 4.0).",
             "Canton borders: Federal Office of Topography swisstopo.",
             "Language models: Claude Sonnet 5.5 and Claude Haiku 5.5 by Anthropic. All calls together cost {cost} US dollars."
           ]
@@ -369,8 +470,20 @@
               "https://doi.org/10.48550/arXiv.2603.27056"
             ],
             [
+              "Messeri, L., & Crockett, M. J. (2024). Artificial intelligence and illusions of understanding in scientific research. *Nature, 627*(8002), 49–58.",
+              "https://doi.org/10.1038/s41586-024-07146-0"
+            ],
+            [
+              "Santurkar, S., Durmus, E., Ladhak, F., Lee, C., Liang, P., & Hashimoto, T. (2023). Whose opinions do language models reflect? In A. Krause, E. Brunskill, K. Cho, B. Engelhardt, S. Sabato, & J. Scarlett (Eds.), *Proceedings of the 40th International Conference on Machine Learning* (Proceedings of Machine Learning Research, Vol. 202, pp. 29971–30004). PMLR.",
+              "https://proceedings.mlr.press/v202/santurkar23a.html"
+            ],
+            [
               "von der Heyde, L., Haensch, A.-C., & Wenz, A. (2026). Vox populi, vox AI? Using large language models to estimate German vote choice. *Social Science Computer Review, 44*(3), 549–571.",
               "https://doi.org/10.1177/08944393251337014"
+            ],
+            [
+              "Wang, A., Morgenstern, J., & Dickerson, J. P. (2025). Large language models that replace human participants can harmfully misportray and flatten identity groups. *Nature Machine Intelligence, 7*(3), 400–411.",
+              "https://doi.org/10.1038/s42256-025-00986-z"
             ]
           ]
         }
