@@ -2,7 +2,7 @@
   "page_title": "Silicon Switzerland",
   "language_label": "Sprache",
   "headline": "Können simulierte Stimmberechtigte eine Schweizer Abstimmung vorhersagen?",
-  "lede": "Die Schweiz stimmt am {date} über vier eidgenössische Vorlagen ab. Wir sagen den Ja-Anteil jeder Vorlage zweimal voraus: mit simulierten Stimmberechtigten, deren Antworten ein Sprachmodell gibt, und mit einem Modell, das mit früheren Abstimmungen trainiert wurde. Beide Vorhersagen werden vor der Abstimmung festgelegt und danach mit dem Resultat und mit der letzten SRG-Umfrage verglichen.",
+  "lede": "Die Schweiz stimmt am {date} über vier eidgenössische Vorlagen ab. Wir sagen den Ja-Anteil jeder Vorlage zweimal voraus. Einmal mit simulierten Stimmberechtigten, deren Antworten ein Sprachmodell gibt, und einmal mit einem Modell, das mit früheren Abstimmungen trainiert wurde. Beide Vorhersagen werden vor der Abstimmung festgelegt und danach mit dem Resultat und mit der letzten SRG-Umfrage verglichen.",
   "status_loading": "Wird geladen",
   "status_pending_title": "Vorhersagen ausstehend",
   "status_pending_detail": "Wir frieren beide Vorhersagen am {freeze_date} um {freeze_time} Uhr ein, bevor die Urnen am {close_date} um {close_time} Uhr schliessen.",
@@ -40,7 +40,7 @@
   "proof_tag": "Git-Tag",
   "proof_hash": "SHA-256",
   "not_created": "Noch nicht erstellt",
-  "footer": "Ein Projekt im Kurs Human Centered AI an der Universität Zürich (UZH), von Ben, David und Simone. Die simulierten Stimmberechtigten sind keine echten Personen. Vier Vorlagen sind eine sehr kleine Stichprobe: Das ist ein Vergleich, kein Beweis.",
+  "footer": "Ein Projekt im Kurs Human Centered AI an der Universität Zürich (UZH), von Ben, David und Simone. Die simulierten Stimmberechtigten sind keine echten Personen. Vier Vorlagen sind eine sehr kleine Stichprobe. Das ist ein Vergleich, kein Beweis.",
   "error_title": "Die Seite konnte ihre Daten nicht laden",
   "error_detail": "Bitte die Seite neu laden. Bleibt die Meldung, fehlt eine Datendatei.",
   "needs_voters": "Braucht das Volksmehr.",
@@ -123,5 +123,5 @@
   "points_word": "Punkte",
   "map_source": "Grenzen: Bundesamt für Landestopografie swisstopo.",
   "result_provisional": "Das Resultat ist provisorisch, bis der Bund es bestätigt; alle Kantone sind ausgezählt.",
-  "lede_result": "Die Schweiz hat am {date} über vier eidgenössische Vorlagen abgestimmt. Wir haben den Ja-Anteil jeder Vorlage zweimal vorhergesagt: mit simulierten Stimmberechtigten, deren Antworten ein Sprachmodell gab, und mit einem Modell, das mit früheren Abstimmungen trainiert wurde. Beide Vorhersagen wurden vor der Abstimmung festgelegt. Hier stehen sie neben dem offiziellen Resultat und der letzten SRG-Umfrage."
+  "lede_result": "Die Schweiz hat am {date} über vier eidgenössische Vorlagen abgestimmt. Wir haben den Ja-Anteil jeder Vorlage zweimal vorhergesagt. Einmal mit simulierten Stimmberechtigten, deren Antworten ein Sprachmodell gab, und einmal mit einem Modell, das mit früheren Abstimmungen trainiert wurde. Beide Vorhersagen wurden vor der Abstimmung festgelegt. Hier stehen sie neben dem offiziellen Resultat und der letzten SRG-Umfrage."
 }
