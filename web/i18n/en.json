@@ -2,7 +2,7 @@
   "page_title": "Silicon Switzerland",
   "language_label": "Language",
   "headline": "Can simulated voters predict a Swiss vote?",
-  "lede": "Switzerland votes on four federal proposals on {date}. We predict the yes share of each one twice: with simulated voters answered by a language model, and with a model trained on past votes. Both predictions are fixed before the vote and then compared with the result and with the last SRG poll.",
+  "lede": "Switzerland votes on four federal proposals on {date}. We predict the yes share of each one twice. Once with simulated voters answered by a language model, and once with a model trained on past votes. Both predictions are fixed before the vote and then compared with the result and with the last SRG poll.",
   "status_loading": "Loading",
   "status_pending_title": "Predictions pending",
   "status_pending_detail": "We freeze both predictions on {freeze_date} at {freeze_time}, before the polls close on {close_date} at {close_time}.",
@@ -40,7 +40,7 @@
   "proof_tag": "Git tag",
   "proof_hash": "SHA-256",
   "not_created": "Not created yet",
-  "footer": "A project in the Human Centered AI course at the University of Zurich (UZH), by Ben, David and Simone. The simulated voters are not real people. Four proposals are a very small sample: this is a comparison, not proof.",
+  "footer": "A project in the Human Centered AI course at the University of Zurich (UZH), by Ben, David and Simone. The simulated voters are not real people. Four proposals are a very small sample. This is a comparison, not proof.",
   "error_title": "The page could not load its data",
   "error_detail": "Reload the page. If this stays, a data file is missing.",
   "needs_voters": "Needs a majority of the voters.",
@@ -123,5 +123,5 @@
   "points_word": "points",
   "map_source": "Borders: Federal Office of Topography swisstopo.",
   "result_provisional": "The result is provisional until the Confederation confirms it; all cantons are counted.",
-  "lede_result": "Switzerland voted on four federal proposals on {date}. We predicted the yes share of each one twice: with simulated voters answered by a language model, and with a model trained on past votes. Both predictions were fixed before the vote. Here they stand next to the official result and the last SRG poll."
+  "lede_result": "Switzerland voted on four federal proposals on {date}. We predicted the yes share of each one twice. Once with simulated voters answered by a language model, and once with a model trained on past votes. Both predictions were fixed before the vote. Here they stand next to the official result and the last SRG poll."
 }

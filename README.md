@@ -7,7 +7,8 @@ beat the poll? We predict the national yes share of the four federal proposals o
 - Approach A, silicon sample: a language model answers as simulated Swiss voters.
 - Approach B, statistical model: trained on past federal votes and canton data.
 
-Predictions are frozen on Friday 27 November 2026, 18:00.
+The predictions were frozen on Friday 27 November 2026, 18:00. The comparison with the result is in
+`docs/evaluation.md`, the checks after the vote are in `docs/posthoc_analysis.md`.
 
 ## Setup
 
@@ -38,6 +39,7 @@ uv run python -m src.polls                # SRG poll history from gfs.bern (benc
 uv run python -m src.poll_model           # labelled extra: the model with poll, see docs/model_research.md section 11
 uv run python -m src.freeze --check       # compare predictions/frozen_2026-11-27.json with the current outputs
 uv run python -m src.evaluate             # frozen predictions against the official result, see docs/evaluation.md
+uv run python -m src.posthoc_groups       # after the vote: groups, reasons and age mix, see docs/posthoc_analysis.md
 uv run python -m src.export_web           # copy the frozen file and the persona explorer data to web/data/
 uv run python -m src.silicon show --anr 690 --row 3   # print one full persona prompt (v2), no API call
 uv run pytest
@@ -61,7 +63,9 @@ uv run python -m src.backtest_silicon --run backtest --personas data/processed/p
 
 ## Status
 
-M1 and M2 are done: both approaches are backtested. See `outputs/backtest_report.md`.
+All milestones are done. Both approaches were backtested (`outputs/backtest_report.md`), frozen before
+the vote and compared with the official result (`docs/evaluation.md`). Runs after the freeze are in
+`predictions/post_hoc/` and are labelled post hoc. Four proposals are a very small sample.
 
 ## Where things are
 
@@ -76,9 +80,10 @@ M1 and M2 are done: both approaches are backtested. See `outputs/backtest_report
 | `docs/model_handover.md` | Backtest findings, explanations and open decisions for the modelling work |
 | `docs/frontend.md` | Frontend guide: how it works, design rules, poll privacy rules |
 | `docs/decisions.md`, `docs/limitations.md`, `docs/verification_log.md` | Project logs |
+| `docs/evaluation.md`, `docs/posthoc_analysis.md` | Result against the predictions, and the checks after the vote |
 | `predictions/` | Frozen predictions. Later runs go to `predictions/post_hoc/` |
 
 ## Team rules
 
-Work on a branch named `<type>/<short-description>`. One-line Conventional Commit messages.
+Work on a branch named `<type>/<short-description>`. Conventional Commit messages, with an optional body.
 Changes reach `main` through a pull request reviewed by another team member.
